@@ -212,21 +212,26 @@ def validate_agents_workspace(repo_root: Path | None = None) -> AgentsValidation
             if not isinstance(install_cmd, str) or not install_cmd.strip():
                 errors.append(".agents/environment.json must define a non-empty 'install' command.")
             else:
-                first_tok = install_cmd.strip().split()[0]
-                if first_tok.startswith("./"):
-                    script_path = root / first_tok[2:]
+                tokens = install_cmd.strip().split()
+                script_tok = (
+                    tokens[1]
+                    if len(tokens) >= 2 and tokens[0] in {"bash", "sh"}
+                    else tokens[0]
+                )
+                if script_tok.startswith("./"):
+                    script_path = root / script_tok[2:]
                     if not script_path.is_file():
                         errors.append(
-                            f".agents/environment.json references missing script '{first_tok}'."
+                            f".agents/environment.json references missing script '{script_tok}'."
                         )
 
-    # 5. Portability check across tracked configuration and source files
+    # 5. Portability check across tracked configuration, workflow, source, and test files
     scan_paths: list[Path] = []
-    for top in ("AGENTS.md", "README.md", "pyproject.toml"):
+    for top in ("AGENTS.md", "README.md", "pyproject.toml", "LICENSE"):
         p = root / top
         if p.is_file():
             scan_paths.append(p)
-    for folder in (".agents", "protocol", "scripts", "src"):
+    for folder in (".agents", ".github", "protocol", "scripts", "src", "tests"):
         d = root / folder
         if d.is_dir():
             scan_paths.extend(

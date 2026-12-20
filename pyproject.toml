@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "CPU-first, protocol-governed framework for mechanistic interpretability of biological AI models."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 keywords = [
     "bioinformatics",
     "mechanistic-interpretability",
@@ -49,7 +49,10 @@ bio = [
     "biopython>=1.84",
 ]
 scientific = [
-    "bioai-interpretability[ml,viz,bio]",
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "biopython>=1.84",
 ]
 dl = [
     "torch>=2.3",

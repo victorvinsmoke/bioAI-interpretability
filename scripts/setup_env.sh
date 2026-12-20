@@ -1,24 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Idempotent, portable environment setup for local machines and Linux containers
-# (including Antigravity Remote Agents). Avoids hardcoded absolute paths.
+# Idempotent, portable environment setup for local machines and standard Linux
+# containers (Python 3.11+, including Antigravity Remote Agents).
+# Avoids hardcoded absolute paths and works with or without `uv`.
+
+if [[ -d "${HOME:-}/.local/bin" ]]; then
+  export PATH="${HOME}/.local/bin:${PATH}"
+fi
+if [[ -d "${HOME:-}/.cargo/bin" ]]; then
+  export PATH="${HOME}/.cargo/bin:${PATH}"
+fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 VENV_DIR="${REPO_ROOT}/.venv"
 
 EXTRAS="dev"
-PYTHON_BIN="${PYTHON_BIN:-python3}"
+PYTHON_BIN="${PYTHON_BIN:-}"
 FORCE_RECREATE=0
 
 usage() {
   cat <<'EOF'
-Usage: ./scripts/setup_env.sh [OPTIONS]
+Usage: bash ./scripts/setup_env.sh [OPTIONS]
 
 Options:
   --extras <list>   Comma-separated pyproject extras to install (default: dev; use "none" for core only)
-  --python <bin>    Python interpreter to use when creating .venv (default: python3)
+  --python <bin>    Python >=3.11 interpreter to use when creating .venv (auto-detected if omitted)
   --force           Recreate .venv from scratch
   -h, --help        Show this message
 EOF
@@ -62,6 +70,34 @@ export MPLBACKEND="${MPLBACKEND:-Agg}"
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-offscreen}"
 export PYTHONDONTWRITEBYTECODE=1
 
+python_meets_min_version() {
+  local bin="$1"
+  command -v "${bin}" >/dev/null 2>&1 || return 1
+  "${bin}" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1
+}
+
+resolve_python() {
+  if [[ -n "${PYTHON_BIN}" ]]; then
+    if python_meets_min_version "${PYTHON_BIN}"; then
+      printf '%s\n' "${PYTHON_BIN}"
+      return 0
+    fi
+    echo "Error: requested interpreter '${PYTHON_BIN}' not found or older than Python 3.11." >&2
+    return 1
+  fi
+
+  local candidate
+  for candidate in python3 python3.12 python3.11 python3.13 python3.14; do
+    if python_meets_min_version "${candidate}"; then
+      printf '%s\n' "${candidate}"
+      return 0
+    fi
+  done
+
+  echo "Error: Python >=3.11 is required but was not found on PATH." >&2
+  return 1
+}
+
 if [[ "${FORCE_RECREATE}" -eq 1 && -d "${VENV_DIR}" ]]; then
   rm -rf "${VENV_DIR}"
 fi
@@ -74,18 +110,26 @@ fi
 
 if command -v uv >/dev/null 2>&1; then
   if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
-    uv venv --python "${PYTHON_BIN}" "${VENV_DIR}"
+    if [[ -n "${PYTHON_BIN}" ]]; then
+      uv venv --python "${PYTHON_BIN}" "${VENV_DIR}"
+    elif RESOLVED_PY="$(resolve_python 2>/dev/null)"; then
+      uv venv --python "${RESOLVED_PY}" "${VENV_DIR}"
+    else
+      uv venv --python ">=3.11" "${VENV_DIR}"
+    fi
   fi
   uv pip install --python "${VENV_DIR}/bin/python" -e "${INSTALL_SPEC}"
 else
-  if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
-    echo "Error: interpreter '${PYTHON_BIN}' not found on PATH." >&2
-    exit 1
-  fi
+  RESOLVED_PY="$(resolve_python)"
   if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
-    "${PYTHON_BIN}" -m venv "${VENV_DIR}"
+    if ! "${RESOLVED_PY}" -m venv "${VENV_DIR}"; then
+      echo "Error: '${RESOLVED_PY} -m venv' failed (on Debian/Ubuntu, install python3-venv or uv)." >&2
+      exit 1
+    fi
   fi
-  "${VENV_DIR}/bin/python" -m pip install --upgrade pip setuptools wheel >/dev/null
+  if ! "${VENV_DIR}/bin/python" -c 'import pip; v = tuple(int(p) for p in pip.__version__.split(".")[:2]); raise SystemExit(0 if v >= (23, 0) else 1)' >/dev/null 2>&1; then
+    "${VENV_DIR}/bin/python" -m pip install --upgrade pip setuptools wheel >/dev/null
+  fi
   "${VENV_DIR}/bin/python" -m pip install -e "${INSTALL_SPEC}"
 fi
 

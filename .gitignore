@@ -19,15 +19,21 @@ htmlcov/
 .env.*
 !.env.example
 
-# Heavy datasets, caches, model weights, and raw biological binaries
+# Heavy datasets, caches, model weights, experiment trackers, and raw artifacts
 data/
 datasets/
 cache/
 .cache/
+.hf_cache/
+huggingface/
 weights/
 checkpoints/
 models/
 artifacts/raw/
+runs/
+outputs/
+wandb/
+mlruns/
 tmp/
 *.pt
 *.pth
@@ -35,6 +41,8 @@ tmp/
 *.safetensors
 *.ckpt
 *.onnx
+*.gguf
+*.msgpack
 *.h5
 *.hdf5
 *.npz
@@ -44,14 +52,26 @@ tmp/
 *.arrow
 *.pkl
 *.pickle
+*.zarr/
+*.lmdb/
+*.sqlite
+*.sqlite3
+*.db
 
-# Raw biological sequence/structure/genomics archives
+# Raw biological sequence, alignment, structure, and genomics files/archives
 *.fasta
 *.fa
 *.fna
 *.faa
 *.fastq
 *.fq
+*.a3m
+*.sto
+*.msa
+*.hhr
+*.hhm
+*.hmm
+*.aln
 *.sam
 *.bam
 *.bai
@@ -60,11 +80,25 @@ tmp/
 *.vcf.gz
 *.bcf
 *.bed
+*.bedGraph
+*.wig
 *.bigWig
 *.bw
+*.bigBed
+*.bb
+*.2bit
+*.gff
+*.gff3
+*.gtf
+*.tbi
+*.csi
+*.fai
+*.mmi
+*.dmnd
 *.pdb
 *.cif
 *.mmcif
+*.bcif
 *.sdf
 *.mol2
 *.tar
