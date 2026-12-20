@@ -52,13 +52,18 @@ bash ./scripts/setup_env.sh --extras dev,dl
 
 ## Case Studies
 
-No biological case studies are registered yet; this initial release establishes the frozen governance protocol, statistical null-control primitives, activation/intervention contracts, and deterministic verification suite.
+Campaign 01 investigates extreme cross-modality disagreements across biological AI families (3D inverse folding, evolutionary MSA, single-sequence pLMs, multimodal sequence+structure, and genomic DNA models) on ProteinGym v1.3 and ClinVar using blind Pfam+UniRef50 homology-disjoint splits and independent adversarial validation. See the full synthesis report at [`reports/campaign01/CAMPAIGN_01_REPORT.md`](reports/campaign01/CAMPAIGN_01_REPORT.md).
 
 | Case Study ID | Model Target | Biological Property | Claim Type | Status | Protocol Version |
 | --- | --- | --- | --- | --- | --- |
-| *(none registered yet)* | — | — | — | — | `1.0.0` |
+| [`cs01_apo_monomer_blindness`](case_studies/cs01_apo_monomer_blindness/) | `ESM-IF1`, `ProteinMPNN` vs. `GEMME`, `SaProt`, `ESM3` | Missing PDB holo metal/cofactor & oligomeric assembly context | `correlational` | `falsified` (unsigned; signed bias & paired trade-off replicated) | `1.0.0` |
+| [`cs02_buried_polar_frustration`](case_studies/cs02_buried_polar_frustration/) | `ESM-IF1` vs. `GEMME` | Generic buried polar residues (`RSA < 0.15`) | `correlational` | `falsified` | `1.0.0` |
+| [`cs03_idr_msa_collapse_vs_plm`](case_studies/cs03_idr_msa_collapse_vs_plm/) | `ESMC-600M`, `ESM2-650M` vs. `GEMME`, `EVE`, `MSA_Transformer`, `ESM-IF1`, `ESM3` | Intrinsically disordered regions (`AF2 pLDDT < 70`) | `correlational` | `corroborated (full-length; GEMME terminal-confounded, internal neural-MSA/3D collapse verified)` | `1.0.0` |
+| [`cs04_allosteric_shell_blindspot`](case_studies/cs04_allosteric_shell_blindspot/) | All 4 protein modalities simultaneously | Intermediate `8–20 Å` allosteric shell universal blind spot | `correlational` | `falsified` | `1.0.0` |
+| [`cs05_dna_vs_protein_exonic_splicing`](case_studies/cs05_dna_vs_protein_exonic_splicing/) | `EVEE / Evo 2` vs. `ESM1b`, `GEMME`, `EVE`, `PoET` | Canonical `-1G` 5' exonic splice donor blindness on ClinVar missense | `correlational` | `verified` | `1.0.0` |
+| [`cs06_splice_sufficiency_audit`](case_studies/cs06_splice_sufficiency_audit/) | `EVEE / Evo 2` vs. `ESM1b`, `GEMME`, `EVE`, `PoET` | `<=10 bp` splice proximity sufficiency (`>50%`) & calibration audit | `correlational` | `falsified` | `1.0.0` |
 
-Future investigations live under `case_studies/<case_study_id>/` (keeping small configs, contracts, scripts, and verified summaries in Git, while raw datasets, downloaded weights, and `.npz` activation caches remain under gitignored paths such as `data/` or `cache/`).
+Investigations live under `case_studies/<case_study_id>/` (keeping small configs, contracts, scripts, and verified summaries in Git, while raw datasets, downloaded weights, and `.npz` activation caches remain under gitignored paths such as `data/` or `cache/`).
 
 ## Repository Layout
 

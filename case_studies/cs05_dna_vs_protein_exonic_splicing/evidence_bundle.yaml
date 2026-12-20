@@ -1,0 +1,171 @@
+case_study_id: cs05_dna_vs_protein_exonic_splicing
+hypothesis_id: h05_canonical_exonic_splice_donor_blindness
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 6f8844568364f5f70b1aa8a0619ca8b779ab53073803d19be3f36fc7f87327c3
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 759
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 310
+      validation: 449
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_cluster_mean_splice3bp_enrichment
+  observed_value: 0.2683262626814882
+  null_value: 0.002049381117283624
+  p_value: 1.2301589776549806e-06
+  details:
+    mean_lift: 0.26627688156420465
+    min_lift: 0.0
+    n_paired: 101
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+    n_inits: 25
+    hidden_dim: 32
+    dna_pct_cutoff_from_exploration: 0.460206
+    n_paired_clusters_covered: 101
+    n_paired_clusters_total: 101
+    mean_untrained_delta: 0.002049381117283624
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_cluster_mean_splice3bp_enrichment
+  observed_value: 0.2683262626814882
+  null_value: -0.0003972379662287047
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 101
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: 0.18064946283533306
+    ci95_high: 0.3539017430677557
+    frac_positive_clusters: 0.45544554455445546
+    median_cluster_delta: 0.0
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.09373619870434413
+  null_value: 0.010294919795501789
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.010294919795501789
+    r2_joint: 0.09373619870434413
+    r2_lift: 0.08344127890884234
+    min_r2_lift: 0.02
+    null_mean_lift: -0.0013195338361843799
+    n_permutations: 500
+    alpha: 0.05
+    gene_pathogenic_prev_oof_method: leave_one_variant_out_empirical_bayes_m5_smoothed_toward_exploration_prior
+    n_train_pathogenic: 4336
+    n_eval_pathogenic: 15355
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.04756899780688151
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.03490719635297949
+    majority_accuracy: 0.9650928036470205
+    observed_accuracy: 0.9555845001628134
+    brier_score: 0.03208614706064328
+    prior_brier_score: 0.033688683995754025
+    mcc: 0.2069289710285633
+    average_precision: 0.15655329497729076
+    auprc_lift_over_prevalence: 0.12164609862431128
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+    threshold_used: 0.15
+    splice_only_brier_skill: 0.04116819292779528
+    splice_only_mcc: 0.2113463941105928
+    splice_only_auprc_lift: 0.07329739365460922
+data_provenance:
+- name: evee_clinvar_heldout
+  source_url_or_accession: https://raw.githubusercontent.com/goodfire-ai/evee-manuscript/main/artifacts/clinvar_fig1b_heldout.parquet
+  is_public_real_data: true
+  license: MIT
+  sha256: 9d5f435fdc2eb2a7cadc630cca0791cc59d27d5242c8dc945d68e0d3432351e3
+  notes: Goodfire EVEE gene-disjoint 5-fold held-out Evo 2 ClinVar SNV predictions
+    (833,970 variants).
+- name: clinvar_grch38_vcf
+  source_url_or_accession: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  is_public_real_data: true
+  license: Public Domain (NCBI)
+  sha256: 559c4c4f9cd354a0c99d502634a6420e8f3f93ca16e6265ce8abc59a030baa47
+  notes: NCBI ClinVar GRCh38 VCF mapping genomic SNVs to RefSeq transcripts, protein
+    changes, and review stars.
+- name: maps_clinvar_variants
+  source_url_or_accession: https://huggingface.co/datasets/ching-goodfire/MAPS-ClinVar-VKS-Inputs/resolve/main/variants.parquet
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: 53835e6fd8dca11d075979b6259c8f6f96037b21f0d075c77d9c86df6bafe043
+  notes: Goodfire MAPS ClinVar manifest mapping ClinVar VariationID to RefSeq protein_id
+    and amino acid substitution.
+- name: proteingym_clinical_zero_shot
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_clinical_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 6ae0dd2c61ea3adc16f3b30866c311ab77c74713243398e6db883a89eadf0aeb
+  notes: ProteinGym v1.3 precomputed zero-shot clinical scores (ESM1b, GEMME, EVE,
+    PoET, etc.).
+- name: gencode_v46_basic_gtf
+  source_url_or_accession: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.basic.annotation.gtf.gz
+  is_public_real_data: true
+  license: Public Domain / GENCODE Open Access
+  sha256: d620d548ad23dad6c2d67486b7679d12f00f02f66dd5787183d8e6678dceb9b4
+  notes: GENCODE v46 human GRCh38 basic gene/exon annotation GTF for exact exon-boundary
+    distances.
+- name: uniprot_human_reviewed_pfam
+  source_url_or_accession: https://rest.uniprot.org/uniprotkb/stream?query=organism_id:9606+AND+reviewed:true&fields=gene_primary,gene_synonym,xref_pfam&format=tsv
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: null
+  notes: UniProtKB/Swiss-Prot reviewed human gene -> Pfam domain mapping for paralog-disjoint
+    homology clustering.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: >-
+    VERIFIED ROBUST ACROSS ALL ADVERSARIAL STRESS TESTS (independent audit, 0.000000 parity diff
+    vs stored metrics). Fresh seeds (999001/314159, 10k perms): cluster <=3 bp enrichment
+    +0.268326 (p=0.0001/0.0001, 95% CI [+0.1862, +0.3536], n=101 clusters), <=1 bp donor
+    OR=18.216 (p=3.81e-63), composition_null r2_lift=+0.083441 (p=0.001996 both seeds).
+    Strict ClinVar >=2-star filter strengthens effect: cluster <=3 bp +0.327541 (p=0.0001,
+    n=67 clusters), donor <=1 bp OR=20.921 (p=1.64e-43), strict 0 bp -1G=100% (27/27). Exact
+    within-gene pairing (same gene_name): +0.232490 (p=0.0001, n=220 genes), collapsed to
+    Pfam clusters +0.283410 (p=0.0001, n=99 clusters), within-gene >=2-star +0.297629 (n=117).
+    Conservative AA matching (BLOSUM62 >= 0 ONLY): cluster <=3 bp +0.244532 (p=0.0001, n=65),
+    within-gene +0.244854 (n=115), donor <=1 bp OR=23.633 (p=4.36e-49), 0 bp -1G=100% (74/74);
+    exact integer BLOSUM62-bin matched cluster +0.208844 (p=0.0001, n=76). Coding-strand
+    specificity: 0 bp 5' donor -1G OR=28.648 (p=4.04e-66, 80/536 vs 55/9036) vs 0 bp donor
+    non-G (1/536 vs 3/9036, p=0.206) vs 0 bp 3' acceptor DEPLETED (OR=0.481, p=0.963); within
+    0 bp donor, pathogenic DNA_win vs benign -1G OR=80.0 (p=9.52e-8). Threshold/leakage
+    sensitivity: EVEE>=0.80/Prot<=0.35 (+0.3793, OR=31.36), EVEE>=0.65/Prot<=0.45 (+0.1778,
+    OR=11.35), all-4-models<=0.45 (+0.2967/+0.3413, OR=26.69/32.77, 100% -1G), val-only
+    re-ranked pcts (+0.2563, OR=16.52), EVEE folds 2-4 only (+0.2670, OR=17.44). Homology
+    audit found 0 shared gene_name/cluster/Pfam/VariationID/vcf_key but flagged 14 shared
+    protein_ids from adjacent overlapping genomic loci (e.g., G6PD/IKBKG, BEST1/FTH1,
+    ERCC5/BIVM); dropping all 14 shared protein_ids strengthens cs05 (+0.274752, p=0.0001,
+    n=99, OR=19.198, r2_lift=+0.084118). Report:
+    case_studies/campaign01_splits/independent_validation_report.json.

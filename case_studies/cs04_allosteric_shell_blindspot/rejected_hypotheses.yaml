@@ -1,0 +1,33 @@
+rejected_hypotheses:
+- case_study_id: cs04_allosteric_shell_blindspot
+  hypothesis_id: h04_allosteric_mid_shell_universal_blindspot
+  falsified_by_criterion: val_cluster_mean_min_err_all4_delta lt 0.02
+  observed_value: -0.012632
+  threshold: 0.02
+  recorded_at: '2026-12-20'
+  summary: Allosteric 8-20 A mid-shell universal blind spot hypothesis falsified on
+    held-out validation superfamilies (val_cluster_mean_min_err_all4_delta lt 0.02;
+    observed=-0.012632). Falsifies if intermediate 8-20 A allosteric shells do not
+    elevate irreducible all-modality minimum error (min_err_all4) by at least +0.02
+    rank-normal units over RSA-matched non-shell residues across held-out homology
+    clusters.
+- case_study_id: cs04_allosteric_shell_blindspot
+  hypothesis_id: h04_allosteric_mid_shell_universal_blindspot
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.865534
+  threshold: 0.05
+  recorded_at: '2026-12-20'
+  summary: Allosteric 8-20 A mid-shell universal blind spot hypothesis falsified on
+    held-out validation superfamilies (val_cluster_label_shuffle_p ge 0.05; observed=0.865534).
+    Falsifies if exact Monte Carlo cluster-level sign-flip p >= 0.05 on held-out superfamilies
+    (zero pseudoreplication).
+- case_study_id: cs04_allosteric_shell_blindspot
+  hypothesis_id: h04_allosteric_mid_shell_universal_blindspot
+  falsified_by_criterion: val_cluster_mean_univ_fb_delta lt 0.005
+  observed_value: 0.000578
+  threshold: 0.005
+  recorded_at: '2026-12-20'
+  summary: Allosteric 8-20 A mid-shell universal blind spot hypothesis falsified on
+    held-out validation superfamilies (val_cluster_mean_univ_fb_delta lt 0.005; observed=0.000578).
+    Falsifies if universal false-benign blind-spot rate (DMS < -1.0 while all 4 modalities
+    predict > 0) is not elevated by >= 0.5 percentage points in 8-20 A shells.

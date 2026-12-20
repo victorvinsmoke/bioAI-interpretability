@@ -1,0 +1,143 @@
+case_study_id: cs01_apo_monomer_blindness
+hypothesis_id: h01_missing_holo_and_oligomer_context
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 587a24b8e61e3beede43413f717cc19aaedd65656ae63d32d1f8391e2addfbb0
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 57
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 28
+      validation: 29
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_cluster_mean_adv_gemme_over_esmif1
+  observed_value: 0.036018049837093793
+  null_value: -0.0791678368543741
+  p_value: 0.02156027965247631
+  details:
+    mean_lift: 0.11518588669146787
+    min_lift: 0.0
+    n_paired: 29
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_cluster_mean_adv_gemme_over_esmif1
+  observed_value: 0.036018049837093793
+  null_value: -0.00017824051340919548
+  p_value: 0.13621594601349662
+  details:
+    n_clusters: 29
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: -0.02388375332136123
+    ci95_high: 0.09690148093978546
+    frac_positive_clusters: 0.5862068965517241
+    median_cluster_delta: 0.028797321600173023
+- control_type: composition_null
+  passed: false
+  metric_name: r2_incremental_over_composition
+  observed_value: -0.01238894857960915
+  null_value: -0.011752658107973213
+  p_value: 0.4590818363273453
+  details:
+    r2_composition_only: -0.011752658107973213
+    r2_joint: -0.01238894857960915
+    r2_lift: -0.0006362904716359363
+    min_r2_lift: 0.005
+    null_mean_lift: -0.0008819529251388447
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: false
+  metric_name: brier_skill_score
+  observed_value: -0.00014159268692304217
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.2636755262943997
+    majority_accuracy: 0.7363244737056003
+    observed_accuracy: 0.5657969600910348
+    brier_score: 0.1941782334531586
+    prior_brier_score: 0.19415074312777103
+    mcc: 0.07840339660323722
+    average_precision: 0.3319935791966442
+    auprc_lift_over_prevalence: 0.06831805290224446
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+- name: rcsb_pdb_pdbe_biological_assemblies
+  source_url_or_accession: https://www.rcsb.org/ ; https://www.ebi.ac.uk/pdbe/api/mappings/best_structures/
+  is_public_real_data: true
+  license: CC0-1.0
+  sha256: null
+  notes: Experimental RCSB PDB / PDBe biological assembly mmCIF files used for holo
+    metal/cofactor and oligomer interface annotations.
+- name: uniprotkb_curated_features
+  source_url_or_accession: https://rest.uniprot.org/uniprotkb/
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: null
+  notes: Curated UniProtKB active-site, binding-site, metal-binding, and disulfide-bond
+    annotations.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: >-
+    CONFIRMED GENUINE FALSIFICATION (independent audit, 0.000000 parity diff vs stored metrics;
+    ProteinGym split verified 0 shared UniProt/cluster/UniRef50/Pfam and max cross-split 5-mer
+    overlap=0.0571 < 0.15). Fresh seeds (999001/314159, 10k perms) confirm primary unsigned
+    GEMME-over-ESM-IF1 accuracy advantage fails significance (+0.036018, p=0.1373/0.1451,
+    95% CI [-0.0267, +0.0963], n=29 clusters) and ProteinMPNN fails replication (+0.011343,
+    p=0.3611/0.3709). Biophysical audit of pdb_metal_shell (-0.161288, n=7 clusters) reveals
+    assay-vs-evolutionary-fitness misalignment in 4/7 clusters (LGK_LIPST -0.479, ACE2_HUMAN
+    Spike-binding -0.418 where catalytic Zn2+ mutations are binding-neutral z_dms=+0.504 while
+    GEMME predicts -1.543, TPK1_HUMAN -0.388, KKA2_KLEPN -0.354) vs positive P53_HUMAN (+0.331
+    across 4 assays), CAS9_STRP1 (+0.093), GFP_AEQVI (+0.086). Secondary signed optimism is
+    independently verified across all 29 clusters (signed_esmif1_minus_gemme=+0.387598,
+    p=0.0001/0.0001, 82.8% positive; sign_inversion=+0.013999, p=0.0018/0.0021) and on
+    paired Expression/Stability-vs-Activity trade-offs (+0.291288, p=0.0153/0.0152, 6/6=100%
+    validation clusters, 1,705 variants). Report:
+    case_studies/campaign01_splits/independent_validation_report.json.

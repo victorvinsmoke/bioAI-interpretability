@@ -1,0 +1,50 @@
+case_study_id: cs01_apo_monomer_blindness
+hypothesis_id: h01_missing_holo_and_oligomer_context
+title: >-
+  Apo-monomer 3D inverse-folding models (ESM-IF1, ProteinMPNN) exhibit systematic
+  accuracy blindness relative to evolutionary MSA models (GEMME) at experimental
+  holo metal/cofactor shells and biological-assembly oligomeric interfaces beyond
+  monomer RSA, pLDDT, and sequence composition.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "ESM-IF1 and ProteinMPNN (apo-monomer 3D inverse folding) vs. GEMME (MSA) and SaProt-650M / ESM3 (multimodal)"
+biological_property: >-
+  Experimental PDB missing external biochemical context (physiological metal ions <=5A,
+  biological organic cofactors/nucleic acids <=5A, or biological-assembly homo/hetero-oligomer
+  interfaces <=5A) on non-stability DMS assays (Activity, Binding, OrganismalFitness).
+primary_metric: val_cluster_mean_adv_gemme_over_esmif1
+falsification_criteria:
+  - metric: val_cluster_mean_adv_gemme_over_esmif1
+    operator: lt
+    threshold: 0.03
+    rationale: >-
+      If the RSA-matched within-protein GEMME-over-ESM-IF1 accuracy advantage at missing
+      holo/oligomer sites is <0.03 rank-normal error units on held-out homology clusters,
+      apo-monomer structural blindness lacks meaningful effect size.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo cluster-level sign-flip permutation p >= 0.05 on held-out
+      superfamilies (zero pseudoreplication), the effect cannot be distinguished from chance.
+  - metric: val_cluster_mean_adv_gemme_over_mpnn
+    operator: lt
+    threshold: 0.03
+    rationale: >-
+      If an independent pure-3D inverse-folding architecture (ProteinMPNN) fails to
+      replicate the >=0.03 accuracy disadvantage at missing external context sites, the
+      phenomenon is model-specific rather than an apo-monomer modality blindness.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      If missing-context annotations fail to add >=0.005 incremental R^2 over AA composition,
+      monomer RSA/pLDDT/WCN, sequence length, MSA depth, taxon, and assay type, the effect
+      is confounded by monomer geometry or composition.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

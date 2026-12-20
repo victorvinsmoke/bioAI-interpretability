@@ -1,0 +1,42 @@
+case_study_id: cs04_allosteric_shell_blindspot
+hypothesis_id: h04_allosteric_mid_shell_universal_blindspot
+title: >-
+  Intermediate 3D allosteric distance shells (8-20 A from annotated active, metal,
+  cofactor, or binding sites) systematically concentrate universal all-modality blind
+  spots where 3D structure (ESM-IF1), MSA (GEMME), single-sequence pLM (ESMC-600M),
+  and multimodal (SaProt-650M) models fail simultaneously beyond monomer RSA.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "All four protein AI modalities simultaneously (ESM-IF1, GEMME, ESMC-600M, SaProt-650M)"
+biological_property: >-
+  Intermediate second/third structural shell residues (8 < af2_dist_to_func_site <= 20 A)
+  around annotated UniProt/PDB active, metal, cofactor, or ligand-binding sites on
+  non-stability DMS assays (Activity, Binding, OrganismalFitness).
+primary_metric: val_cluster_mean_min_err_all4_delta
+falsification_criteria:
+  - metric: val_cluster_mean_min_err_all4_delta
+    operator: lt
+    threshold: 0.02
+    rationale: >-
+      Falsifies if intermediate 8-20 A allosteric shells do not elevate irreducible
+      all-modality minimum error (min_err_all4) by at least +0.02 rank-normal units
+      over RSA-matched non-shell residues across held-out homology clusters.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      Falsifies if exact Monte Carlo cluster-level sign-flip p >= 0.05 on held-out
+      superfamilies (zero pseudoreplication).
+  - metric: val_cluster_mean_univ_fb_delta
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      Falsifies if universal false-benign blind-spot rate (DMS < -1.0 while all 4
+      modalities predict > 0) is not elevated by >= 0.5 percentage points in 8-20 A shells.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

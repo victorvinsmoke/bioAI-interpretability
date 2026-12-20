@@ -1,0 +1,37 @@
+case_study_id: cs06_splice_sufficiency_audit
+hypothesis_id: h06_exonic_splice_proximity_explains_majority_disagreement
+title: >-
+  Proximal internal exon-intron splice geometry (<=10 bp from any internal splice
+  junction) accounts for the majority (>50%) of extreme DNA-right / Protein-blind
+  pathogenic ClinVar missense disagreements on held-out Pfam-disjoint gene clusters.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "EVEE / Evo 2 (supervised gene-disjoint ClinVar probe) vs. ESM1b, GEMME, EVE, PoET (unsupervised protein models)"
+biological_property: >-
+  Mechanistic sufficiency of canonical/proximal exonic splicing (GENCODE v46 dist_to_splice_bp <= 10 bp)
+  for explaining extreme DNA-high / Protein-low pathogenic missense disagreements, audited
+  against deep-exonic residuals (>10 bp) and benign false-positive asymmetry.
+primary_metric: val_cluster_mean_frac_within_10bp
+falsification_criteria:
+  - metric: val_cluster_mean_frac_within_10bp
+    operator: lt
+    threshold: 0.50
+    rationale: >-
+      Falsifies the splice-sufficiency hypothesis if fewer than 50% of extreme
+      DNA-right / Protein-blind pathogenic missense variants lie within <=10 bp of an
+      internal exon-intron splice boundary across held-out Pfam-disjoint gene clusters,
+      proving that a substantial non-junction residual (deep-exonic biology and/or
+      supervised ClinVar calibration asymmetry) drives over half the disagreement tail.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      Falsifies if exact Monte Carlo cluster-level test against the 50% majority
+      benchmark yields one-sided p >= 0.05.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

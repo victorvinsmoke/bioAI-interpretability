@@ -1,0 +1,23 @@
+rejected_hypotheses:
+- case_study_id: cs06_splice_sufficiency_audit
+  hypothesis_id: h06_exonic_splice_proximity_explains_majority_disagreement
+  falsified_by_criterion: val_cluster_mean_frac_within_10bp lt 0.5
+  observed_value: 0.363573
+  threshold: 0.5
+  recorded_at: '2026-12-20'
+  summary: 'Falsified on held-out Pfam-disjoint validation clusters (n=112 clusters,
+    n=536 DNA_win pathogenic variants): observed val_cluster_mean_frac_within_10bp=0.363573
+    triggered lt 0.5. Deep-exonic (>10 bp) variants constitute 73.3% of variant-level
+    and 63.6% of cluster-level DNA_win disagreements, alongside a 95.44x benign DNA-FP
+    vs. Prot-FP asymmetry.'
+- case_study_id: cs06_splice_sufficiency_audit
+  hypothesis_id: h06_exonic_splice_proximity_explains_majority_disagreement
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.999
+  threshold: 0.05
+  recorded_at: '2026-12-20'
+  summary: 'Falsified on held-out Pfam-disjoint validation clusters (n=112 clusters,
+    n=536 DNA_win pathogenic variants): observed val_cluster_label_shuffle_p=0.999000
+    triggered ge 0.05. Deep-exonic (>10 bp) variants constitute 73.3% of variant-level
+    and 63.6% of cluster-level DNA_win disagreements, alongside a 95.44x benign DNA-FP
+    vs. Prot-FP asymmetry.'

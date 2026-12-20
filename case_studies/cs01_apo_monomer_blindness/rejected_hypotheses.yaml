@@ -1,0 +1,33 @@
+rejected_hypotheses:
+- case_study_id: cs01_apo_monomer_blindness
+  hypothesis_id: h01_missing_holo_and_oligomer_context
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.136216
+  threshold: 0.05
+  recorded_at: '2026-12-20'
+  summary: Falsified on held-out validation superfamilies (val_cluster_label_shuffle_p
+    ge 0.05; observed=0.136216). If exact Monte Carlo cluster-level sign-flip permutation
+    p >= 0.05 on held-out superfamilies (zero pseudoreplication), the effect cannot
+    be distinguished from chance.
+- case_study_id: cs01_apo_monomer_blindness
+  hypothesis_id: h01_missing_holo_and_oligomer_context
+  falsified_by_criterion: val_cluster_mean_adv_gemme_over_mpnn lt 0.03
+  observed_value: 0.011343
+  threshold: 0.03
+  recorded_at: '2026-12-20'
+  summary: Falsified on held-out validation superfamilies (val_cluster_mean_adv_gemme_over_mpnn
+    lt 0.03; observed=0.011343). If an independent pure-3D inverse-folding architecture
+    (ProteinMPNN) fails to replicate the >=0.03 accuracy disadvantage at missing external
+    context sites, the phenomenon is model-specific rather than an apo-monomer modality
+    blindness.
+- case_study_id: cs01_apo_monomer_blindness
+  hypothesis_id: h01_missing_holo_and_oligomer_context
+  falsified_by_criterion: composition_null_r2_lift lt 0.005
+  observed_value: -0.000636
+  threshold: 0.005
+  recorded_at: '2026-12-20'
+  summary: Falsified on held-out validation superfamilies (composition_null_r2_lift
+    lt 0.005; observed=-0.000636). If missing-context annotations fail to add >=0.005
+    incremental R^2 over AA composition, monomer RSA/pLDDT/WCN, sequence length, MSA
+    depth, taxon, and assay type, the effect is confounded by monomer geometry or
+    composition.

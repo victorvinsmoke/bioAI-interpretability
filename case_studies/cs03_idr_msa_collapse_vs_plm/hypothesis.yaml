@@ -1,0 +1,47 @@
+case_study_id: cs03_idr_msa_collapse_vs_plm
+hypothesis_id: h03_within_protein_idr_msa_collapse
+title: >-
+  Intrinsically disordered regions (AF2 pLDDT < 70) selectively trigger error collapse
+  in explicit MSA models (GEMME, EVE) relative to pure single-sequence protein language
+  models (ESMC-600M, ESM2-650M) within the same protein after exact RSA matching,
+  independently of protein-wide MSA depth (MSA_Neff_L).
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "ESMC-600M and ESM2-650M (single-sequence pLMs) vs. GEMME and EVE (MSA) and ESM-IF1 / ESM3 (structure-conditioned)"
+biological_property: >-
+  Intrinsically disordered regions operationalized by AlphaFold2 pLDDT < 70 (and cross-checked
+  on UniProt-curated disordered regions), contrasted against RSA-matched ordered surface
+  residues within the same protein.
+primary_metric: val_cluster_mean_adv_esmc_over_gemme
+falsification_criteria:
+  - metric: val_cluster_mean_adv_esmc_over_gemme
+    operator: lt
+    threshold: 0.04
+    rationale: >-
+      Falsifies if the within-protein RSA-matched ESMC-600M advantage over GEMME in IDRs
+      falls below 0.04 rank-normal error units on held-out homology clusters.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      Falsifies if exact Monte Carlo cluster-level sign-flip permutation p >= 0.05 on
+      held-out superfamilies.
+  - metric: val_cluster_mean_adv_esm2_over_gemme
+    operator: lt
+    threshold: 0.04
+    rationale: >-
+      Falsifies if an independent pure single-sequence pLM (ESM2-650M) fails to replicate
+      the >=0.04 IDR advantage over GEMME.
+  - metric: val_cluster_mean_err_gemme_delta
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      Falsifies if the divergence is not driven by genuine GEMME error degradation
+      (>= +0.05 absolute rank-normal error) inside IDRs.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

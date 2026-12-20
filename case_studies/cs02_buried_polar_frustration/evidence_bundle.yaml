@@ -1,0 +1,123 @@
+case_study_id: cs02_buried_polar_frustration
+hypothesis_id: h02_generic_buried_polar_blindness
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 8ebd2976d3e23d119902b77694946a0b0b175f5528a8842f4ffe27d0bcac3123
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 79
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 35
+      validation: 44
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_cluster_mean_adv_gemme_over_esmif1
+  observed_value: -0.024473517968097373
+  null_value: 0.028463188126782713
+  p_value: 0.8158999152847173
+  details:
+    mean_lift: -0.05293670609488009
+    min_lift: 0.0
+    n_paired: 40
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_cluster_mean_adv_gemme_over_esmif1
+  observed_value: -0.024473517968097373
+  null_value: -9.517976413176132e-05
+  p_value: 0.8327918020494877
+  details:
+    n_clusters: 40
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: -0.07396933331495248
+    ci95_high: 0.021035541109819506
+    frac_positive_clusters: 0.4
+    median_cluster_delta: -0.03720310090237007
+- control_type: composition_null
+  passed: false
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.00657841464905673
+  null_value: 0.0065107988905203085
+  p_value: 0.21756487025948104
+  details:
+    r2_composition_only: 0.0065107988905203085
+    r2_joint: 0.00657841464905673
+    r2_lift: 6.761575853642121e-05
+    min_r2_lift: 0.005
+    null_mean_lift: -0.00033372724200344986
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.019396649936027632
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.3265139116202946
+    majority_accuracy: 0.6734860883797054
+    observed_accuracy: 0.6124620060790273
+    brier_score: 0.2156372038299192
+    prior_brier_score: 0.21990257713870903
+    mcc: 0.1481926035930465
+    average_precision: 0.40748687581944926
+    auprc_lift_over_prevalence: 0.08097296419915467
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: >-
+    CONFIRMED GENUINE FALSIFICATION (independent audit, 0.000000 parity diff vs stored metrics;
+    ProteinGym split verified 0 leakage, max cross-split 5-mer overlap=0.0571). Fresh seeds
+    (999001/314159, 10k perms) confirm generic buried polar/charged residues (af2_rsa < 0.15)
+    do NOT degrade ESM-IF1 accuracy relative to GEMME (cluster mean=-0.024474, p=0.8349/0.8372,
+    95% CI [-0.0722, +0.0246], 40.0% positive across n=40 clusters, 3,131 sites). Secondary
+    signed optimism (+0.352465, p=0.0001/0.0001, 90.0% positive) and sign-inversion rate
+    (+0.010523, p=0.0033/0.0046) are independently verified, showing ESM-IF1 is directionally
+    more optimistic without losing unsigned accuracy overall. Report:
+    case_studies/campaign01_splits/independent_validation_report.json.

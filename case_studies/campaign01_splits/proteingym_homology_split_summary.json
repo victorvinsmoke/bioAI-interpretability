@@ -1,0 +1,40 @@
+{
+  "exploration_assays": 109,
+  "exploration_by_selection_type": {
+    "Activity": 22,
+    "Binding": 7,
+    "Expression": 9,
+    "OrganismalFitness": 38,
+    "Stability": 33
+  },
+  "exploration_by_taxon": {
+    "Eukaryote": 20,
+    "Human": 48,
+    "Prokaryote": 25,
+    "Virus": 16
+  },
+  "exploration_clusters": 62,
+  "homology_cluster_overlap": 0,
+  "pfam_overlap": 0,
+  "seed": 202604,
+  "total_assays": 217,
+  "total_homology_clusters": 125,
+  "total_uniprot_ids": 186,
+  "uniprot_resolved_count": 185,
+  "uniref50_overlap": 0,
+  "validation_assays": 108,
+  "validation_by_selection_type": {
+    "Activity": 21,
+    "Binding": 6,
+    "Expression": 9,
+    "OrganismalFitness": 39,
+    "Stability": 33
+  },
+  "validation_by_taxon": {
+    "Eukaryote": 20,
+    "Human": 48,
+    "Prokaryote": 25,
+    "Virus": 15
+  },
+  "validation_clusters": 63
+}

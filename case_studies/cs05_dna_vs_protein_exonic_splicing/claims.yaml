@@ -1,0 +1,41 @@
+case_study_id: cs05_dna_vs_protein_exonic_splicing
+hypothesis_id: h05_canonical_exonic_splice_donor_blindness
+claims:
+- claim_id: c05_01_cluster_splice3bp_enrichment
+  claim_type: correlational
+  statement: Across held-out Pfam-paralog-disjoint validation clusters containing
+    both DNA-right/Protein-blind and Both-right pathogenic ClinVar missense variants,
+    DNA-right/Protein-blind variants show a strongly elevated within-cluster rate
+    of canonical internal <=3 bp exon-intron splice boundary proximity.
+  metric_key: val_cluster_mean_splice3bp_enrichment
+  reported_value: 0.268326
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c05_02_donor1bp_odds_ratio
+  claim_type: correlational
+  statement: On held-out validation pathogenic missense variants, canonical 5' splice
+    donor <=1 bp proximity exhibits a large odds ratio in DNA-right/Protein-blind
+    relative to Both-right variants.
+  metric_key: val_donor1bp_odds_ratio
+  reported_value: 18.21647
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c05_03_composition_null_r2_lift
+  claim_type: correlational
+  statement: Internal exon-intron splice-boundary geometry adds positive incremental
+    R^2 predicting continuous DNA-minus-Protein disagreement on held-out pathogenic
+    missense variants beyond AA identity, BLOSUM62, Grantham distance, nucleotide
+    transition/GC delta, exon length, and leave-one-out gene pathogenic prevalence.
+  metric_key: composition_null_r2_lift
+  reported_value: 0.083441
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c05_04_strict_donor0bp_minus1G
+  claim_type: correlational
+  statement: Among strict DNA-right / all-4-unsupervised-protein-blind pathogenic
+    missense variants located exactly at the 0 bp internal 5' splice donor boundary,
+    the overwhelming majority disrupt the canonical coding-strand -1G donor nucleotide.
+  metric_key: val_strict_donor0bp_minus1G_fraction
+  reported_value: 1.0
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

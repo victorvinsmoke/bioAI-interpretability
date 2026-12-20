@@ -1,0 +1,130 @@
+case_study_id: cs04_allosteric_shell_blindspot
+hypothesis_id: h04_allosteric_mid_shell_universal_blindspot
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 4768e7520c3ea5cd5d460c7fafd4e51634a27d7f8404d3360ebc3875bb8ce9c9
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 55
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 24
+      validation: 31
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_cluster_mean_min_err_all4_delta
+  observed_value: -0.012631801395414642
+  null_value: -0.021889907813876643
+  p_value: 0.5723641384392977
+  details:
+    mean_lift: 0.009258106418462005
+    min_lift: 0.0
+    n_paired: 30
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_cluster_mean_min_err_all4_delta
+  observed_value: -0.012631801395414642
+  null_value: 0.00014320650879856483
+  p_value: 0.865533616595851
+  details:
+    n_clusters: 30
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: -0.03374806914429422
+    ci95_high: 0.009288183550953304
+    frac_positive_clusters: 0.3333333333333333
+    median_cluster_delta: -0.023221274112898902
+- control_type: composition_null
+  passed: false
+  metric_name: r2_incremental_over_composition
+  observed_value: -0.06003233016732601
+  null_value: -0.05238775509641069
+  p_value: 1.0
+  details:
+    r2_composition_only: -0.05238775509641069
+    r2_joint: -0.06003233016732601
+    r2_lift: -0.007644575070915316
+    min_r2_lift: 0.005
+    null_mean_lift: -0.0002817707826001774
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: false
+  metric_name: brier_skill_score
+  observed_value: -0.0671824678927162
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.2639972385226096
+    majority_accuracy: 0.7360027614773904
+    observed_accuracy: 0.5534000690369347
+    brier_score: 0.2073564312491672
+    prior_brier_score: 0.19430269657504598
+    mcc: 0.04933421591663428
+    average_precision: 0.2894691253155955
+    auprc_lift_over_prevalence: 0.0254718867929859
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+- name: rcsb_pdb_and_uniprotkb_functional_sites
+  source_url_or_accession: https://www.rcsb.org/ ; https://rest.uniprot.org/uniprotkb/
+  is_public_real_data: true
+  license: CC0-1.0 / CC-BY-4.0
+  sha256: null
+  notes: UniProtKB and RCSB PDB annotated active, metal, cofactor, and ligand-binding
+    sites used to compute C-alpha distance shells.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: >-
+    CONFIRMED GENUINE FALSIFICATION (independent audit, 0.000000 parity diff vs stored metrics;
+    ProteinGym split verified 0 leakage, max cross-split 5-mer overlap=0.0571). Fresh seeds
+    (999001/314159, 10k perms) confirm intermediate 8-20 A shells do NOT elevate min_err_all4
+    (cluster mean=-0.012632, p=0.8610/0.8641, 95% CI [-0.0335, +0.0097], n=30 clusters) or
+    universal false-benign rate (+0.000578, p=0.3190/0.3142). Independent bonus check: the
+    nominal distal >20 A elevation (+0.027932, p=0.0310, n=26 clusters) vanishes completely
+    when excluding AF2 IDRs (+0.005314, p=0.3151/0.3288, n=26 clusters), confirming no
+    ordered-allosteric universal blind spot. Report:
+    case_studies/campaign01_splits/independent_validation_report.json.

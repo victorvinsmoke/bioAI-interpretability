@@ -1,0 +1,50 @@
+case_study_id: cs05_dna_vs_protein_exonic_splicing
+hypothesis_id: h05_canonical_exonic_splice_donor_blindness
+title: >-
+  Extreme DNA-right / Protein-blind pathogenic ClinVar missense disagreements
+  (gene-disjoint EVEE/Evo 2 pathogenic while unsupervised protein models ESM1b,
+  GEMME, EVE, and PoET predict benign) localize sharply to canonical internal exon-intron
+  splice boundaries (<=3 bp, especially -1G 5' splice donor loss at <=1 bp), orthogonal
+  to amino-acid substitution chemistry and gene pathogenic prevalence.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "EVEE / Evo 2 (genomic DNA foundation model, gene-disjoint 5-fold CV) vs. ESM1b, GEMME, EVE, PoET (unsupervised protein models)"
+biological_property: >-
+  Canonical internal exon-intron splice boundary proximity (GENCODE v46 dist_to_splice_bp <= 3 bp
+  and 5' donor dist_to_donor_bp <= 1 bp) among strictly label-concordant pathogenic ClinVar
+  missense variants across Pfam-paralog-disjoint human gene clusters.
+primary_metric: val_cluster_mean_splice3bp_enrichment
+falsification_criteria:
+  - metric: val_cluster_mean_splice3bp_enrichment
+    operator: lt
+    threshold: 0.10
+    rationale: >-
+      Falsifies if the cluster-level enrichment of <=3 bp internal splice-boundary variants
+      in DNA-right/Protein-blind vs. Both-right pathogenic missense variants falls below
+      +10 percentage points on held-out Pfam-disjoint gene clusters.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      Falsifies if exact Monte Carlo cluster-level permutation p >= 0.05 on held-out
+      Pfam-paralog-disjoint human gene clusters (zero pseudoreplication).
+  - metric: val_donor1bp_odds_ratio
+    operator: lt
+    threshold: 5.0
+    rationale: >-
+      Falsifies if canonical 5' donor <=1 bp odds ratio in DNA-right/Protein-blind vs.
+      Both-right pathogenic missense variants is < 5.0 on held-out gene clusters.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.02
+    rationale: >-
+      Falsifies if splice-boundary geometry fails to add >= 0.02 incremental R^2 predicting
+      DNA-minus-Protein disagreement beyond BLOSUM62, Grantham distance, WT/mut AA,
+      nucleotide transition/GC delta, exon length, and gene pathogenic prevalence.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

@@ -1,0 +1,9 @@
+case_study_id: cs04_allosteric_shell_blindspot
+checked_at: "2026-12-20"
+gaps:
+  - source_name: Experimental allosteric-pocket / conformational-ensemble database across all 186 ProteinGym proteins
+    reason: unavailable
+    access_requirement: No unified public residue-level experimental allosteric-coupling map exists across all 217 ProteinGym assays (AlloSteric Database / ASD covers only a subset with non-uniform residue numbering).
+    impact: Operationalizes allosteric proximity geometrically via 3D C-alpha distance shell (8-20 A) to UniProt/PDB functional sites rather than experimental double-mutant cycle coupling energies.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

@@ -1,0 +1,40 @@
+case_study_id: cs02_buried_polar_frustration
+hypothesis_id: h02_generic_buried_polar_blindness
+title: >-
+  Generic buried polar/charged residues (af2_rsa < 0.15) systematically cause
+  apo-monomer 3D inverse-folding (ESM-IF1) to underperform evolutionary MSA (GEMME)
+  and produce elevated signed stability-function inversions on functional DMS assays.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "ESM-IF1 (apo-monomer 3D inverse folding) vs. GEMME (MSA evolutionary)"
+biological_property: >-
+  Generic buried polar or charged wild-type residues (af2_rsa < 0.15 and WT AA in
+  {D,E,H,K,R,N,Q,S,T,Y,C}) contrasted against RSA-matched buried non-polar residues on
+  non-stability DMS assays (Activity, Binding, OrganismalFitness).
+primary_metric: val_cluster_mean_adv_gemme_over_esmif1
+falsification_criteria:
+  - metric: val_cluster_mean_adv_gemme_over_esmif1
+    operator: lt
+    threshold: 0.03
+    rationale: >-
+      Falsifies the generic buried-polar blindness narrative if ESM-IF1 does not lose to
+      GEMME by at least 0.03 rank-normal error units on RSA-matched buried polar residues
+      across held-out homology clusters.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      Falsifies if exact Monte Carlo cluster-level sign-flip p >= 0.05 (one-sided greater).
+  - metric: val_cluster_mean_sign_inversion_delta
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      Falsifies if generic buried polar residues do not elevate signed catalytic/frustration
+      inversion rate (ESM-IF1 > +0.5 while DMS < -0.75 and GEMME < -0.5) by >= 0.5 percentage points.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

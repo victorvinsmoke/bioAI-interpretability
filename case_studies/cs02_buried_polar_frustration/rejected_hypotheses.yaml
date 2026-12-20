@@ -1,0 +1,21 @@
+rejected_hypotheses:
+- case_study_id: cs02_buried_polar_frustration
+  hypothesis_id: h02_generic_buried_polar_blindness
+  falsified_by_criterion: val_cluster_mean_adv_gemme_over_esmif1 lt 0.03
+  observed_value: -0.024474
+  threshold: 0.03
+  recorded_at: '2026-12-20'
+  summary: Generic buried-polar frustration hypothesis falsified on held-out validation
+    superfamilies (val_cluster_mean_adv_gemme_over_esmif1 lt 0.03; observed=-0.024474).
+    Falsifies the generic buried-polar blindness narrative if ESM-IF1 does not lose
+    to GEMME by at least 0.03 rank-normal error units on RSA-matched buried polar
+    residues across held-out homology clusters.
+- case_study_id: cs02_buried_polar_frustration
+  hypothesis_id: h02_generic_buried_polar_blindness
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.832792
+  threshold: 0.05
+  recorded_at: '2026-12-20'
+  summary: Generic buried-polar frustration hypothesis falsified on held-out validation
+    superfamilies (val_cluster_label_shuffle_p ge 0.05; observed=0.832792). Falsifies
+    if exact Monte Carlo cluster-level sign-flip p >= 0.05 (one-sided greater).

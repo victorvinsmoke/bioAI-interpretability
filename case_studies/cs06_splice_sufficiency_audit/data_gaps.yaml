@@ -1,0 +1,15 @@
+case_study_id: cs06_splice_sufficiency_audit
+checked_at: "2026-12-20"
+gaps:
+  - source_name: Raw unsupervised proteome-wide Evo 2 (7B/40B) ClinVar log-likelihood deltas (delta_LL)
+    reason: compute_exceeded
+    access_requirement: Not distributed as a static proteome-wide CSV; computing 7B/40B forward passes across 34,636 ClinVar variants requires multi-GPU compute outside CPU-first constraints.
+    impact: Cannot directly decompose the deep-exonic (>10 bp) DNA-high/Protein-low residual into unsupervised Evo 2 likelihood vs. supervised ClinVar covariance/mean-probe calibration without GPU inference; audited indirectly via benign false-positive asymmetry and CADD/REVEL comparators.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Illumina BaseSpace precomputed whole-genome SpliceAI VCFs
+    reason: credentials_required
+    access_requirement: Requires Illumina BaseSpace login and CC BY-NC 4.0 license.
+    impact: Deep-exonic (>10 bp) cryptic splice-site creation (e.g. deep ESE/ESS or pseudoexon activation) cannot be separated from non-splicing mechanisms via SpliceAI delta scores; explicitly bounded as an open follow-up question.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction

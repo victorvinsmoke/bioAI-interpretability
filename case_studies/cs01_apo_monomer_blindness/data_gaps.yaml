@@ -1,0 +1,21 @@
+case_study_id: cs01_apo_monomer_blindness
+checked_at: "2026-12-20"
+gaps:
+  - source_name: FoldX Suite (atomic force-field ddG)
+    reason: license_restricted
+    access_requirement: Manual registration and proprietary Academic License Agreement at foldxsuite.crg.eu; absent from ProteinGym v1.3 precomputed archives.
+    impact: Prevents inclusion of a classical explicit atomic force-field baseline alongside precomputed ESM-IF1, ProteinMPNN, GEMME, and SaProt scores.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Experimental RCSB PDB holo/assembly structures for 71/187 ProteinGym unique sequences
+    reason: unavailable
+    access_requirement: Public unauthenticated RCSB PDB/PDBe API; 71 sequences either lack experimental PDB deposition with >=25% coverage or belong to >8 MB mega-assemblies skipped under CPU-first bounds.
+    impact: PDB holo/oligomer analysis restricts cleanly to the 116 experimentally mapped sequences (pdb_mapped == 1) without imputing missing experimental complexes.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Direct apo-vs-holo inverse-folding GPU counterfactual re-scoring (ESM-IF1/ProteinMPNN on PDB assemblies)
+    reason: compute_exceeded
+    access_requirement: Requires optional PyTorch deep-learning stack ([dl]) and re-running neural structure models across ~116 multi-chain biological assemblies; kept out of CPU-minimal Campaign 01 scope.
+    impact: Confines epistemic level strictly to claim_type=correlational until causal counterfactual re-scoring is executed in a follow-up campaign.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

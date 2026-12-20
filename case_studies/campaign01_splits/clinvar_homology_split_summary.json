@@ -1,0 +1,24 @@
+{
+  "gencode_mapped_fraction": 0.9990183623975055,
+  "model_orientation_signs": {
+    "CADD": 1.0,
+    "ESM1b": -1.0,
+    "EVE": -1.0,
+    "GEMME": -1.0,
+    "PoET": 1.0,
+    "PolyPhen2_HDIV": 1.0,
+    "PrimateAI": 1.0,
+    "REVEL": 1.0,
+    "SIFT": 1.0,
+    "TranceptEVE_L": -1.0
+  },
+  "n_benign": 14938,
+  "n_exploration_clusters": 310,
+  "n_exploration_variants": 7966,
+  "n_genes": 1847,
+  "n_homology_clusters": 763,
+  "n_pathogenic": 19698,
+  "n_validation_clusters": 453,
+  "n_validation_variants": 26670,
+  "n_variants": 34636
+}

@@ -1,0 +1,9 @@
+case_study_id: cs03_idr_msa_collapse_vs_plm
+checked_at: "2026-12-20"
+gaps:
+  - source_name: Per-column raw ProteinGym MSA gap-fraction files (DMS_msa_files.zip)
+    reason: compute_exceeded
+    access_requirement: Public unauthenticated archive (~10+ GB unzipped MSA files) omitted to keep Campaign 01 lightweight on CPU.
+    impact: Protein-wide MSA_Neff_L is controlled exactly via within-protein pairing (identical protein MSA depth for IDR and ordered residues), while per-column gap-fraction mediation is deferred to follow-up work.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

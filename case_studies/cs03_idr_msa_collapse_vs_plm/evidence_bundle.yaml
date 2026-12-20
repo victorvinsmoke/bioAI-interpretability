@@ -1,0 +1,145 @@
+case_study_id: cs03_idr_msa_collapse_vs_plm
+hypothesis_id: h03_within_protein_idr_msa_collapse
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 8f7ff79b36549ebcd0cc7ed803a4233d6d3fe10d284ab9286bcacda42c5f5ee9
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 125
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 62
+      validation: 63
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_cluster_mean_adv_esmc_over_gemme
+  observed_value: 0.10786105327111302
+  null_value: -0.025292398616918458
+  p_value: 1.0025828771631495e-05
+  details:
+    mean_lift: 0.13315345188803154
+    min_lift: 0.0
+    n_paired: 44
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_cluster_mean_adv_esmc_over_gemme
+  observed_value: 0.10786105327111302
+  null_value: -0.0006097822076723249
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 44
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: 0.05876590510949891
+    ci95_high: 0.16082746429460182
+    frac_positive_clusters: 0.75
+    median_cluster_delta: 0.09813750646245864
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.0812727590797494
+  null_value: 0.07867397417394018
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.07867397417394018
+    r2_joint: 0.0812727590797494
+    r2_lift: 0.002598784905809226
+    min_r2_lift: 0.001
+    null_mean_lift: -0.0001081029466007033
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.014618314243317276
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.15858836724883832
+    majority_accuracy: 0.8414116327511617
+    observed_accuracy: 0.543102066976446
+    brier_score: 0.13148745698788533
+    prior_brier_score: 0.1334380970221859
+    mcc: 0.10744258333506437
+    average_precision: 0.21350948414179713
+    auprc_lift_over_prevalence: 0.05492111689295881
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+- name: uniprotkb_curated_disorder
+  source_url_or_accession: https://rest.uniprot.org/uniprotkb/
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: null
+  notes: Independent UniProtKB curated disordered-region annotations for orthogonal
+    validation.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: >-
+    ADVERSARIAL STRESS-TEST FALSIFIES BROAD INTERNAL-IDR GEMME CLAIM (TERMINAL-DISORDER /
+    FLANKING-MSA CONFOUNDER DETECTED). Full-length numbers replicate with 0.000000 parity diff
+    on fresh seeds (999001/314159: ESMC-GEMME +0.107861 p=0.0001, ESM2-GEMME +0.103039 p=0.0001,
+    err_gemme +0.143585 p=0.0001), per-assay 10-decile RSA (+0.1119 p=0.0001), global 10-decile
+    RSA (+0.1259 p=0.0001), full WT-AA+geometry+assay-FE residualization (+0.0882 p=0.0004),
+    and across taxa/assay strata (Human +0.0699 p=0.048, Eukaryote +0.1906 p=0.010, Prokaryote
+    +0.1879 p=0.011, Virus +0.0427 p=0.128, Non-Stability +0.0914 p=0.0012, Stability +0.2012
+    p=0.017, Deep-MSA excl-Tsuboyama +0.0764 p=0.098 ns). HOWEVER, excluding N-/C-terminal 10%
+    (0.10 <= pos1/seq_len <= 0.90, n=32 clusters, 1,338 sites) collapses the primary GEMME
+    effect by 80%: ESMC-GEMME drops to +0.022025 (p=0.1439/0.1350, CI [-0.0173,+0.0605], <0.04),
+    ESM2-GEMME drops to -0.007457 (p=0.5892), err_gemme drops to +0.007472 (p=0.8484), full
+    residualization drops to +0.011274 (p=0.2748), and UniProt internal IDRs=-0.005381 (p=0.571).
+    Even excluding only 10 terminal aa gives ESMC-GEMME +0.0317 (p=0.0647), ESM2 +0.0068 (p=0.412).
+    Smoking gun: ordered terminal-10% residues (pLDDT>=70) alone show +0.066031 ESMC-GEMME
+    (p=0.0008) and +0.069983 err_gemme (p=0.0024, n=57 clusters). Furthermore, composition_null
+    r2_lift (+0.002599 raw, below 0.005 standard; +0.001887 with terminal pos) turns negative
+    under assay-demeaned within-protein evaluation (-0.001968 p=1.0; af2_is_idr only +0.000966)
+    and cluster-cell evaluation (-0.0939 raw, -0.0329 demeaned). Genuine surviving internal-IDR
+    (10-90%) dissociation holds ONLY for neural MSA/structure models vs single-seq pLM:
+    ESMC vs MSA_Transformer +0.088196 (p=0.0007, raw variant MAE), ESMC vs EVE +0.067289
+    (p=0.0052), ESMC vs ESM-IF1 +0.093781 (p=0.0143), ESMC vs ESM3 +0.112709 (p=0.0058).
+    DO NOT promote broad GEMME internal-IDR claim without rescoping to terminal IDRs and
+    neural-MSA/structure models. Report:
+    case_studies/campaign01_splits/independent_validation_report.json.

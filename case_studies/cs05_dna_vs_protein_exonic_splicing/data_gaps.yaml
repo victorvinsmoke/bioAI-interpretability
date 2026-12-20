@@ -1,0 +1,21 @@
+case_study_id: cs05_dna_vs_protein_exonic_splicing
+checked_at: "2026-12-20"
+gaps:
+  - source_name: Raw unsupervised proteome-wide Evo 2 (7B/40B) ClinVar log-likelihood deltas (delta_LL)
+    reason: compute_exceeded
+    access_requirement: Arc Institute does not distribute a static CSV of unsupervised Evo 2 ClinVar delta_LL scores across all human genes; local 7B/40B inference requires multi-GPU hardware exceeding CPU-first governance.
+    impact: Uses Goodfire EVEE gene-disjoint 5-fold held-out Evo 2 mean-probe scores (clinvar_fig1b_heldout.parquet, MIT), explicitly auditing supervised calibration and gene-prior confounders in cs05 and cs06.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Illumina BaseSpace precomputed whole-genome SpliceAI VCFs
+    reason: credentials_required
+    access_requirement: Requires Illumina BaseSpace account authentication (`bs auth`) and carries a non-commercial CC BY-NC 4.0 license.
+    impact: Uses exact GENCODE v46 canonical internal exon-intron boundary geometry and coding-strand -1G 5' splice donor consensus annotations (Public Domain) instead of proprietary SpliceAI VCF downloads.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Goodfire EVEE 35 GB Zenodo Parquet shards (10.5281/zenodo.19701997)
+    reason: compute_exceeded
+    access_requirement: Public CC BY 4.0 (~35 GB across 5 shards) omitted in favor of the lightweight official MIT held-out ClinVar benchmark artifact (clinvar_fig1b_heldout.parquet, 11.7 MB) for CPU-first reproducibility.
+    impact: Excludes the 4,900 secondary EVEE disruption probe columns while retaining exact out-of-fold Evo 2 pathogenicity scores for all 833,970 ClinVar variants.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

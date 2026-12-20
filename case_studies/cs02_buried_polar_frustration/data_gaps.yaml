@@ -1,0 +1,9 @@
+case_study_id: cs02_buried_polar_frustration
+checked_at: "2026-12-20"
+gaps:
+  - source_name: FoldX / Frustratometer local energetic frustration calculations
+    reason: license_restricted
+    access_requirement: FoldX requires academic registration/license; Frustratometer relies on external physics engine binaries absent from CPU-minimal environment.
+    impact: Evaluates buried-polar structural frustration using exact monomer Shrake-Rupley RSA (<0.15) and polar/charged residue identity from AlphaFold2 coordinates rather than force-field frustration Z-scores.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
