@@ -1,0 +1,110 @@
+{
+  "composition_null_p": 0.001996,
+  "composition_null_r2_comp": 0.049122,
+  "composition_null_r2_joint": 0.049662,
+  "composition_null_r2_lift": 0.00054,
+  "exploration_n_sites": 19840,
+  "prior_baseline_brier_skill": 0.045817,
+  "prior_baseline_mcc": 0.178351,
+  "random_weights_mean_lift": 0.192846,
+  "random_weights_p": 2e-06,
+  "val_actfit_core_adv_mean": 0.136451,
+  "val_actfit_core_n_clusters": 39,
+  "val_actfit_fc_n_clusters": 27,
+  "val_by_assay_type": {
+    "Activity": {
+      "core_adv_gemme_esmif1": 0.13327,
+      "core_n_clusters": 15,
+      "core_z_dms": -0.32306,
+      "core_z_dms_minus_gemme": 0.04759,
+      "func_n_clusters": 11,
+      "func_z_dms": -0.1897
+    },
+    "Binding": {
+      "core_adv_gemme_esmif1": -0.03707,
+      "core_n_clusters": 5,
+      "core_z_dms": -0.54819,
+      "core_z_dms_minus_gemme": -0.1954,
+      "func_n_clusters": 3,
+      "func_z_dms": 0.23432
+    },
+    "Expression": {
+      "core_adv_gemme_esmif1": 0.01912,
+      "core_n_clusters": 7,
+      "core_z_dms": -0.49692,
+      "core_z_dms_minus_gemme": -0.12716,
+      "func_n_clusters": 8,
+      "func_z_dms": 0.01338
+    },
+    "OrganismalFitness": {
+      "core_adv_gemme_esmif1": 0.14724,
+      "core_n_clusters": 26,
+      "core_z_dms": -0.33252,
+      "core_z_dms_minus_gemme": 0.05166,
+      "func_n_clusters": 17,
+      "func_z_dms": -0.42519
+    },
+    "Stability": {
+      "core_adv_gemme_esmif1": -0.11344,
+      "core_n_clusters": 21,
+      "core_z_dms": -0.91375,
+      "core_z_dms_minus_gemme": -0.35009,
+      "func_n_clusters": 4,
+      "func_z_dms": 0.10203
+    }
+  },
+  "val_cluster_label_shuffle_p": 0.00025,
+  "val_core_adv_gemme_esmif1_actfit_minus_stab": 0.249892,
+  "val_func_vs_core_z_dms_perm_p": 0.00025,
+  "val_func_vs_core_z_dms_stab_minus_actfit": 1.089588,
+  "val_paired_proteins_summary": {
+    "CP2C9_HUMAN": {
+      "core_z_dms_act_minus_exp": -0.0014,
+      "func_z_dms_act_minus_exp": -0.0683,
+      "n_core": 140,
+      "n_func": 136,
+      "n_shared": 473
+    },
+    "HXK4_HUMAN": {
+      "core_z_dms_act_minus_exp": 0.0782,
+      "func_z_dms_act_minus_exp": -0.7097,
+      "n_core": 201,
+      "n_func": 56,
+      "n_shared": 463
+    },
+    "KCNE1_HUMAN": {
+      "core_z_dms_act_minus_exp": null,
+      "func_z_dms_act_minus_exp": null,
+      "n_core": 0,
+      "n_func": 0,
+      "n_shared": 127
+    },
+    "OXDA_RHOTO": {
+      "core_z_dms_act_minus_exp": 0.1716,
+      "func_z_dms_act_minus_exp": -0.4014,
+      "n_core": 112,
+      "n_func": 91,
+      "n_shared": 364
+    },
+    "PTEN_HUMAN": {
+      "core_z_dms_act_minus_exp": 0.0855,
+      "func_z_dms_act_minus_exp": -0.9933,
+      "n_core": 134,
+      "n_func": 19,
+      "n_shared": 383
+    },
+    "SPIKE_SARS2": {
+      "core_z_dms_act_minus_exp": 0.0488,
+      "func_z_dms_act_minus_exp": 0.1721,
+      "n_core": 79,
+      "n_func": 21,
+      "n_shared": 201
+    }
+  },
+  "val_stab_core_adv_mean": -0.113441,
+  "val_stab_core_n_clusters": 21,
+  "val_stab_core_z_dms_minus_gemme": -0.350086,
+  "val_stab_core_z_dms_minus_gemme_p": 0.00025,
+  "val_stab_fc_n_clusters": 4,
+  "validation_n_sites": 24967
+}

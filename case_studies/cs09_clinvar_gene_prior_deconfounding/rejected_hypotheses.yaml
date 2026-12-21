@@ -1,0 +1,11 @@
+rejected_hypotheses:
+- case_study_id: cs09_clinvar_gene_prior_deconfounding
+  hypothesis_id: h09_evo2_gene_constraint_prior_benign_inflation
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.060485
+  threshold: 0.05
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation gene clusters (val_cluster_label_shuffle_p
+    ge 0.05; observed=0.060485). If exact Monte Carlo permutation shuffling gnomAD
+    LOEUF across independent held-out gene clusters yields p >= 0.05, the gene-prior
+    correlation is indistinguishable from chance.

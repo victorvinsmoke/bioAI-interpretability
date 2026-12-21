@@ -1,0 +1,56 @@
+case_study_id: cs08_idr_msa_gap_mediation
+hypothesis_id: h08_msa_column_gap_collapse_mediates_plm_advantage
+title: >-
+  The protein language model (ESMC-600M) accuracy advantage over evolutionary MSA models
+  (GEMME, EVE) previously attributed to intrinsic disorder is mediated primarily by
+  alignment-column gap collapse and non-focus coverage loss, replicating inside
+  well-structured (pLDDT >= 70) high-gap columns and vanishing in well-aligned IDRs.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "ESMC-600M and ESM2-650M (single-sequence pLMs) vs. GEMME and EVE (MSA evolutionary models)"
+biological_property: >-
+  Exact per-column MSA gap fraction and HMM match/focus projection status computed from
+  ProteinGym v1.3 fixed-width A2M alignments across 100% of Campaign 01 sites (44,807/44,807)
+  stratified against AlphaFold2 intrinsic disorder (pLDDT < 70).
+primary_metric: val_struct_highgap_minus_lowgap_esmc_over_gemme
+falsification_criteria:
+  - metric: val_struct_highgap_minus_lowgap_esmc_over_gemme
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If the within-cluster ESMC-over-GEMME advantage does not increase by >=0.05 rank-normal
+      error units in high-gap (>=0.50) vs. low-gap (<0.20) columns even within well-structured
+      (pLDDT >= 70) regions, MSA gap collapse does not account for the advantage.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo cluster-level sign-flip permutation p >= 0.05 on held-out
+      homology clusters, the gap-mediated pLM advantage cannot be distinguished from chance.
+  - metric: val_struct_highgap_minus_lowgap_esmc_over_eve
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If an independent evolutionary MSA architecture (EVE) fails to replicate the >=0.05
+      gap-mediated disadvantage inside structured regions, the finding is GEMME-specific.
+  - metric: val_idr_lowgap_minus_struct_lowgap_abs
+    operator: ge
+    threshold: 0.08
+    rationale: >-
+      If well-aligned (gap < 0.20) IDRs still retain >=0.08 absolute residual ESMC-over-GEMME
+      difference relative to well-aligned structured sites, intrinsic disorder contributes a
+      substantial independent effect beyond column gap collapse.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      If per-column MSA coverage/gap/entropy features fail to add >=0.005 incremental R^2
+      over AA composition, monomer geometry, IDR flag, terminal flag, length, MSA depth,
+      taxon, and assay type, the mediation claim is confounded.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

@@ -1,0 +1,32 @@
+rejected_hypotheses:
+- case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+  hypothesis_id: h10_deep_exonic_dna_win_cryptic_splice_creation
+  falsified_by_criterion: val_cluster_label_shuffle_p ge 0.05
+  observed_value: 0.133967
+  threshold: 0.05
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation gene clusters (val_cluster_label_shuffle_p
+    ge 0.05; observed=0.133967). If gene-cluster permutation p >= 0.05 comparing DNA_win
+    vs. Benign cryptic splice creation rates on held-out clusters, enrichment is indistinguishable
+    from chance.
+- case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+  hypothesis_id: h10_deep_exonic_dna_win_cryptic_splice_creation
+  falsified_by_criterion: val_or_dna_win_vs_prot_win lt 1.5
+  observed_value: 1.23881
+  threshold: 1.5
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation gene clusters (val_or_dna_win_vs_prot_win
+    lt 1.5; observed=1.238810). If DNA_win fails to exceed Prot_win by odds ratio
+    >= 1.50, cryptic splice creation is not specific to DNA-model advantage over protein
+    models.
+- case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+  hypothesis_id: h10_deep_exonic_dna_win_cryptic_splice_creation
+  falsified_by_criterion: composition_null_r2_lift lt 0.002
+  observed_value: -0.006332
+  threshold: 0.002
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation gene clusters (composition_null_r2_lift
+    lt 0.002; observed=-0.006332). If MaxEntScan cryptic splice features fail to add
+    >=0.002 incremental R^2 for dna_minus_protein_pct among deep-exonic pathogenic
+    variants beyond nucleotide/AA composition and genomic geometry, the mechanism
+    lacks predictive lift.

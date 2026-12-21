@@ -1,0 +1,29 @@
+case_study_id: cs08_idr_msa_gap_mediation
+hypothesis_id: h08_msa_column_gap_collapse_mediates_plm_advantage
+claims:
+- claim_id: c08_struct_highgap_gemme_mediation
+  claim_type: correlational
+  statement: Even inside well-structured (pLDDT >= 70) regions on held-out homology
+    clusters, high-gap (>=0.50) alignment columns produce a large ESMC-600M accuracy
+    advantage over GEMME relative to low-gap (<0.20) columns.
+  metric_key: val_struct_highgap_minus_lowgap_esmc_over_gemme
+  reported_value: 0.131504
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c08_struct_highgap_eve_replication
+  claim_type: correlational
+  statement: Independent MSA evolutionary architecture EVE replicates the high-gap
+    minus low-gap accuracy deficit relative to ESMC-600M within well-structured regions.
+  metric_key: val_struct_highgap_minus_lowgap_esmc_over_eve
+  reported_value: 0.183083
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c08_msa_gap_composition_lift
+  claim_type: correlational
+  statement: Per-column MSA gap/focus/entropy features add incremental R^2 for ESMC-over-GEMME
+    advantage beyond intrinsic-disorder and terminal flags, AA composition, monomer
+    geometry, sequence length, MSA depth, taxon, and assay type.
+  metric_key: composition_null_r2_lift
+  reported_value: 0.011872
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

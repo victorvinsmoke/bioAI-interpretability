@@ -1,0 +1,55 @@
+case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+hypothesis_id: h10_deep_exonic_dna_win_cryptic_splice_creation
+title: >-
+  Deep-exonic (>10 bp from canonical splice boundaries) pathogenic ClinVar variants where
+  Evo 2 strongly outperforms unsupervised protein models (DNA_win) are enriched for de novo
+  functional cryptic splice-site creation (MaxEntScan alt >= 6.0 and delta >= 2.0).
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "Evo 2 (genomic DNA model) vs. unsupervised protein ensemble on deep-exonic ClinVar variants"
+biological_property: >-
+  Exact Yeo & Burge (2004) MaxEntScan 5' (9-mer) and 3' (23-mer) functional cryptic
+  splice-site creation on GENCODE v46 canonical cDNA transcripts (100.00% ref-base match)
+  plus secondary Gerasimavicius et al. (2022) GoF/DN/HI disease-mechanism annotations.
+primary_metric: val_or_dna_win_vs_benign
+falsification_criteria:
+  - metric: val_or_dna_win_vs_benign
+    operator: lt
+    threshold: 1.50
+    rationale: >-
+      If deep-exonic pathogenic DNA_win variants fail to show odds ratio >= 1.50 for
+      functional cryptic splice creation (MaxEntScan alt >= 6.0, delta >= 2.0) relative
+      to deep-exonic benign variants, cryptic splicing is not a primary driver of DNA_win.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If gene-cluster permutation p >= 0.05 comparing DNA_win vs. Benign cryptic splice
+      creation rates on held-out clusters, enrichment is indistinguishable from chance.
+  - metric: val_or_dna_win_vs_prot_win
+    operator: lt
+    threshold: 1.50
+    rationale: >-
+      If DNA_win fails to exceed Prot_win by odds ratio >= 1.50, cryptic splice creation
+      is not specific to DNA-model advantage over protein models.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.002
+    rationale: >-
+      If MaxEntScan cryptic splice features fail to add >=0.002 incremental R^2 for
+      dna_minus_protein_pct among deep-exonic pathogenic variants beyond nucleotide/AA
+      composition and genomic geometry, the mechanism lacks predictive lift.
+  - metric: val_dna_win_cryptic_ge6_rate
+    operator: lt
+    threshold: 0.03
+    rationale: >-
+      If fewer than 3% of held-out deep-exonic DNA_win variants create a functional
+      cryptic splice motif (alt >= 6.0, delta >= 2.0), cryptic splicing cannot explain
+      the bulk of deep-exonic DNA_win cases.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

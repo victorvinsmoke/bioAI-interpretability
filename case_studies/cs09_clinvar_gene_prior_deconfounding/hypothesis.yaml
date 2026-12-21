@@ -1,0 +1,56 @@
+case_study_id: cs09_clinvar_gene_prior_deconfounding
+hypothesis_id: h09_evo2_gene_constraint_prior_benign_inflation
+title: >-
+  On deep-exonic ClinVar benign variants, genomic DNA model Evo 2 scores systematically
+  track gene-level population constraint (gnomAD v4.1 LOEUF and missense Z) far more
+  strongly than unsupervised protein models, causing a gene-prior baseline asymmetry when
+  deconfounding via split-isolated leave-one-out benign gene means.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "Evo 2 (genomic DNA zero-shot/probe scores) vs. unsupervised protein ensemble (ESM1b, GEMME, EVE, PoET, TranceptEVE_L)"
+biological_property: >-
+  Gene-level population mutational constraint (gnomAD v4.1 LOEUF, pLI, missense Z, ClinGen HI)
+  correlated with benign deep-exonic variant scores (>10 bp from splice junctions) and
+  split-isolated leave-one-out benign-gene baseline subtraction on ClinVar variants.
+primary_metric: val_benign_diff_vs_loeuf_neg_rho
+falsification_criteria:
+  - metric: val_benign_diff_vs_loeuf_neg_rho
+    operator: lt
+    threshold: 0.10
+    rationale: >-
+      If the negative Spearman correlation between gene-cluster benign (Evo2 - Protein)
+      score gap and gnomAD LOEUF is <0.10 on held-out gene homology clusters, Evo 2 does
+      not exhibit a meaningful excess gene-constraint prior on benign variants.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo permutation shuffling gnomAD LOEUF across independent held-out
+      gene clusters yields p >= 0.05, the gene-prior correlation is indistinguishable from chance.
+  - metric: val_benign_diff_vs_mis_z_rho
+    operator: lt
+    threshold: 0.10
+    rationale: >-
+      If the orthogonal missense constraint metric (gnomAD mis_z) fails to show rho >= 0.10
+      with gene-cluster benign (Evo2 - Protein) score gap, the constraint prior does not generalize.
+  - metric: val_deconf_auroc_asymmetry_prot_minus_evo2
+    operator: lt
+    threshold: 0.01
+    rationale: >-
+      If subtracting split-isolated LOO benign gene means does not favor protein models
+      over Evo 2 by >=0.01 AUROC (delta_prot - delta_evo2 >= 0.01), the gene-prior artifact
+      does not differentially affect discrimination.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      If gnomAD/ClinGen gene-constraint features fail to add >=0.005 incremental R^2 for
+      deep-exonic benign (Evo2 - Protein) gaps beyond nucleotide/AA composition, splice
+      distance, exon length, and transcript length, the effect is composition-confounded.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

@@ -1,0 +1,13 @@
+case_study_id: cs08_idr_msa_gap_mediation
+checked_at: "2026-12-21"
+gaps:
+  - source_name: proteingym_a2m_intercolumn_insert_lengths
+    reason: unavailable
+    access_requirement: "Unprojected full-length A3M alignments retaining lowercase inter-column insertions"
+    impact: >-
+      ProteinGym v1.3 DMS_msa_files.zip contains query-projected fixed-width A2M alignments
+      (192/192 a2m_fixed), so msa_col_insert_rate is identically 0 across columns. Column gap
+      fraction (msa_col_gap_frac) and query match/focus status (msa_col_is_focus_upper) capture
+      100% of alignment coverage loss at all 44,807 sites (100.00% WT AA match).
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

@@ -1,0 +1,11 @@
+rejected_hypotheses:
+- case_study_id: cs07_causal_holo_mpnn_intervention
+  hypothesis_id: h07_causal_holo_double_edged_intervention
+  falsified_by_criterion: val_func_vs_stab_derr_perm_p ge 0.05
+  observed_value: 0.107723
+  threshold: 0.05
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation superfamilies (val_func_vs_stab_derr_perm_p
+    ge 0.05; observed=0.107723). If the two-sample cluster permutation test for functional
+    vs. folding error reduction yields p >= 0.05 on held-out superfamilies, the assay
+    dissociation is not significant.

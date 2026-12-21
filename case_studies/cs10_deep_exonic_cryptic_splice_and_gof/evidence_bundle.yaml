@@ -1,0 +1,133 @@
+case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+hypothesis_id: h10_deep_exonic_dna_win_cryptic_splice_creation
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 8d5318527d4880f88f2e9920ec976fe801d7f6b00be6f15ce20b6448428099f4
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 678
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 276
+      validation: 402
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_dna_win_minus_benign_cryptic_ge6
+  observed_value: 0.017549830298856414
+  null_value: 0.012877616754309637
+  p_value: 0.42238653981112206
+  details:
+    mean_lift: 0.004672213544546783
+    min_lift: 0.0
+    n_paired: 139
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_or_dna_win_vs_benign
+  observed_value: 0.011054
+  null_value: 0.0
+  p_value: 0.133967
+  details:
+    n_dw_clusters: 143
+    n_bn_clusters: 433
+    n_permutations: 4000
+- control_type: composition_null
+  passed: false
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.03692788735610175
+  null_value: 0.04326003755912411
+  p_value: 0.9940119760479041
+  details:
+    r2_composition_only: 0.04326003755912411
+    r2_joint: 0.03692788735610175
+    r2_lift: -0.0063321502030223575
+    min_r2_lift: 0.002
+    null_mean_lift: -0.0018929918868078625
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: false
+  metric_name: brier_skill_score
+  observed_value: -0.013443081319990835
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.06736030828516378
+    majority_accuracy: 0.9326396917148362
+    observed_accuracy: 0.8648169556840077
+    brier_score: 0.0636674304680752
+    prior_brier_score: 0.06282289715289147
+    mcc: 0.06666830542514869
+    average_precision: 0.09354118439554927
+    auprc_lift_over_prevalence: 0.026180876110385498
+    min_brier_skill: 0.002
+    min_mcc: 0.03
+data_provenance:
+- name: evee_clinvar_heldout
+  source_url_or_accession: https://raw.githubusercontent.com/goodfire-ai/evee-manuscript/main/artifacts/clinvar_fig1b_heldout.parquet
+  is_public_real_data: true
+  license: MIT
+  sha256: 9d5f435fdc2eb2a7cadc630cca0791cc59d27d5242c8dc945d68e0d3432351e3
+  notes: Goodfire EVEE gene-disjoint 5-fold held-out Evo 2 ClinVar SNV predictions
+    (833,970 variants).
+- name: maps_clinvar_variants
+  source_url_or_accession: https://huggingface.co/datasets/ching-goodfire/MAPS-ClinVar-VKS-Inputs/resolve/main/variants.parquet
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: 53835e6fd8dca11d075979b6259c8f6f96037b21f0d075c77d9c86df6bafe043
+  notes: Goodfire MAPS ClinVar manifest mapping ClinVar VariationID to RefSeq protein_id
+    and amino acid substitution.
+- name: gencode_v46_basic_gtf
+  source_url_or_accession: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.basic.annotation.gtf.gz
+  is_public_real_data: true
+  license: Public Domain / GENCODE Open Access
+  sha256: d620d548ad23dad6c2d67486b7679d12f00f02f66dd5787183d8e6678dceb9b4
+  notes: GENCODE v46 human GRCh38 basic gene/exon annotation GTF for exact exon-boundary
+    distances.
+- name: gencode_v46_pc_transcripts
+  source_url_or_accession: https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_46/gencode.v46.pc_transcripts.fa.gz
+  is_public_real_data: true
+  license: Public Domain / EMBL-EBI
+  sha256: 3e7539a17ce8f54c2eeb7be43f2187f0c544534ffabe4f287aee76b1b5563a04
+  notes: GENCODE v46 protein-coding transcript FASTA (GRCh38).
+- name: maxentpy_repo_archive
+  source_url_or_accession: https://github.com/kepbod/maxentpy/archive/refs/heads/master.tar.gz
+  is_public_real_data: true
+  license: MIT / Public Domain
+  sha256: e7ecdb803b13771c5a0176825f6d6d6afb7252b17119059ccbbfa0e34e05448c
+  notes: Pure-Python MaxEntScan (Yeo & Burge 2004) implementation and 5'/3' splice
+    matrices.
+- name: gerasimavicius_2022_moesm4
+  source_url_or_accession: https://static-content.springer.com/esm/art%3A10.1038%2Fs41467-022-31686-6/MediaObjects/41467_2022_31686_MOESM4_ESM.xlsx
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: e67c0a39b7599a8567fa7c5273896e7e721764e409bc653c5d69e55d20370bb1
+  notes: Gerasimavicius et al. (2022) Nat. Commun. supplementary table of GoF/DN/LoF
+    disease mechanisms.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Fresh-seed stability (202705, 202806) and MaxEnt cutoff sensitivity (5/6/7)
+    confirmed frozen falsification verdict (3/5 criteria). Post-hoc exploratory split
+    noted 5ss cryptic donor creation OR=3.22 (p=9e-6) vs null 3ss acceptor OR=0.70
+    (p=0.866) as a Campaign 03 hypothesis (do not override cs10 verdict).

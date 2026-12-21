@@ -1,0 +1,64 @@
+case_study_id: cs07_causal_holo_mpnn_intervention
+hypothesis_id: h07_causal_holo_double_edged_intervention
+title: >-
+  Adding explicit experimental holo ligands, metals, and biological-assembly partner
+  chains to fixed target backbones causes localized sequence-likelihood shifts in
+  LigandMPNN relative to ProteinMPNN and random-weight controls, with an assay-dependent
+  double-edged effect that helps functional assays relative to folding/stability assays.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: causal
+model_target: "LigandMPNN (all-atom ligand-aware inverse folding) vs. ProteinMPNN (backbone-only) and untrained random-weight controls"
+biological_property: >-
+  Direct causal intervention on PDB biological-assembly context (apo vs. holo, ligand_only,
+  oligomer_only) holding target-chain backbone coordinates (N, CA, C, O), wild-type sequence,
+  and decoding orders exactly fixed across 4 conditions.
+primary_metric: val_holo_causal_dll_shift_near_minus_distal
+falsification_criteria:
+  - metric: val_holo_causal_dll_shift_near_minus_distal
+    operator: lt
+    threshold: 0.50
+    rationale: >-
+      If the RSA-matched near (<=5A) minus distal (>10A) mean |delta log-likelihood| induced
+      by restoring holo/oligomer context in LigandMPNN is <0.50 nats on held-out clusters,
+      the causal context perturbation is not spatially substantial.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo cluster-level sign-flip permutation p >= 0.05 on held-out
+      homology clusters, the spatial causal shift cannot be distinguished from chance.
+  - metric: val_proteinmpnn_ligand_only_max_abs_diff
+    operator: ge
+    threshold: 0.00001
+    rationale: >-
+      If backbone-only ProteinMPNN exhibits any non-zero shift (>=1e-5) under ligand_only
+      vs. apo, the causal context intervention pipeline violates its architectural negative control.
+  - metric: val_func_vs_stab_derr_dissociation
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If restoring holo/oligomer context fails to yield >=0.05 rank-normal error-reduction
+      advantage on functional assays (Activity, Binding, OrganismalFitness) relative to
+      folding assays (Expression, Stability) at <=5A contact sites, the double-edged
+      assay dissociation does not replicate.
+  - metric: val_func_vs_stab_derr_perm_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If the two-sample cluster permutation test for functional vs. folding error reduction
+      yields p >= 0.05 on held-out superfamilies, the assay dissociation is not significant.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If explicit context-distance features fail to add >=0.05 incremental R^2 for
+      |delta log-likelihood| beyond AA composition, monomer geometry, length, MSA depth,
+      taxon, and assay type, the perturbation is confounded by monomer geometry.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline
+  - causal_intervention

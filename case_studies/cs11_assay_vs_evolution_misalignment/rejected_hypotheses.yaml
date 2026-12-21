@@ -1,0 +1,12 @@
+rejected_hypotheses:
+- case_study_id: cs11_assay_vs_evolution_misalignment
+  hypothesis_id: h11_assay_evolution_stability_function_double_dissociation
+  falsified_by_criterion: composition_null_r2_lift lt 0.005
+  observed_value: 0.00054
+  threshold: 0.005
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation superfamilies (composition_null_r2_lift
+    lt 0.005; observed=0.000540). If assay-type x structural-region interaction terms
+    fail to add >=0.005 incremental R^2 beyond additive assay type, monomer geometry,
+    AA composition, length, MSA depth, and taxon main effects, the interaction is
+    confounded.

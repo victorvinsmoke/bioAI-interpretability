@@ -1,0 +1,72 @@
+{
+  "composition_null_p": 0.001996,
+  "composition_null_r2_comp": -0.001351,
+  "composition_null_r2_joint": 0.333429,
+  "composition_null_r2_lift": 0.334781,
+  "exploration_n_sites": 11064,
+  "prior_baseline_brier_skill": 0.377234,
+  "prior_baseline_mcc": 0.536788,
+  "random_weights_mean_lift": 1.383078,
+  "random_weights_p": 0.0,
+  "random_weights_untrained_mean": 0.038484,
+  "val_cluster_ci95_high": 1.730581,
+  "val_cluster_ci95_low": 1.137386,
+  "val_cluster_label_shuffle_p": 0.00025,
+  "val_cluster_median_dll_shift": 1.317291,
+  "val_func_ctx_derr_holo": 0.0491,
+  "val_func_lig_bias_apo": 0.553984,
+  "val_func_lig_bias_holo": -0.070673,
+  "val_func_n_clusters": 27,
+  "val_func_vs_stab_derr_dissociation": 0.132979,
+  "val_func_vs_stab_derr_perm_p": 0.107723,
+  "val_holo_causal_dll_shift_near_minus_distal": 1.421562,
+  "val_lig_only_n_clusters": 26,
+  "val_lig_only_near_minus_distal": 1.317004,
+  "val_n_clusters": 35,
+  "val_n_pos_sites_matched": 730,
+  "val_olig_only_n_clusters": 23,
+  "val_olig_only_pmpnn_near_minus_distal": 1.45231,
+  "val_paired_proteins_summary": {
+    "CP2C9_HUMAN": {
+      "n_near_5A": 40,
+      "near_derr_act": 0.2266,
+      "near_derr_exp": -0.1326,
+      "near_z_dms_act_minus_exp": -0.1763
+    },
+    "HXK4_HUMAN": {
+      "n_near_5A": 3,
+      "near_derr_act": 0.1039,
+      "near_derr_exp": -0.1967,
+      "near_z_dms_act_minus_exp": -0.4717
+    },
+    "OXDA_RHOTO": {
+      "n_near_5A": 40,
+      "near_derr_act": 0.1796,
+      "near_derr_exp": -0.2183,
+      "near_z_dms_act_minus_exp": -0.5453
+    },
+    "PTEN_HUMAN": {
+      "n_near_5A": 8,
+      "near_derr_act": -0.0307,
+      "near_derr_exp": -0.0202,
+      "near_z_dms_act_minus_exp": -1.2839
+    },
+    "SPIKE_SARS2": {
+      "n_near_5A": 9,
+      "near_derr_act": -0.547,
+      "near_derr_exp": -0.144,
+      "near_z_dms_act_minus_exp": -0.1501
+    }
+  },
+  "val_proteinmpnn_ligand_only_max_abs_diff": 0.0,
+  "val_rand_func_vs_stab_derr_dissociation": 0.034224,
+  "val_rand_func_vs_stab_derr_perm_p": 0.247938,
+  "val_spearman_delta_func": 0.004229,
+  "val_spearman_delta_func_minus_stab": 0.031442,
+  "val_spearman_delta_func_minus_stab_p": 0.07848,
+  "val_spearman_delta_stab": -0.027212,
+  "val_stab_ctx_derr_holo": -0.083879,
+  "val_stab_ctx_derr_p": 0.145964,
+  "val_stab_n_clusters": 16,
+  "validation_n_sites": 15336
+}

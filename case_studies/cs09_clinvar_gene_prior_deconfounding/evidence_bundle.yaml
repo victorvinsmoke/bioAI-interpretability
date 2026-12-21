@@ -1,0 +1,127 @@
+case_study_id: cs09_clinvar_gene_prior_deconfounding
+hypothesis_id: h09_evo2_gene_constraint_prior_benign_inflation
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 2843e08f084b6fc0999bfef972cbff60a464b6495376d37e3921d1e6f2d604dc
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 730
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 293
+      validation: 437
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_benign_diff_vs_loeuf_neg_rho
+  observed_value: 0.09974303657485424
+  null_value: 0.3796239555093625
+  p_value: 0.998128690299045
+  details:
+    mean_lift: -0.2798809189345083
+    min_lift: 0.0
+    n_paired: 198
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_benign_diff_vs_loeuf_neg_rho
+  observed_value: 0.109344
+  null_value: 0.0
+  p_value: 0.060485
+  details:
+    n_clusters: 198
+    n_genes: 664
+    n_permutations: 4000
+    alternative: greater
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.07084042602173235
+  null_value: 0.03237229995836666
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.03237229995836666
+    r2_joint: 0.07084042602173235
+    r2_lift: 0.03846812606336569
+    min_r2_lift: 0.005
+    null_mean_lift: -0.00169051537103153
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.03255063226731947
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.05339805825242718
+    majority_accuracy: 0.9466019417475728
+    observed_accuracy: 0.9248068159302556
+    brier_score: 0.04890137840009897
+    prior_brier_score: 0.05054670562729758
+    mcc: 0.10596632828120167
+    average_precision: 0.1284078828551553
+    auprc_lift_over_prevalence: 0.07500982460272812
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: evee_clinvar_heldout
+  source_url_or_accession: https://raw.githubusercontent.com/goodfire-ai/evee-manuscript/main/artifacts/clinvar_fig1b_heldout.parquet
+  is_public_real_data: true
+  license: MIT
+  sha256: 9d5f435fdc2eb2a7cadc630cca0791cc59d27d5242c8dc945d68e0d3432351e3
+  notes: Goodfire EVEE gene-disjoint 5-fold held-out Evo 2 ClinVar SNV predictions
+    (833,970 variants).
+- name: maps_clinvar_variants
+  source_url_or_accession: https://huggingface.co/datasets/ching-goodfire/MAPS-ClinVar-VKS-Inputs/resolve/main/variants.parquet
+  is_public_real_data: true
+  license: CC-BY-4.0
+  sha256: 53835e6fd8dca11d075979b6259c8f6f96037b21f0d075c77d9c86df6bafe043
+  notes: Goodfire MAPS ClinVar manifest mapping ClinVar VariationID to RefSeq protein_id
+    and amino acid substitution.
+- name: clinvar_grch38_vcf
+  source_url_or_accession: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  is_public_real_data: true
+  license: Public Domain (NCBI)
+  sha256: 559c4c4f9cd354a0c99d502634a6420e8f3f93ca16e6265ce8abc59a030baa47
+  notes: NCBI ClinVar GRCh38 VCF mapping genomic SNVs to RefSeq transcripts, protein
+    changes, and review stars.
+- name: gnomad_v4_1_constraint
+  source_url_or_accession: https://storage.googleapis.com/gcp-public-data--gnomad/release/4.1/constraint/gnomad.v4.1.constraint_metrics.tsv
+  is_public_real_data: true
+  license: ODC-By-1.0
+  sha256: 68d8abdb7fc48f570869b02dfaa74b9fecaece7fcc5f301ddca40ec1ce12da00
+  notes: gnomAD v4.1 transcript-level mutational constraint metrics (LOEUF, pLI, mis_z,
+    mis_oe).
+- name: clingen_dosage_grch38
+  source_url_or_accession: https://ftp.clinicalgenome.org/ClinGen_gene_curation_list_GRCh38.tsv
+  is_public_real_data: true
+  license: Public Domain (ClinGen)
+  sha256: c900888c5ee41216cf214a044009063ff42a71eff0c5379ee0c1844b5df89afe
+  notes: ClinGen dosage sensitivity curation list GRCh38 (HI and TS scores).
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Fresh-seed stability (202705, 202806) and LOCO jackknife confirmed. At n_ben>=3
+    (942 genes, 320 clusters), LOEUF -rho=0.143 (p=0.0134) and mis_z rho=0.165 (p=0.0045).
+    At pre-registered n_ben>=5 cluster permutation, frozen verdict (falsified on p=0.0605
+    >= 0.05) confirmed.

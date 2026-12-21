@@ -1,0 +1,13 @@
+case_study_id: cs11_assay_vs_evolution_misalignment
+checked_at: "2026-12-21"
+gaps:
+  - source_name: proteingym_paired_assay_protein_count
+    reason: unavailable
+    access_requirement: "Additional public matched DMS pairs measuring both folding/abundance and activity/binding on the same WT protein"
+    impact: >-
+      Only 11 unique ProteinGym v1.3 proteins provide paired Expression/Stability and
+      Activity/Binding/OrganismalFitness assays on the same wild-type sequence (5 exploration,
+      6 validation). Paired within-protein contrasts are supplemented by cross-assay
+      homology-disjoint cluster comparisons across all 217 assays.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

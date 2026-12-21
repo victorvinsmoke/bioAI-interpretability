@@ -1,0 +1,159 @@
+case_study_id: cs07_causal_holo_mpnn_intervention
+hypothesis_id: h07_causal_holo_double_edged_intervention
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: beb3126ec325e3119660534dd12aa3bfd3de8e473cea00107d2e0f1ba35f2d87
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 81
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 37
+      validation: 44
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_holo_causal_dll_shift_near_minus_distal
+  observed_value: 1.4215624912598452
+  null_value: 0.03848444901409323
+  p_value: 4.0745362639427185e-10
+  details:
+    mean_lift: 1.383078042245752
+    min_lift: 0.0
+    n_paired: 35
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_holo_causal_dll_shift_near_minus_distal
+  observed_value: 1.4215624912598452
+  null_value: 0.00270310012508929
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 35
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: 1.1373864034233978
+    ci95_high: 1.7305813065251143
+    frac_positive_clusters: 1.0
+    median_cluster_delta: 1.317290831179846
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.33342949983706727
+  null_value: -0.0013514369250797742
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: -0.0013514369250797742
+    r2_joint: 0.33342949983706727
+    r2_lift: 0.33478093676214704
+    min_r2_lift: 0.05
+    null_mean_lift: -0.0008240109851651036
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.37723354544331067
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.10869848721961398
+    majority_accuracy: 0.891301512780386
+    observed_accuracy: 0.8450052164840898
+    brier_score: 0.06033556094503845
+    prior_brier_score: 0.0968831260957814
+    mcc: 0.5367883859197025
+    average_precision: 0.5976745506775989
+    auprc_lift_over_prevalence: 0.48897606345798494
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+- control_type: causal_intervention
+  passed: false
+  metric_name: val_holo_causal_dll_shift_near_minus_distal
+  observed_value: 1.421562
+  null_value: 0.038484
+  p_value: 0.107723
+  details:
+    proteinmpnn_ligand_only_max_abs_diff: 0.0
+    func_vs_stab_derr_dissociation: 0.132979
+    func_vs_stab_derr_perm_p: 0.107723
+    rand_func_vs_stab_derr_dissociation: 0.034224
+    random_weights_passed: true
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+- name: ligandmpnn_weights
+  source_url_or_accession: https://files.ipd.uw.edu/pub/ligandmpnn/ligandmpnn_v_32_010_25.pt
+  is_public_real_data: true
+  license: MIT
+  sha256: 161cd264061fda9680cbb940255522ae42f2966c552d045d87913d9452a80970
+  notes: LigandMPNN pretrained weights (num_edges=32, noise=0.10, atom_context_num=25).
+- name: proteinmpnn_weights
+  source_url_or_accession: https://files.ipd.uw.edu/pub/ligandmpnn/proteinmpnn_v_48_020.pt
+  is_public_real_data: true
+  license: MIT
+  sha256: c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd
+  notes: ProteinMPNN pretrained weights (num_edges=48, noise=0.20).
+- name: ligandmpnn_model_utils
+  source_url_or_accession: https://raw.githubusercontent.com/dauparas/LigandMPNN/main/model_utils.py
+  is_public_real_data: true
+  license: MIT
+  sha256: 5ad8f6992f83cdd1c97103e19c80833afff2bff201662a23bcb06eae669f0f95
+  notes: Official LigandMPNN/ProteinMPNN architecture definition (model_utils.py).
+- name: ligandmpnn_data_utils
+  source_url_or_accession: https://raw.githubusercontent.com/dauparas/LigandMPNN/main/data_utils.py
+  is_public_real_data: true
+  license: MIT
+  sha256: a39c4674977786f9fa697f962d4e91ec79989ede30a79ad389d698291d0484c8
+  notes: Official LigandMPNN/ProteinMPNN PDB parser and featurizer (data_utils.py).
+- name: rcsb_pdb_pdbe_biological_assemblies
+  source_url_or_accession: https://www.rcsb.org/
+  is_public_real_data: true
+  license: CC0-1.0
+  sha256: null
+  notes: Experimental biological assembly mmCIF files cached under data/cache/pdb/.
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Fresh-seed stability (202705, 202806) and LOCO jackknife passed; near-minus-distal
+    |dLL| stayed in [1.398, 1.506] nats. Without SPIKE_SARS2 cluster (HCL_109), func-vs-stab
+    derr=+0.152 (p=0.0792). Frozen verdict (falsified on val_func_vs_stab_derr_perm_p=0.1077)
+    confirmed.

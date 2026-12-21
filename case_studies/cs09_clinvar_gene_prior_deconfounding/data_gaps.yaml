@@ -1,0 +1,12 @@
+case_study_id: cs09_clinvar_gene_prior_deconfounding
+checked_at: "2026-12-21"
+gaps:
+  - source_name: evo2_7b_40b_internal_activations_and_evee_sae
+    reason: compute_exceeded
+    access_requirement: "Multi-GPU H100/A100 environment with Evo 2 7B/40B weights and EVEE SAE checkpoints"
+    impact: >-
+      Direct internal SAE/activation interventions inside Evo 2 are deferred under the CPU-first
+      protocol; analysis evaluates released public Evo 2 ClinVar probe scores against
+      independent gnomAD v4.1 constraint and ClinGen dosage sensitivity annotations.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

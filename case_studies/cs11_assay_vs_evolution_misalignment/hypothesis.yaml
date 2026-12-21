@@ -1,0 +1,58 @@
+case_study_id: cs11_assay_vs_evolution_misalignment
+hypothesis_id: h11_assay_evolution_stability_function_double_dissociation
+title: >-
+  ProteinGym experimental assay type drives a systematic double dissociation between
+  evolutionary conservation (GEMME), 3D apo-monomer inverse folding (ESM-IF1), and DMS
+  scores: ESM-IF1 excels in Stability buried cores while GEMME excels in Activity/Fitness
+  buried cores, and functional/holo sites are tolerated in Stability assays but strongly
+  deleterious in Activity/Fitness assays.
+protocol_version: "1.0.0"
+seed: 202604
+claim_type: correlational
+model_target: "GEMME (evolutionary MSA) vs. ESM-IF1 (apo-monomer 3D inverse folding) across ProteinGym assay readouts"
+biological_property: >-
+  Biophysical readout alignment between experimental DMS selection type (Stability vs.
+  Activity/OrganismalFitness, plus paired same-protein Expression/Stability vs. Activity/Binding
+  assays) across buried hydrophobic core (RSA < 0.15, non-functional) vs. functional/holo sites.
+primary_metric: val_core_adv_gemme_esmif1_actfit_minus_stab
+falsification_criteria:
+  - metric: val_core_adv_gemme_esmif1_actfit_minus_stab
+    operator: lt
+    threshold: 0.08
+    rationale: >-
+      If the held-out cluster mean difference in buried-core GEMME-over-ESM-IF1 advantage
+      between Activity/OrganismalFitness and Stability assays is <0.08 rank-normal error units,
+      the readout-dependent model reversal is not substantial.
+  - metric: val_cluster_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo two-sample cluster permutation p >= 0.05 comparing ActFit vs.
+      Stability buried-core clusters, the reversal cannot be distinguished from chance.
+  - metric: val_func_vs_core_z_dms_stab_minus_actfit
+    operator: lt
+    threshold: 0.25
+    rationale: >-
+      If the experimental DMS double-dissociation interaction (func - core) in Stability
+      minus (func - core) in Activity/OrganismalFitness is <0.25 z-score units, functional
+      sites do not systematically decouple between folding and fitness assays.
+  - metric: val_stab_core_z_dms_minus_gemme
+    operator: gt
+    threshold: -0.10
+    rationale: >-
+      If Stability buried-core mutations are not at least 0.10 z-score units more severe
+      experimentally than evolutionary GEMME predicts (z_dms - z_GEMME <= -0.10), the
+      evolutionary under-penalization of folding-core destabilization does not replicate.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      If assay-type x structural-region interaction terms fail to add >=0.005 incremental
+      R^2 beyond additive assay type, monomer geometry, AA composition, length, MSA depth,
+      and taxon main effects, the interaction is confounded.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

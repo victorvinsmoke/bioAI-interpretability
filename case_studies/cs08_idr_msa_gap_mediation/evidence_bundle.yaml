@@ -1,0 +1,124 @@
+case_study_id: cs08_idr_msa_gap_mediation
+hypothesis_id: h08_msa_column_gap_collapse_mediates_plm_advantage
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202604
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: e3f43f11b3b7ae736f62cf1df507947d7c053440109c61e987483969bcd581bd
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 125
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 62
+      validation: 63
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_struct_highgap_minus_lowgap_esmc_over_gemme
+  observed_value: 0.13150373541703808
+  null_value: -0.03600446919181221
+  p_value: 1.3800243436890014e-07
+  details:
+    mean_lift: 0.16750820460885027
+    min_lift: 0.0
+    n_paired: 49
+    alpha: 0.05
+    test: wilcoxon_signed_rank
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_struct_highgap_minus_lowgap_esmc_over_gemme
+  observed_value: 0.13150373541703808
+  null_value: -0.0006348000609750855
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 49
+    n_permutations: 4000
+    alternative: greater
+    alpha: 0.05
+    ci95_low: 0.0764093243481643
+    ci95_high: 0.18911241066270684
+    frac_positive_clusters: 0.7142857142857143
+    median_cluster_delta: 0.11559328615416878
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.09200273144178395
+  null_value: 0.0801304450399365
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.0801304450399365
+    r2_joint: 0.09200273144178395
+    r2_lift: 0.011872286401847454
+    min_r2_lift: 0.005
+    null_mean_lift: -0.00019513424384360367
+    n_permutations: 500
+    alpha: 0.05
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.03088552593016125
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence: 0.15864941723074458
+    majority_accuracy: 0.8413505827692555
+    observed_accuracy: 0.5526895502062723
+    brier_score: 0.12935718644777086
+    prior_brier_score: 0.1334797796430897
+    mcc: 0.12280665994336143
+    average_precision: 0.2524385162827888
+    auprc_lift_over_prevalence: 0.09378909905204422
+    min_brier_skill: 0.005
+    min_mcc: 0.05
+data_provenance:
+- name: proteingym_dms_reference
+  source_url_or_accession: https://raw.githubusercontent.com/OATML-Markslab/ProteinGym/main/reference_files/DMS_substitutions.csv
+  is_public_real_data: true
+  license: MIT
+  sha256: a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308
+  notes: ProteinGym v1.3 DMS substitution assay metadata (217 assays, 186 UniProt
+    IDs).
+- name: proteingym_dms_zero_shot_scores
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/zero_shot_substitutions_scores.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: 3fd7cdb5e78f1d43cabfabfeb6578c252b63af23ba2ab44db0094dc3a42de36d
+  notes: ProteinGym v1.3 per-variant zero-shot scores across 217 DMS assays and 95
+    models (~1.91 GB).
+- name: proteingym_af2_structures
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/ProteinGym_AF2_structures.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: ed8611bf12cfb840ea1c2561be36254901008610a49b1be475e917b6c5d6d56a
+  notes: ProteinGym v1.3 AlphaFold2 monomer PDB structures used by structure baselines.
+- name: proteingym_dms_msa_files
+  source_url_or_accession: https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_msa_files.zip
+  is_public_real_data: true
+  license: MIT
+  sha256: f8c894f0f113f5f49f2945c512b73f488bdf582097dff04658fbb703d92fe34d
+  notes: ProteinGym v1.3 raw multiple sequence alignments for all 217 DMS assays (~1.50
+    GB).
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: 'Fresh-seed stability (202705, 202806) and LOCO jackknife confirmed: struct
+    highgap-lowgap ESMC>GEMME in [0.118, 0.139], ESMC>EVE in [0.148, 0.192], residual
+    well-aligned IDR effect <0.08 across all drops. Modality-matched seq-vs-seq random_weights
+    control passed (lift=+0.168, p=0.0).'

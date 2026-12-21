@@ -1,0 +1,20 @@
+case_study_id: cs07_causal_holo_mpnn_intervention
+checked_at: "2026-12-21"
+gaps:
+  - source_name: paired_proteingym_mpnn_missing_pdbs
+    reason: unavailable
+    access_requirement: "Experimentally solved biological assembly mmCIF mappable to full DMS target_seq"
+    impact: >-
+      9 of 11 paired Expression/Stability-vs-Activity/Binding proteins were scored in the
+      MPNN counterfactual table; KCNE1_HUMAN has no mapped PDB assembly and KCNJ2_MOUSE
+      (2XKY) could not be mapped cleanly to the scored ProteinGym sequence.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: alphafold3_boltz2_all_atom_cofolding
+    reason: compute_exceeded
+    access_requirement: "GPU cluster with AlphaFold 3 / Boltz-2 weights and full MSA databases"
+    impact: >-
+      Dynamic mutant-induced holo-backbone relaxation and ligand-pose re-docking are out of
+      scope for this CPU-first study; causal intervention holds experimental target backbones fixed.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

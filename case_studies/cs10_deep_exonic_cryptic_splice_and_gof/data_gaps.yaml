@@ -1,0 +1,21 @@
+case_study_id: cs10_deep_exonic_cryptic_splice_and_gof
+checked_at: "2026-12-21"
+gaps:
+  - source_name: gerasimavicius_2022_moesm4_gene_coverage
+    reason: unavailable
+    access_requirement: "Broader curated GoF/DN/HI human disease-mechanism catalog covering >500 genes"
+    impact: >-
+      Gerasimavicius et al. (2022) MOESM4 (Figure 6b summary) maps only 75 of 1,847 ClinVar
+      genes (3,722 variants; 17 unique genes in exploration), limiting gene-cluster power for
+      GoF/DN enrichment tests. Secondary GoF/DN analyses are reported transparently as low-power.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: spliceai_precomputed_genome_vcf
+    reason: credentials_required
+    access_requirement: "Illumina BaseSpace account login and EULA acceptance for precomputed SpliceAI scores"
+    impact: >-
+      Replaced with pure-Python Yeo & Burge (2004) MaxEntScan 5'/3' motif scoring on public
+      GENCODE v46 canonical cDNA transcripts (34,402/34,402 exact ref-base match). MaxEntScan
+      captures local splice-site motifs but misses distal branchpoint/ESE/ESS grammar.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction
