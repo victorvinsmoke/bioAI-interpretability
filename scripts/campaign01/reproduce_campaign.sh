@@ -15,10 +15,10 @@ export QT_QPA_PLATFORM=offscreen
 PY="${REPO_ROOT}/.venv/bin/python"
 CLI="${REPO_ROOT}/.venv/bin/bioai-interp"
 
-echo "=== [1/4] Governance, Protocol SHA-256 & Environment Doctor ==="
+echo "=== [1/5] Governance, Protocol SHA-256 & Environment Doctor ==="
 "${CLI}" doctor
 
-echo "=== [2/4] Deterministic Case Verification with Clean Seeded Rerun (cs01..cs06) ==="
+echo "=== [2/5] Deterministic Case Verification with Clean Seeded Rerun (cs01..cs06) ==="
 for cdir in \
   case_studies/cs01_apo_monomer_blindness \
   case_studies/cs02_buried_polar_frustration \
@@ -31,10 +31,13 @@ do
   "${CLI}" verify-case "${cdir}" --rerun
 done
 
-echo "=== [3/4] Independent Adversarial Validation Audit ==="
+echo "=== [3/5] Independent Adversarial Validation Audit ==="
 "${PY}" scripts/campaign01/independent_validation_audit.py
 
-echo "=== [4/4] Deterministic Figure & Summary Table Regeneration ==="
+echo "=== [4/5] Deterministic Figure & Summary Table Regeneration ==="
 "${PY}" scripts/campaign01/generate_campaign_figures.py
+
+echo "=== [5/5] Deterministic Offline Visual HTML Report ==="
+"${PY}" scripts/campaign01/build_visual_html_report.py
 
 echo "=== Campaign 01 verification and regeneration PASSED ==="

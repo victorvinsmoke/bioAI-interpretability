@@ -52,7 +52,7 @@ bash ./scripts/setup_env.sh --extras dev,dl
 
 ## Case Studies
 
-Campaign 01 investigates extreme cross-modality disagreements across biological AI families (3D inverse folding, evolutionary MSA, single-sequence pLMs, multimodal sequence+structure, and genomic DNA models) on ProteinGym v1.3 and ClinVar using blind Pfam+UniRef50 homology-disjoint splits and independent adversarial validation. See the full synthesis report at [`reports/campaign01/CAMPAIGN_01_REPORT.md`](reports/campaign01/CAMPAIGN_01_REPORT.md).
+Campaign 01 investigates extreme cross-modality disagreements across biological AI families (3D inverse folding, evolutionary MSA, single-sequence pLMs, multimodal sequence+structure, and genomic DNA models) on ProteinGym v1.3 and ClinVar using blind Pfam+UniRef50 homology-disjoint splits and independent adversarial validation. See the full synthesis report at [`reports/campaign01/CAMPAIGN_01_REPORT.md`](reports/campaign01/CAMPAIGN_01_REPORT.md) and the offline interactive visual report at [`reports/campaign01/campaign_01_visual_report.html`](reports/campaign01/campaign_01_visual_report.html).
 
 | Case Study ID | Model Target | Biological Property | Claim Type | Status | Protocol Version |
 | --- | --- | --- | --- | --- | --- |
