@@ -1,0 +1,252 @@
+{
+  "concrete_examples": {
+    "cs05_donor0bp_strict": [
+      {
+        "alt_nt": "G",
+        "blosum62": 2.0,
+        "evo2_mean_probe": 0.999991,
+        "gene_name": "DICER1",
+        "grantham_dist": 44.6,
+        "mutant": "E503D",
+        "pct_ESM1b": 0.324,
+        "pct_EVE": 0.3579,
+        "pct_GEMME": 0.4084,
+        "pct_PoET": 0.2813,
+        "pct_protein_unsup_mean": 0.3429,
+        "ref_nt": "C",
+        "stars": 3,
+        "strand": "-",
+        "variant_id": "chr14:95117621:C:G"
+      },
+      {
+        "alt_nt": "T",
+        "blosum62": 2.0,
+        "evo2_mean_probe": 0.993131,
+        "gene_name": "ITGA2B",
+        "grantham_dist": 26.0,
+        "mutant": "R63K",
+        "pct_ESM1b": 0.2788,
+        "pct_EVE": 0.1702,
+        "pct_GEMME": 0.1925,
+        "pct_PoET": 0.1697,
+        "pct_protein_unsup_mean": 0.2028,
+        "ref_nt": "C",
+        "stars": 3,
+        "strand": "-",
+        "variant_id": "chr17:44389285:C:T"
+      },
+      {
+        "alt_nt": "A",
+        "blosum62": 1.0,
+        "evo2_mean_probe": 0.999337,
+        "gene_name": "F9",
+        "grantham_dist": 23.0,
+        "mutant": "D93N",
+        "pct_ESM1b": 0.4378,
+        "pct_EVE": 0.3251,
+        "pct_GEMME": 0.33,
+        "pct_PoET": 0.3433,
+        "pct_protein_unsup_mean": 0.3591,
+        "ref_nt": "G",
+        "stars": 3,
+        "strand": "+",
+        "variant_id": "chrX:139537385:G:A"
+      },
+      {
+        "alt_nt": "A",
+        "blosum62": -1.0,
+        "evo2_mean_probe": 0.999982,
+        "gene_name": "RPE65",
+        "grantham_dist": 109.2,
+        "mutant": "R446S",
+        "pct_ESM1b": 0.0571,
+        "pct_EVE": 0.2012,
+        "pct_GEMME": 0.3665,
+        "pct_PoET": 0.1931,
+        "pct_protein_unsup_mean": 0.2045,
+        "ref_nt": "C",
+        "stars": 3,
+        "strand": "-",
+        "variant_id": "chr1:68431281:C:A"
+      },
+      {
+        "alt_nt": "A",
+        "blosum62": 2.0,
+        "evo2_mean_probe": 0.999995,
+        "gene_name": "BBS1",
+        "grantham_dist": 26.0,
+        "mutant": "R277K",
+        "pct_ESM1b": 0.1048,
+        "pct_EVE": 0.2452,
+        "pct_GEMME": 0.2957,
+        "pct_PoET": 0.3243,
+        "pct_protein_unsup_mean": 0.2425,
+        "ref_nt": "G",
+        "stars": 2,
+        "strand": "+",
+        "variant_id": "chr11:66521375:G:A"
+      },
+      {
+        "alt_nt": "A",
+        "blosum62": 2.0,
+        "evo2_mean_probe": 0.999984,
+        "gene_name": "KIF5A",
+        "grantham_dist": 26.0,
+        "mutant": "R1007K",
+        "pct_ESM1b": 0.0858,
+        "pct_EVE": 0.2796,
+        "pct_GEMME": 0.2126,
+        "pct_PoET": 0.1393,
+        "pct_protein_unsup_mean": 0.1793,
+        "ref_nt": "G",
+        "stars": 2,
+        "strand": "+",
+        "variant_id": "chr12:57582628:G:A"
+      }
+    ],
+    "cs06_deep_exonic": [
+      {
+        "blosum62": -3.0,
+        "dist_to_splice_bp": 25,
+        "evo2_mean_probe": 0.991973,
+        "gene_name": "PTPN11",
+        "mutant": "L261H",
+        "pct_CADD": 0.2758,
+        "pct_protein_unsup_mean": 0.1184,
+        "stars": 3
+      },
+      {
+        "blosum62": -1.0,
+        "dist_to_splice_bp": 44,
+        "evo2_mean_probe": 0.972121,
+        "gene_name": "MYH7",
+        "mutant": "I736T",
+        "pct_CADD": 0.6378,
+        "pct_protein_unsup_mean": 0.3371,
+        "stars": 3
+      },
+      {
+        "blosum62": 1.0,
+        "dist_to_splice_bp": 74,
+        "evo2_mean_probe": 0.935714,
+        "gene_name": "MYH7",
+        "mutant": "R143Q",
+        "pct_CADD": 0.4775,
+        "pct_protein_unsup_mean": 0.3781,
+        "stars": 3
+      },
+      {
+        "blosum62": -3.0,
+        "dist_to_splice_bp": 71,
+        "evo2_mean_probe": 0.92139,
+        "gene_name": "MYH7",
+        "mutant": "R870C",
+        "pct_CADD": 0.6982,
+        "pct_protein_unsup_mean": 0.3935,
+        "stars": 3
+      },
+      {
+        "blosum62": 1.0,
+        "dist_to_splice_bp": 115,
+        "evo2_mean_probe": 0.870968,
+        "gene_name": "MYH7",
+        "mutant": "K847E",
+        "pct_CADD": 0.4431,
+        "pct_protein_unsup_mean": 0.297,
+        "stars": 3
+      },
+      {
+        "blosum62": 0.0,
+        "dist_to_splice_bp": 31,
+        "evo2_mean_probe": 0.840315,
+        "gene_name": "MYH7",
+        "mutant": "R663H",
+        "pct_CADD": 0.5212,
+        "pct_protein_unsup_mean": 0.3029,
+        "stars": 3
+      }
+    ]
+  },
+  "source": "data/processed/campaign01/clinvar_dna_vs_protein.csv.gz",
+  "splice_bins": {
+    "available": true,
+    "bins": [
+      "0–1 pb (Donor -1G)",
+      "2–3 pb",
+      "4–10 pb",
+      "11–30 pb",
+      ">30 pb (Exón profundo)"
+    ],
+    "groups": {
+      "Ambos aciertan": {
+        "counts": [
+          365,
+          147,
+          905,
+          2485,
+          5134
+        ],
+        "pcts": [
+          4.04,
+          1.63,
+          10.02,
+          27.5,
+          56.82
+        ],
+        "total": 9036
+      },
+      "Benignas ClinVar": {
+        "counts": [
+          159,
+          223,
+          805,
+          2248,
+          7846
+        ],
+        "pcts": [
+          1.41,
+          1.98,
+          7.14,
+          19.93,
+          69.55
+        ],
+        "total": 11281
+      },
+      "DNA-win": {
+        "counts": [
+          98,
+          12,
+          33,
+          101,
+          292
+        ],
+        "pcts": [
+          18.28,
+          2.24,
+          6.16,
+          18.84,
+          54.48
+        ],
+        "total": 536
+      },
+      "DNA-win estricto": {
+        "counts": [
+          57,
+          5,
+          9,
+          26,
+          102
+        ],
+        "pcts": [
+          28.64,
+          2.51,
+          4.52,
+          13.07,
+          51.26
+        ],
+        "total": 199
+      }
+    }
+  },
+  "split": "validation"
+}

@@ -858,6 +858,9 @@ def audit_cs03(repo_root: Path, pg: pd.DataFrame) -> dict[str, Any]:
         "alt_msa_esmc_over_msa_transformer_sitemean": summarize_contrast(
             val, flag_col="af2_is_idr", value_col="adv_esmc_over_msa_transformer_sitemean"
         ),
+        "full_err_msa_transformer_delta": summarize_contrast(
+            val, flag_col="af2_is_idr", value_col="err_msa_transformer", alternative="two-sided"
+        ),
     }
 
     # 6. Audit cs03 composition_null (raw site-level, assay-demeaned, and cluster-level R^2 lift)

@@ -512,9 +512,12 @@ def main(argv: list[str] | None = None) -> int:
                     claim_id="c01_primary_esmc_over_gemme_idr",
                     claim_type=ClaimType.CORRELATIONAL,
                     statement=(
-                        "Within held-out homology-disjoint validation proteins after exact RSA "
-                        "matching, single-sequence ESMC-600M gains substantial accuracy advantage "
-                        "over MSA-based GEMME inside AF2-disordered regions (pLDDT < 70)."
+                        "Across full-length held-out homology-disjoint validation proteins after exact RSA "
+                        "matching, single-sequence ESMC-600M shows higher accuracy than GEMME on AF2 "
+                        "pLDDT < 70 regions (correlational; independent validation scopes ~80% of this "
+                        "GEMME contrast to N-/C-terminal 10% alignment-edge tails, while internal 10-90% "
+                        "IDRs selectively degrade neural MSA [MSA_Transformer, EVE] and 3D structure "
+                        "[ESM-IF1, ESM3] models)."
                     ),
                     metric_key="val_cluster_mean_adv_esmc_over_gemme",
                     reported_value=float(metrics["val_cluster_mean_adv_esmc_over_gemme"]),
@@ -525,9 +528,10 @@ def main(argv: list[str] | None = None) -> int:
                     claim_id="c02_esm2_replication_idr",
                     claim_type=ClaimType.CORRELATIONAL,
                     statement=(
-                        "Independent pure single-sequence protein language model ESM2-650M "
-                        "replicates the within-protein RSA-matched IDR accuracy advantage over "
-                        "GEMME on held-out validation superfamilies."
+                        "Across full-length held-out validation superfamilies, independent single-sequence "
+                        "pLM ESM2-650M replicates the RSA-matched full-length AF2 pLDDT < 70 accuracy "
+                        "advantage over GEMME (likewise terminal-driven for GEMME upon independent "
+                        "10-90% internal-IDR auditing)."
                     ),
                     metric_key="val_cluster_mean_adv_esm2_over_gemme",
                     reported_value=float(metrics["val_cluster_mean_adv_esm2_over_gemme"]),
@@ -538,9 +542,9 @@ def main(argv: list[str] | None = None) -> int:
                     claim_id="c03_gemme_error_degradation_idr",
                     claim_type=ClaimType.CORRELATIONAL,
                     statement=(
-                        "The IDR modality divergence is driven by selective GEMME absolute "
-                        "rank-normal error degradation inside disordered regions relative to "
-                        "RSA-matched ordered surface residues."
+                        "Across full-length proteins, GEMME absolute rank-normal error is elevated on "
+                        "AF2 pLDDT < 70 residues relative to RSA-matched ordered residues (predominantly "
+                        "at N-/C-terminal 10% regions upon independent positional stratification)."
                     ),
                     metric_key="val_cluster_mean_err_gemme_delta",
                     reported_value=float(metrics["val_cluster_mean_err_gemme_delta"]),

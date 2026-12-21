@@ -1654,6 +1654,30 @@
             0.167035
           ]
         }
+      },
+      "full_err_msa_transformer_delta": {
+        "n_clusters": 44,
+        "n_assays": 70,
+        "n_pos_matched": 2516,
+        "mean": 0.109163,
+        "median": 0.069669,
+        "frac_pos": 0.772727,
+        "p_ttest": 0.000106,
+        "p_wilcoxon": 3.1e-05,
+        "seed_999001": {
+          "p_perm": 0.0001,
+          "ci95": [
+            0.062632,
+            0.159602
+          ]
+        },
+        "seed_314159": {
+          "p_perm": 0.0001,
+          "ci95": [
+            0.061178,
+            0.159477
+          ]
+        }
       }
     },
     "composition_null_audit": {
