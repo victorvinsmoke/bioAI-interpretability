@@ -1,0 +1,22 @@
+rejected_hypotheses:
+- case_study_id: cs14_evo2_causal_sae_ablation_and_patching
+  hypothesis_id: h14_causal_sae_patching_specificity_and_double_dissociation
+  falsified_by_criterion: val_canon_splice_rescue_over_rand_sae lt 0.5
+  observed_value: 0.408282
+  threshold: 0.5
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation (val_canon_splice_rescue_over_rand_sae
+    lt 0.5; observed=0.408282). If surgically patching S_splice_k25 (alt -> ref) on
+    held-out canonical splice pathogenic variants fails to exceed the mean of R=20
+    norm-matched random-SAE controls by >= 0.50 nats, S_splice is not causally necessary
+    beyond generic perturbation magnitude.
+- case_study_id: cs14_evo2_causal_sae_ablation_and_patching
+  hypothesis_id: h14_causal_sae_patching_specificity_and_double_dissociation
+  falsified_by_criterion: val_canon_splice_rescue_minus_rw_downstream lt 0.5
+  observed_value: -0.449104
+  threshold: 0.5
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation (val_canon_splice_rescue_minus_rw_downstream
+    lt 0.5; observed=-0.449104). If S_splice_k25 rescue through pretrained Layers
+    27-31 does not exceed rescue through randomly re-initialized Layers 27-31 by >=
+    0.50 nats, the causal effect does not depend on learned downstream Evo 2 circuitry.

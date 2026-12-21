@@ -1,0 +1,31 @@
+case_study_id: cs12_evo2_layer_circuit_anatomy
+checked_at: "2026-12-21"
+gaps:
+  - source_name: evo2_1b_l23_and_7b_l30_l31_fp16_storage
+    reason: unavailable
+    access_requirement: "Full float32/bfloat16 residual-stream storage for 1B L23 and 7B L30-L31"
+    impact: >-
+      Residual-stream hidden states at Evo 2 1B Layer 23 (HCL) and Evo 2 7B Layers 30-31
+      exceed IEEE float16 range (>65,504) prior to subsequent RMSNorm, although bf16 forward
+      passes and final zero-shot ΔLL remain 100% finite (3,270/3,270 and 1,672/1,672).
+      Those three layers are explicitly skipped rather than imputed.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: evo2_40b_and_65kb_context
+    reason: unavailable
+    access_requirement: "Multi-GPU >80 GB VRAM node for Evo 2 40B and 65 kb/1M contexts"
+    impact: >-
+      Local RTX 5070 Laptop (8 GB VRAM / 30 GB RAM) bounds analysis to Evo 2 1B-Base and
+      streaming Evo 2 7B 262k on 1,024 bp sense-strand GRCh38 windows; distal regulatory
+      elements >512 bp from the SNV lie outside scope.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: random_weight_7b_full_layer_extraction
+    reason: unavailable
+    access_requirement: "Additional ~40 min GPU pass for 32-layer untrained Evo 2 7B"
+    impact: >-
+      Full-depth random_weights control uses the Hurwitz-stable untrained 25-layer Evo 2
+      1B-Base architecture (same StripedHyena-2 family); 7B random-weight controls run
+      directly on Layer-26 SAE (cs13) and downstream Layers 27-31 (cs14).
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

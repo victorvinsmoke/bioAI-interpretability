@@ -1,0 +1,33 @@
+case_study_id: cs13_evo2_sae_monosemantic_dissection
+checked_at: "2026-12-21"
+gaps:
+  - source_name: batch_topk_vs_per_token_topk_sae_encoding
+    reason: compute_exceeded
+    access_requirement: "bf16 Layer-26 outlier-free BatchTopK normalization"
+    impact: >-
+      On bf16 Layer-26 residual streams with extreme outlier positions, naive batch-global
+      BatchTopK concentrates top-k budget on outlier tokens (calibration R^2 = -33.2),
+      whereas per-token TopK (k=64) achieves clean, position-invariant reconstruction
+      (R^2 = 0.8295, cos_sim = 0.8495) and reproduces f/25666 exon-end detection at AUROC = 0.9996.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: sparse_topm_csr_truncation
+    reason: compute_exceeded
+    access_requirement: "Uncompressed 1,672 x 32,768 dense SAE activation tensors"
+    impact: >-
+      To keep sparse arrays compact on CPU, discovery/replication matrices retain top-256
+      mean WT latents and top-128 local delta latents per variant (exact dense values always
+      kept for published anchors f/25666, f/1050, f/15680, f/28339). Full untruncated SAE
+      encodings are used during cs14 causal patching.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: f1050_exon_entry_ramp_offset
+    reason: unavailable
+    access_requirement: "Empirical boundary offset alignment for published latent f/1050"
+    impact: >-
+      Calibration on 20 real GRCh38 exploration exons revealed f/1050 behaves as an
+      exon-entry ramp (0.0000 in upstream introns, peaking at +8 inside the exon, 40x
+      over background) rather than a 0-offset impulse like f/25666 (offset 0, 863x).
+      Extraction window p1 was widened to center+13 to capture this ramp peak.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

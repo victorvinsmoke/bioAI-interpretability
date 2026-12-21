@@ -1,0 +1,22 @@
+case_study_id: cs14_evo2_causal_sae_ablation_and_patching
+checked_at: "2026-12-21"
+gaps:
+  - source_name: causal_subset_size_and_single_layer_intervention
+    reason: unavailable
+    access_requirement: "Public SAEs trained on Evo 2 7B layers 0-25 and >50 GB h_26 cache"
+    impact: >-
+      Goodfire's official public Evo 2 SAE covers Layer 26 exclusively; full bf16 h_26
+      ref/alt pairs are cached for 579 stratified variants (~9.5 GB: 120 exploration,
+      459 validation across 148 homology clusters), bounding causal edits to Layer 26 ->
+      Layers 27-31 propagation.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: steering_norm_and_window_localization
+    reason: compute_exceeded
+    access_requirement: "Multi-position causal splice-motif steering sweep"
+    impact: >-
+      Directional splice steering on benign deep-exonic variants applies the mean
+      exploration canonical-splice delta vector at the single SNV center token, testing
+      local sufficiency only.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

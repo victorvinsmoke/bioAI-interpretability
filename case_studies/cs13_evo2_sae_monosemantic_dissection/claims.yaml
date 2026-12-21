@@ -1,0 +1,28 @@
+case_study_id: cs13_evo2_sae_monosemantic_dissection
+hypothesis_id: h13_goodfire_l26_sae_modular_disjoint_circuits
+claims:
+- claim_id: c13_sae_splice_replication
+  claim_type: correlational
+  statement: Exploration-discovered Layer-26 SAE splice circuit latents (S_splice_k25)
+    strongly replicate on held-out ClinVar homology clusters at BH-FDR < 0.05.
+  metric_key: val_sae_splice_k25_rep_frac
+  reported_value: 1.0
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c13_sae_coding_and_gene_prior_replication
+  claim_type: correlational
+  statement: Both S_coding_k25 and S_gene_prior_k25 sparse circuits replicate out
+    of sample on held-out variants and genes, exceeding GC/CpG/exon-length composition
+    nulls.
+  metric_key: val_sae_gene_prior_k25_rep_frac
+  reported_value: 1.0
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c13_sae_r2_vs_random
+  claim_type: correlational
+  statement: Goodfire's official Layer-26 SAE dramatically outperforms a column-norm-matched
+    random-weight SAE in Layer-26 reconstruction variance explained.
+  metric_key: val_sae_r2_minus_rand_sae_r2
+  reported_value: 0.748763
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

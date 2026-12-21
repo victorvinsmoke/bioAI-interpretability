@@ -1,0 +1,61 @@
+case_study_id: cs14_evo2_causal_sae_ablation_and_patching
+hypothesis_id: h14_causal_sae_patching_specificity_and_double_dissociation
+title: >-
+  Error-preserving surgical patching of the frozen exploration-discovered Layer-26 SAE
+  splice circuit (S_splice_k25) propagated through Evo 2 7B Layers 27-31 causally rescues
+  canonical splice variant log-likelihood (ΔLL) far more than R=20 activity- and
+  L2-norm-matched random SAE controls and randomly re-initialized downstream Layers 27-31,
+  with cross-circuit biological specificity distinguishing S_splice from S_coding.
+protocol_version: "1.0.0"
+seed: 202607
+claim_type: causal
+model_target: "Evo 2 7B 262k Layer 26 (Goodfire SAE error-preserving surgical edits) -> pretrained Layers 27-31 -> tied lm_head ΔLL"
+biological_property: >-
+  Causal necessity and specificity of frozen Layer-26 SAE circuits (S_splice_k25,
+  S_coding_k25, published anchors [f/25666, f/1050], and S_gene_prior_k25) for
+  variant-induced autoregressive log-likelihood shifts (ΔLL) on held-out ClinVar
+  homology clusters.
+primary_metric: val_canon_splice_rescue_over_rand_sae
+falsification_criteria:
+  - metric: val_canon_splice_rescue_over_rand_sae
+    operator: lt
+    threshold: 0.50
+    rationale: >-
+      If surgically patching S_splice_k25 (alt -> ref) on held-out canonical splice
+      pathogenic variants fails to exceed the mean of R=20 norm-matched random-SAE
+      controls by >= 0.50 nats, S_splice is not causally necessary beyond generic
+      perturbation magnitude.
+  - metric: val_canon_splice_vs_rand_wilcoxon_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If the cluster-level paired test comparing S_splice_k25 rescue against R=20
+      norm-matched random-SAE rescue yields p >= 0.05, the causal necessity effect
+      is indistinguishable from chance.
+  - metric: val_canon_splice_double_dissoc_interaction
+    operator: lt
+    threshold: 0.50
+    rationale: >-
+      If the double-dissociation interaction ((S_splice rescue on canonical splice -
+      deep missense) - (S_coding rescue on canonical splice - deep missense)) is
+      < 0.50 nats, S_splice and S_coding do not exhibit causally dissociable roles.
+  - metric: val_canon_splice_rescue_minus_rw_downstream
+    operator: lt
+    threshold: 0.50
+    rationale: >-
+      If S_splice_k25 rescue through pretrained Layers 27-31 does not exceed rescue
+      through randomly re-initialized Layers 27-31 by >= 0.50 nats, the causal effect
+      does not depend on learned downstream Evo 2 circuitry.
+  - metric: max_identity_abs_err
+    operator: ge
+    threshold: 0.001
+    rationale: >-
+      If the empty-circuit identity intervention (S = empty) deviates from clean ΔLL
+      by >= 1e-3 nats, the surgical patching harness violates numerical exactness.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline
+  - causal_intervention

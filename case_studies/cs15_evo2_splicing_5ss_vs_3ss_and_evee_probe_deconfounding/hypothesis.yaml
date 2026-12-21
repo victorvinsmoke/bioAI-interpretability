@@ -1,0 +1,61 @@
+case_study_id: cs15_evo2_splicing_5ss_vs_3ss_and_evee_probe_deconfounding
+hypothesis_id: h15_cryptic_5ss_vs_3ss_asymmetry_and_zeroshot_vs_evee_prior
+title: >-
+  Two white-box resolutions of Campaign 02 open mysteries on held-out ClinVar clusters:
+  (A) deep-exonic cryptic 5' splice donors (>10 bp, MaxEntScan alt>=6, delta>=2) induce
+  stronger clinical pathogenicity enrichment and Evo 2 5'-donor circuit shifts than
+  deep-exonic cryptic 3' acceptors (which lack canonical upstream polypyrimidine tracts);
+  (B) benign gene-constraint inflation (gnomAD LOEUF) is significantly larger in the
+  supervised EVEE probe readout than in Evo 2's raw unsupervised zero-shot ΔLL.
+protocol_version: "1.0.0"
+seed: 202607
+claim_type: correlational
+model_target: "Evo 2 7B 262k zero-shot ΔLL, Evo 2 1B-Base zero-shot ΔLL, Layer-26 SAE anchors (f/25666, f/1050), and supervised Goodfire EVEE mean probe"
+biological_property: >-
+  Deep-exonic (>10 bp) 5' cryptic donor vs. 3' cryptic acceptor asymmetry (pathogenicity
+  rate, Evo 2 ΔLL, upstream polypyrimidine tract Y_frac) and comparison of benign
+  gene-constraint inflation (-gnomAD LOEUF Spearman rho) between unsupervised Evo 2
+  zero-shot ΔLL and supervised EVEE probe scores.
+primary_metric: val_benign_evee_minus_zeroshot7b_loeuf_rho
+falsification_criteria:
+  - metric: val_benign_evee_minus_zeroshot7b_loeuf_rho
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If supervised EVEE does not exceed raw unsupervised Evo 2 7B zero-shot damage
+      (-ΔLL) by >= 0.05 Spearman rho with -LOEUF on held-out benign deep-exonic variants,
+      the supervised probe readout is not selectively amplifying the gene-constraint prior.
+  - metric: val_benign_evee_vs_zeroshot7b_perm_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If paired cluster-level bootstrap/permutation testing comparing EVEE vs. zero-shot
+      7B -ΔLL correlation with -LOEUF yields p >= 0.05, the readout-amplification gap is
+      indistinguishable from chance.
+  - metric: val_c5_minus_c3_pat_rate
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If deep-exonic cryptic 5' splice donors do not exhibit >= 5 percentage points higher
+      ClinVar pathogenicity rate than deep-exonic cryptic 3' acceptors on held-out
+      validation variants, the 5' vs. 3' cryptic asymmetry does not replicate in this cohort.
+  - metric: val_c5_minus_c3_dll7b_damage
+    operator: lt
+    threshold: 0.25
+    rationale: >-
+      If Evo 2 7B zero-shot damage (-ΔLL_total) is not >= 0.25 nats stronger on deep
+      cryptic 5' donors than on deep cryptic 3' acceptors, Evo 2 does not intrinsically
+      penalize cryptic 5' donors more than cryptic 3' acceptors.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.005
+    rationale: >-
+      If mechanistic readout/constraint covariates fail to add >= 0.005 incremental R^2
+      for (EVEE - zero-shot 7B) benign score inflation beyond sequence composition (GC,
+      CpG O/E, base frequencies, exon length, n_exons), the difference is composition-confounded.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

@@ -1,0 +1,22 @@
+case_study_id: cs15_evo2_splicing_5ss_vs_3ss_and_evee_probe_deconfounding
+checked_at: "2026-12-21"
+gaps:
+  - source_name: evee_1m_checkpoint_vs_evo2_7b_262k_checkpoint
+    reason: unavailable
+    access_requirement: "Evo 2 7B 1M-context 65 kb bidirectional hidden states for local zero-shot ΔLL"
+    impact: >-
+      EVEE's released mean probe scores (`clinvar_fig1b_heldout.parquet`) derive from
+      Evo 2 7B 1M block 27 with 65 kb bidirectional context, whereas local zero-shot ΔLL
+      uses official `evo2_7b_262k` with 1,024 bp sense-strand causal context. Comparisons
+      between EVEE and local zero-shot ΔLL therefore reflect both readout and context differences.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: spliceai_and_ese_ess_annotations
+    reason: credentials_required
+    access_requirement: "Illumina BaseSpace / multi-GB external SpliceAI precomputed tracks"
+    impact: >-
+      Deep-exonic cryptic 5' vs 3' scoring uses exact pure-Python MaxEntScan (Yeo & Burge 2004),
+      sense-strand upstream polypyrimidine tract Y_frac, YTNAY branchpoint motifs, and Evo 2's
+      own Layer-26 f/25666 & f/1050 SAE latents.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction

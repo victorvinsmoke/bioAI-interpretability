@@ -1,0 +1,112 @@
+case_study_id: cs12_evo2_layer_circuit_anatomy
+hypothesis_id: h12_evo2_orthogonal_layer_subspaces_gene_prior_vs_local
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202607
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 555913408d7e393a80943afc1440f6748c32e6d00811d9b166c445998f9d3a1d
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 483
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 218
+      validation: 265
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_e1_l05_gene_prior_cluster_rho
+  observed_value: 0.16499180592181406
+  null_value: 0.0837281024495727
+  p_value: null
+  details:
+    peak_layer_selected_in_exploration: 5
+    lift: 0.08126370347224136
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_e7_l26_gene_prior_rho
+  observed_value: 0.36966710103173267
+  null_value: 6.402445238941778e-05
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 202
+    n_permutations: 4000
+- control_type: composition_null
+  passed: false
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.10429563597394587
+  null_value: 0.10753413198447204
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.10753413198447204
+    r2_joint: 0.10429563597394587
+    r2_lift: -0.0032384960105261706
+    min_r2_lift: 0.02
+    null_mean_lift: -0.677175722145835
+    n_permutations: 500
+- control_type: prior_baseline
+  passed: false
+  metric_name: brier_skill_score
+  observed_value: -0.003933483795474757
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence_train: 0.15172413793103448
+    brier_prior: 0.20683247456731407
+    brier_model: 0.20764604675440257
+    mcc: 0.29318452754503166
+data_provenance:
+- name: ucsc_hg38_2bit
+  source_url_or_accession: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+  is_public_real_data: true
+  license: Public Domain
+  sha256: 1f67aaa17a77b327738fe750ab37430a85dddf73c7d9189385ad1839259acec0
+  notes: 100.0000% exact reference allele match across 34,636 ClinVar SNVs.
+- name: arc_evo2_7b_262k
+  source_url_or_accession: https://huggingface.co/arcinstitute/evo2_7b_262k
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: 887d009cb9eaf059e4cc4304861d7196f378c085581a1d9c037b4f8ba6ad623a
+  notes: Official Arc Institute Evo 2 7B 262k checkpoint (native pairing for Goodfire
+    L26 SAE).
+- name: goodfire_evo2_l26_sae
+  source_url_or_accession: https://huggingface.co/Goodfire/Evo-2-Layer-26-Mixed
+  is_public_real_data: true
+  license: MIT
+  sha256: 598f131a2e71f1c49281335be1d11d2c91920881f91e2fd4e6aa0659e5b8b4b1
+  notes: 32,768-latent BatchTopK tied SAE (evaluated with position-invariant per-token
+    TopK k=64).
+- name: evo2_1b_base_hf_port
+  source_url_or_accession: https://huggingface.co/Aquiles-ai/Evo2-1B-Base
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: c570aeec73c240c80a9e6bcc941abeb1b8d95f03c248944b4f8f99d39b7e1ad2
+  notes: 25-layer StripedHyena-2 Evo 2 1B-Base checkpoint + Hurwitz-stable random-weight
+    control.
+- name: clinvar_gnomad_v4_1_gencode_v46
+  source_url_or_accession: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  is_public_real_data: true
+  license: Public Domain / ODC-By-1.0
+  sha256: null
+  notes: Reuses exact Campaign 1/2 homology-disjoint exploration/validation split
+    (clinvar_c2_features.csv.gz).
+independent_validation:
+  performed: true
+  validator_role: independent-validator
+  notes: ''

@@ -1,0 +1,11 @@
+rejected_hypotheses:
+- case_study_id: cs12_evo2_layer_circuit_anatomy
+  hypothesis_id: h12_evo2_orthogonal_layer_subspaces_gene_prior_vs_local
+  falsified_by_criterion: composition_null_r2_lift lt 0.02
+  observed_value: -0.003238
+  threshold: 0.02
+  recorded_at: '2026-12-21'
+  summary: Falsified on held-out validation (composition_null_r2_lift lt 0.02; observed=-0.003238).
+    If the frozen Layer-26 WT gene-prior probe fails to add >= 0.02 incremental R^2
+    for -LOEUF beyond GC, CpG O/E, nucleotide frequencies, exon length, and n_exons,
+    the readout is confounded by genomic sequence composition.

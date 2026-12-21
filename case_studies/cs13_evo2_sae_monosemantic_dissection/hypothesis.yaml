@@ -1,0 +1,66 @@
+case_study_id: cs13_evo2_sae_monosemantic_dissection
+hypothesis_id: h13_goodfire_l26_sae_modular_disjoint_circuits
+title: >-
+  Goodfire's official Layer-26 BatchTopK SAE (32,768 latents, k=64) decomposes Evo 2 7B
+  representations into reproducible, modular, and largely disjoint monosemantic circuits
+  for canonical splicing (S_splice), deep-exonic missense disruption (S_coding), and
+  wild-type gene-level constraint (S_gene_prior) that replicate on held-out homology
+  clusters and dramatically outperform a matched random-weight SAE.
+protocol_version: "1.0.0"
+seed: 202607
+claim_type: correlational
+model_target: "Goodfire/Evo-2-Layer-26-Mixed BatchTopKTiedSAE (d_in=4096, d_hidden=32768, k=64) on evo2_7b_262k vs. column-norm-matched random-weight SAE"
+biological_property: >-
+  Out-of-sample replication (BH-FDR < 0.05) of exploration-discovered sparse latent
+  circuits (S_splice, S_coding, S_gene_prior) and published anchor latents (f/25666
+  exon-end 5' donor, f/1050 exon-start ramp, f/15680 ORF, f/28339 intron) on real
+  GRCh38 ClinVar variants across held-out homology clusters.
+primary_metric: val_sae_splice_k25_rep_frac
+falsification_criteria:
+  - metric: val_sae_splice_k25_rep_frac
+    operator: lt
+    threshold: 0.60
+    rationale: >-
+      If fewer than 60% (15/25) of exploration-discovered S_splice latents replicate
+      at BH-FDR < 0.05 with concordant direction on held-out homology clusters, the
+      sparse splice circuit does not generalize out of sample.
+  - metric: val_sae_coding_k25_rep_frac
+    operator: lt
+    threshold: 0.40
+    rationale: >-
+      If fewer than 40% (10/25) of exploration-discovered S_coding latents replicate
+      at BH-FDR < 0.05 on held-out deep-exonic missense variants, the coding disruption
+      circuit does not generalize out of sample.
+  - metric: val_sae_gene_prior_k25_rep_frac
+    operator: lt
+    threshold: 0.40
+    rationale: >-
+      If fewer than 40% (10/25) of exploration-discovered S_gene_prior latents replicate
+      their partial correlation with -LOEUF (BH-FDR < 0.05) on held-out genes, the
+      gene-constraint SAE circuit fails out-of-sample replication.
+  - metric: val_sae_r2_minus_rand_sae_r2
+    operator: lt
+    threshold: 0.30
+    rationale: >-
+      If Goodfire's trained SAE fails to exceed the column-norm-matched untrained
+      random-weight SAE by >= 0.30 reconstruction R^2, sparse features do not capture
+      learned Evo 2 structure.
+  - metric: val_sae_splice_gene_jaccard
+    operator: gt
+    threshold: 0.15
+    rationale: >-
+      If Jaccard overlap between S_splice_k25 and S_gene_prior_k25 exceeds 0.15,
+      splicing and gene-constraint signals are entangled rather than modularly separated.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.02
+    rationale: >-
+      If the held-out S_gene_prior_k25 circuit summary fails to add >= 0.02 incremental
+      R^2 for -LOEUF beyond GC, CpG O/E, nucleotide frequencies, exon length, and n_exons,
+      the gene-prior SAE latents are composition-confounded.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

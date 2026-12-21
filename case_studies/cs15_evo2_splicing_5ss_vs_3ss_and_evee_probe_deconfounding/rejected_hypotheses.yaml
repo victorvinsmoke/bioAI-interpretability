@@ -1,0 +1,22 @@
+rejected_hypotheses:
+- case_study_id: cs15_evo2_splicing_5ss_vs_3ss_and_evee_probe_deconfounding
+  hypothesis_id: h15_cryptic_5ss_vs_3ss_asymmetry_and_zeroshot_vs_evee_prior
+  falsified_by_criterion: val_benign_evee_minus_zeroshot7b_loeuf_rho lt 0.05
+  observed_value: 0.04487
+  threshold: 0.05
+  recorded_at: '2026-12-21'
+  summary: "Falsified on held-out validation (val_benign_evee_minus_zeroshot7b_loeuf_rho\
+    \ lt 0.05; observed=0.044870). If supervised EVEE does not exceed raw unsupervised\
+    \ Evo 2 7B zero-shot damage (-\u0394LL) by >= 0.05 Spearman rho with -LOEUF on\
+    \ held-out benign deep-exonic variants, the supervised probe readout is not selectively\
+    \ amplifying the gene-constraint prior."
+- case_study_id: cs15_evo2_splicing_5ss_vs_3ss_and_evee_probe_deconfounding
+  hypothesis_id: h15_cryptic_5ss_vs_3ss_asymmetry_and_zeroshot_vs_evee_prior
+  falsified_by_criterion: val_benign_evee_vs_zeroshot7b_perm_p ge 0.05
+  observed_value: 0.269183
+  threshold: 0.05
+  recorded_at: '2026-12-21'
+  summary: "Falsified on held-out validation (val_benign_evee_vs_zeroshot7b_perm_p\
+    \ ge 0.05; observed=0.269183). If paired cluster-level bootstrap/permutation testing\
+    \ comparing EVEE vs. zero-shot 7B -\u0394LL correlation with -LOEUF yields p >=\
+    \ 0.05, the readout-amplification gap is indistinguishable from chance."

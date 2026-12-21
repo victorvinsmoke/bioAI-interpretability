@@ -1,0 +1,65 @@
+case_study_id: cs12_evo2_layer_circuit_anatomy
+hypothesis_id: h12_evo2_orthogonal_layer_subspaces_gene_prior_vs_local
+title: >-
+  Across Evo 2 1B (25 layers) and Evo 2 7B (layers 3-27), wild-type genomic DNA
+  representations linearly encode population gene constraint (gnomAD LOEUF) strongly
+  beyond composition and untrained random-weight controls, surging sharply at deep
+  StripedHyena-2 layers (L23-L27) in a linear subspace nearly orthogonal to both
+  local splicing and local missense pathogenicity directions.
+protocol_version: "1.0.0"
+seed: 202607
+claim_type: correlational
+model_target: "Evo 2 1B-Base (layers 0-22, 24) and Evo 2 7B 262k (layers 3, 10, 17, 23-27) vs. Hurwitz-stable random-weight Evo 2 1B"
+biological_property: >-
+  Depth-resolved linear readability of canonical splicing (<=3 bp), deep-exonic missense
+  pathogenicity (>10 bp), and gene-level gnomAD v4.1 LOEUF constraint from wild-type
+  GRCh38 DNA windows (L=1024 bp), plus geometric cosine orthogonality across frozen
+  exploration-fitted probe vectors.
+primary_metric: val_e7_l26_gene_prior_rho
+falsification_criteria:
+  - metric: val_e7_l26_gene_prior_rho
+    operator: lt
+    threshold: 0.20
+    rationale: >-
+      If the frozen exploration-fitted wild-type Layer-26 gene-constraint probe fails
+      to achieve Spearman rho >= 0.20 with -gnomAD LOEUF on held-out homology clusters,
+      Evo 2 7B does not robustly encode population gene constraint in WT DNA representations.
+  - metric: val_e7_l26_gene_prior_perm_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo permutation shuffling gene-cluster -LOEUF yields p >= 0.05
+      on held-out homology clusters, the WT gene-prior readout is indistinguishable from chance.
+  - metric: val_e7_l26_vs_l03_depth_surge_rho
+    operator: lt
+    threshold: 0.10
+    rationale: >-
+      If deep Layer 26 does not exceed early Layer 3 by >= 0.10 Spearman rho for
+      WT gene-constraint decoding, gene constraint does not emerge across deep Evo 2 layers.
+  - metric: val_e7_l26_abs_cos_gp_dp
+    operator: gt
+    threshold: 0.20
+    rationale: >-
+      If |cos(w_gene_prior, w_path_local)| > 0.20 at Layer 26, gene constraint and
+      local missense pathogenicity share substantial linear alignment rather than occupying
+      nearly orthogonal subspaces.
+  - metric: val_e1_peak_minus_rand_gene_prior_rho
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If pretrained Evo 2 1B WT representations fail to beat the Hurwitz-stable
+      untrained random-weight Evo 2 1B baseline by >= 0.05 Spearman rho at the
+      exploration-selected peak layer, constraint readability could reflect architecture alone.
+  - metric: composition_null_r2_lift
+    operator: lt
+    threshold: 0.02
+    rationale: >-
+      If the frozen Layer-26 WT gene-prior probe fails to add >= 0.02 incremental R^2
+      for -LOEUF beyond GC, CpG O/E, nucleotide frequencies, exon length, and n_exons,
+      the readout is confounded by genomic sequence composition.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

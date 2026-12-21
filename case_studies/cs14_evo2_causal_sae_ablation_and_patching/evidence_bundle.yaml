@@ -1,0 +1,124 @@
+case_study_id: cs14_evo2_causal_sae_ablation_and_patching
+hypothesis_id: h14_causal_sae_patching_specificity_and_double_dissociation
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202607
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: e4cd472b7d55033e2b47f86a5768dd67c202b4fdebc9eb894f16ef91c5a53ff8
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 230
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 82
+      validation: 148
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_canon_splice_rescue_vs_rw_downstream
+  observed_value: 0.48905428401847556
+  null_value: 0.9381580850118646
+  p_value: 0.9356606411039934
+  details:
+    lift_over_rw: -0.44910380099338904
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_canon_splice_rescue_over_rand_sae
+  observed_value: 0.40828179983793633
+  null_value: 0.0
+  p_value: 0.00024993751562109475
+  details:
+    n_clusters: 44
+    ci95_low: 0.2065847593667727
+    ci95_high: 0.638939033267026
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.24963157919478263
+  null_value: -0.016314463223699116
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: -0.016314463223699116
+    r2_joint: 0.24963157919478263
+    r2_lift: 0.26594604241848174
+    min_r2_lift: 0.02
+    null_mean_lift: -0.165543439176492
+    n_permutations: 500
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.11830103858766383
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence_train: 0.3191489361702128
+    brier_prior: 0.2095054862144043
+    brier_model: 0.18472076960542677
+    mcc: 0.18380471078404023
+- control_type: causal_intervention
+  passed: false
+  metric_name: val_canon_splice_rescue_over_rand_sae
+  observed_value: 0.48905428401847556
+  null_value: 0.08077248418053914
+  p_value: 0.0004708905274810604
+  details:
+    rescue_over_rand_sae: 0.40828179983793633
+    double_dissoc_interaction: 2.961936859541562
+    n_canon_clusters: 44
+    n_rand_sets: 20
+    max_identity_abs_err: 0.0
+data_provenance:
+- name: ucsc_hg38_2bit
+  source_url_or_accession: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+  is_public_real_data: true
+  license: Public Domain
+  sha256: 1f67aaa17a77b327738fe750ab37430a85dddf73c7d9189385ad1839259acec0
+  notes: 100.0000% exact reference allele match across 34,636 ClinVar SNVs.
+- name: arc_evo2_7b_262k
+  source_url_or_accession: https://huggingface.co/arcinstitute/evo2_7b_262k
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: 887d009cb9eaf059e4cc4304861d7196f378c085581a1d9c037b4f8ba6ad623a
+  notes: Official Arc Institute Evo 2 7B 262k checkpoint (native pairing for Goodfire
+    L26 SAE).
+- name: goodfire_evo2_l26_sae
+  source_url_or_accession: https://huggingface.co/Goodfire/Evo-2-Layer-26-Mixed
+  is_public_real_data: true
+  license: MIT
+  sha256: 598f131a2e71f1c49281335be1d11d2c91920881f91e2fd4e6aa0659e5b8b4b1
+  notes: 32,768-latent BatchTopK tied SAE (evaluated with position-invariant per-token
+    TopK k=64).
+- name: evo2_1b_base_hf_port
+  source_url_or_accession: https://huggingface.co/Aquiles-ai/Evo2-1B-Base
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: c570aeec73c240c80a9e6bcc941abeb1b8d95f03c248944b4f8f99d39b7e1ad2
+  notes: 25-layer StripedHyena-2 Evo 2 1B-Base checkpoint + Hurwitz-stable random-weight
+    control.
+- name: clinvar_gnomad_v4_1_gencode_v46
+  source_url_or_accession: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  is_public_real_data: true
+  license: Public Domain / ODC-By-1.0
+  sha256: null
+  notes: Reuses exact Campaign 1/2 homology-disjoint exploration/validation split
+    (clinvar_c2_features.csv.gz).
+independent_validation:
+  performed: true
+  validator_role: independent-validator
+  notes: ''
