@@ -1,0 +1,53 @@
+case_study_id: cs17_evo2_causal_5ss_3ss_coding_dissociation
+hypothesis_id: h17_triple_causal_sae_dissociation_5ss_3ss_coding
+title: Causal triple dissociation of frozen Layer-26 5' donor, 3' acceptor, and coding SAE circuits in Evo 2 7B
+protocol_version: "1.0.0"
+seed: 202608
+claim_type: causal
+model_target: Evo 2 7B 262k + Goodfire Layer-26 BatchTopK SAE (k=64) propagated through L27-L31
+biological_property: Modular causal rescue specificity for canonical 5' donors, canonical 3' acceptors, and deep-exonic missense variants
+primary_metric: val_s5_sc_double_dissoc
+falsification_criteria:
+  - metric: val_c5_s5_rescue_over_rand_sae
+    operator: lt
+    threshold: 0.35
+    rationale: Frozen S_5ss_k25 must rescue canonical 5' donors by >= 0.35 nats above R=20 norm-matched random-SAE controls.
+  - metric: val_c5_s5_vs_rand_p
+    operator: ge
+    threshold: 0.05
+    rationale: Cluster-level sign-flip p-value for S_5ss_k25 rescue over R=20 random-SAE controls must be < 0.05.
+  - metric: val_mp_sc_rescue_over_rand_sae
+    operator: lt
+    threshold: 1.00
+    rationale: Frozen S_coding_k25 must rescue deep-exonic missense variants by >= 1.00 nats above R=20 norm-matched random-SAE controls.
+  - metric: val_mp_sc_vs_rand_p
+    operator: ge
+    threshold: 0.05
+    rationale: Cluster-level sign-flip p-value for S_coding_k25 rescue over R=20 random-SAE controls must be < 0.05.
+  - metric: val_s5_sc_double_dissoc
+    operator: lt
+    threshold: 1.50
+    rationale: Double dissociation interaction between (S_5ss_k25, S_coding_k25) and (canon_5ss_pat, deep_missense_pat) must be >= 1.50 nats.
+  - metric: val_c5_s5_rescue_over_haar_q
+    operator: lt
+    threshold: 0.35
+    rationale: S_5ss_k25 rescue must exceed M=3 norm-preserving Haar-orthogonal Q rotation controls by >= 0.35 nats.
+  - metric: val_mp_sc_rescue_over_haar_q
+    operator: lt
+    threshold: 1.00
+    rationale: S_coding_k25 rescue must exceed M=3 norm-preserving Haar-orthogonal Q rotation controls by >= 1.00 nats.
+  - metric: val_c5_vs_c3_splice_dissoc
+    operator: lt
+    threshold: 0.30
+    rationale: Separate S_5ss_k25 and S_3ss_k25 circuits must show asymmetric causal specificity (>= 0.30 nats) between 5' donor and 3' acceptor loci.
+  - metric: max_identity_abs_err
+    operator: ge
+    threshold: 0.0001
+    rationale: Empty-set identity surgical patch must reproduce unmodified ΔLL within 1e-4 nats.
+required_controls:
+  - homology_split
+  - causal_intervention
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - prior_baseline

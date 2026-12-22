@@ -1,0 +1,28 @@
+case_study_id: cs17_evo2_causal_5ss_3ss_coding_dissociation
+hypothesis_id: h17_triple_causal_sae_dissociation_5ss_3ss_coding
+claims:
+- claim_id: c17_s5_sc_causal_double_dissociation
+  claim_type: causal
+  statement: Separate exploration-frozen Layer-26 SAE circuits S_5ss_k25 and S_coding_k25
+    exhibit a strong causal double dissociation across held-out homology clusters,
+    beating both R=20 random-SAE and M=3 Haar-orthogonal rotation controls.
+  metric_key: val_s5_sc_double_dissoc
+  reported_value: 3.671911
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c17_c5_s5_causal_specificity
+  claim_type: causal
+  statement: Patching S_5ss_k25 selectively rescues canonical 5' splice donors far
+    above R=20 norm-matched random-SAE controls.
+  metric_key: val_c5_s5_rescue_over_rand_sae
+  reported_value: 0.715469
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c17_5ss_vs_3ss_causal_asymmetry
+  claim_type: causal
+  statement: Disjoint 5' donor (S_5ss_k25) and 3' acceptor (S_3ss_k25) SAE circuits
+    show asymmetric causal rescue specificity across canonical splice sites.
+  metric_key: val_c5_vs_c3_splice_dissoc
+  reported_value: 1.328861
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

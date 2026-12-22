@@ -1,0 +1,49 @@
+case_study_id: cs16_evo2_terminal_collapse_and_overwrite_cascade
+hypothesis_id: h16_biscale_terminal_collapse_and_hcl_overwrite
+title: Bi-scale terminal attention collapse and penultimate HCL overwrite cascade in Evo 2
+protocol_version: "1.0.0"
+seed: 202608
+claim_type: causal
+model_target: Evo 2 7B 262k (32 layers) and Evo 2 1B-Base (25 layers) vs Hurwitz-stable random 1B
+biological_property: Exact causal redundancy of final attention+penultimate MLP blocks vs essential penultimate HCL overwrite mixer on ClinVar GRCh38 DNA
+primary_metric: val_7b_skip_l30mixer_mean_abs_dll_err
+falsification_criteria:
+  - metric: val_7b_skip_l31_l30mlp_max_abs_dll_err
+    operator: gt
+    threshold: 0.05
+    rationale: Skipping both Evo 2 7B L31 attention and L30 MLP must reproduce exact clean ΔLL within 0.05 nats across all held-out variants.
+  - metric: val_7b_skip_l30mixer_mean_abs_dll_err
+    operator: lt
+    threshold: 3.0
+    rationale: Skipping the active penultimate HCL mixer (L30.mixer) must cause large causal ΔLL disruption (>= 3.0 nats).
+  - metric: val_7b_active_minus_terminal_abs_err_p
+    operator: ge
+    threshold: 0.05
+    rationale: Cluster sign-flip test must confirm L30.mixer deletion error significantly exceeds terminal L31+L30.mlp deletion error.
+  - metric: val_1b_skip_l24_l23mlp_max_abs_dll_err
+    operator: gt
+    threshold: 0.15
+    rationale: Terminal collapse must generalize to Evo 2 1B-Base (L24+L23.mlp max |err| <= 0.15 nats).
+  - metric: val_1b_skip_l17attn_minus_l24_abs_err
+    operator: lt
+    threshold: 0.20
+    rationale: An earlier active attention block (1B L17) must be substantially more causally consequential than collapsed terminal L24+L23.mlp.
+  - metric: val_7b_pruned_clinvar_auroc
+    operator: lt
+    threshold: 0.72
+    rationale: Terminal-pruned Evo 2 7B (omitting L30.mlp and L31) must retain strong zero-shot ClinVar pathogenicity AUROC.
+  - metric: val_7b_pruned_minus_clean_auroc_abs
+    operator: gt
+    threshold: 0.005
+    rationale: Terminal-pruned Evo 2 7B must match full 32-layer Evo 2 7B ClinVar AUROC within 0.005.
+  - metric: val_7b_l30_over_l26_norm_ratio
+    operator: lt
+    threshold: 1000000.0
+    rationale: Residual stream Frobenius norm must amplify by >= 1e6x across the L26->L30 overwrite cascade.
+required_controls:
+  - homology_split
+  - causal_intervention
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - prior_baseline

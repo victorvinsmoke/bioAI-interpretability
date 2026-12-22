@@ -1,0 +1,15 @@
+case_study_id: cs19_evo2_gene_prior_vs_local_causal_asymmetry
+checked_at: "2026-12-22"
+gaps:
+  - source_name: evee_internal_probe_weights
+    reason: unavailable
+    access_requirement: Official EVEE supervised probe weights and exact training fold splits
+    impact: Probe shortcut and WT-neutralization tests use matched Ridge probes fitted strictly on exploration Evo 2 7B Layer-26 [dh_causal16, h_ref_win] representations.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: multi_gene_isogenic_promoter_swap_assays
+    reason: unavailable
+    access_requirement: Experimental DMS measuring identical coding variants transplanted across constrained vs unconstrained gene backgrounds
+    impact: Gene-prior causal asymmetry is probed via exact counterfactual Layer-26 SAE swaps (mu_lo vs mu_hi) propagated through pretrained L27-L31.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction

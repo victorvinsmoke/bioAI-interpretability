@@ -1,0 +1,15 @@
+case_study_id: cs17_evo2_causal_5ss_3ss_coding_dissociation
+checked_at: "2026-12-22"
+gaps:
+  - source_name: evo2_7b_layer30_or_27_public_sae
+    reason: unavailable
+    access_requirement: Official Goodfire SAE weights for layers 27-30
+    impact: Sparse feature interventions operate strictly at Layer 26 (official Goodfire/Evo-2-Layer-26-Mixed) propagated causally through L27-L31.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: spliceai_experimental_rnaseq_matched_assays
+    reason: unavailable
+    access_requirement: Variant-matched clinical RNA-seq exon-skipping readouts across all ClinVar loci
+    impact: Causal circuit specificity is evaluated directly against Evo 2's log-likelihood ΔLL on clinically curated ClinVar splice/missense loci.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

@@ -1,0 +1,29 @@
+case_study_id: cs16_evo2_terminal_collapse_and_overwrite_cascade
+hypothesis_id: h16_biscale_terminal_collapse_and_hcl_overwrite
+claims:
+- claim_id: c16_7b_hcl_overwrite_essential
+  claim_type: causal
+  statement: "In Evo 2 7B, deleting the active penultimate HCL mixer (L30.mixer) severely\
+    \ disrupts \u0394LL, whereas skipping both L30.mlp and final attention L31 causes\
+    \ negligible error."
+  metric_key: val_7b_skip_l30mixer_mean_abs_dll_err
+  reported_value: 22.154569
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c16_7b_terminal_pruning_lossless
+  claim_type: causal
+  statement: Terminal-pruned Evo 2 7B (omitting L30.mlp and L31) preserves exact zero-shot
+    ClinVar pathogenicity AUROC on held-out homology clusters.
+  metric_key: val_7b_pruned_clinvar_auroc
+  reported_value: 0.720962
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c16_biscale_1b_terminal_collapse
+  claim_type: causal
+  statement: Terminal attention+penultimate MLP collapse replicates in Evo 2 1B-Base
+    (L24+L23.mlp vs active L17 attention) and is absent in Hurwitz-stable random-weight
+    1B.
+  metric_key: val_1b_skip_l17attn_minus_l24_abs_err
+  reported_value: 0.380945
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

@@ -1,0 +1,19 @@
+rejected_hypotheses:
+- case_study_id: cs19_evo2_gene_prior_vs_local_causal_asymmetry
+  hypothesis_id: h19_distributed_gene_prior_did_asymmetry_and_wt_shortcut
+  falsified_by_criterion: val_gp25_did_lo_minus_hi_over_rand gt -0.35
+  observed_value: -0.02637
+  threshold: -0.35
+  recorded_at: '2026-12-22'
+  summary: Falsified on held-out validation (val_gp25_did_lo_minus_hi_over_rand gt
+    -0.35; observed=-0.026370). Difference-in-differences (lo-hi) of S_gene_prior_k25
+    minus R=20 norm-matched random-SAE controls must be <= -0.35 nats.
+- case_study_id: cs19_evo2_gene_prior_vs_local_causal_asymmetry
+  hypothesis_id: h19_distributed_gene_prior_did_asymmetry_and_wt_shortcut
+  falsified_by_criterion: val_gp25_did_lo_minus_hi_over_rand_p ge 0.05
+  observed_value: 0.469133
+  threshold: 0.05
+  recorded_at: '2026-12-22'
+  summary: Falsified on held-out validation (val_gp25_did_lo_minus_hi_over_rand_p
+    ge 0.05; observed=0.469133). Cluster permutation p-value for the difference-in-differences
+    (lo-hi) over R=20 random-SAE controls must be < 0.05.

@@ -1,0 +1,15 @@
+case_study_id: cs18_evo2_mutational_spectrum_and_multiseed_rand_deconfounding
+checked_at: "2026-12-22"
+gaps:
+  - source_name: multiseed_random_evo2_7b_controls
+    reason: compute_exceeded
+    access_requirement: Full 8-seed forward inference of 7B StripedHyena-2 across 1,672 sequences
+    impact: Multi-seed (M=8) Hurwitz-stable random-weight control uses Evo 2 1B-Base (identical StripedHyena-2 family) plus exact 12-class SNV + CpG spectrum covariates.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: germline_mutation_rate_roulette_map
+    reason: unavailable
+    access_requirement: Local precomputed Roulette/gnomAD per-site mutability scores bundled offline
+    impact: Mutational spectrum is controlled using exact GRCh38 sense-strand 12-class SNV indicators, delta-GC, and CpG/deamination indicators.
+    resolution_status: mitigated
+    fallback_policy: no_fabrication_halt_or_scope_reduction

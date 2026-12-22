@@ -1,0 +1,36 @@
+case_study_id: cs18_evo2_mutational_spectrum_and_multiseed_rand_deconfounding
+hypothesis_id: h18_multiseed_rand_sign_collapse_and_spectrum_lift
+title: Multi-seed random-weight sign collapse and mutational-spectrum deconfounding of Evo 2 gene constraint
+protocol_version: "1.0.0"
+seed: 202608
+claim_type: correlational
+model_target: Evo 2 7B 262k + Goodfire Layer-26 SAE vs M=8 Hurwitz-stable random Evo 2 1B-Base seeds
+biological_property: Disentangling random-weight base-direction bias from genuine trained gnomAD v4.1 LOEUF constraint beyond 12-class SNV+CpG spectrum
+primary_metric: val_sae_gp25_spectrum_r2_lift
+falsification_criteria:
+  - metric: val_rand1b_max_abs_delta_gc_rho
+    operator: lt
+    threshold: 0.40
+    rationale: At least one Hurwitz-stable random 1B seed must exhibit strong spurious delta-GC direction bias (|rho| >= 0.40).
+  - metric: val_rand1b_multiseed_abs_loeuf_rho
+    operator: ge
+    threshold: 0.10
+    rationale: Averaging M=8 independent Hurwitz-stable random 1B seeds must collapse spurious benign -LOEUF correlation below 0.10.
+  - metric: val_zs7b_minus_rand1b_max_clinvar_auroc
+    operator: lt
+    threshold: 0.15
+    rationale: Trained Evo 2 7B zero-shot ΔLL must outperform the best of all 8 random 1B seeds on ClinVar AUROC by >= 0.15.
+  - metric: val_sae_gp25_spectrum_r2_lift
+    operator: lt
+    threshold: 0.04
+    rationale: Frozen S_gene_prior_k25 must add >= 0.04 incremental R^2 for -LOEUF beyond both sequence composition and 12-class SNV+CpG spectrum.
+  - metric: val_sae_gp25_spectrum_perm_p
+    operator: ge
+    threshold: 0.05
+    rationale: Permutation p-value for S_gene_prior_k25 incremental R^2 beyond composition and mutational spectrum must be < 0.05.
+required_controls:
+  - homology_split
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - prior_baseline

@@ -1,0 +1,131 @@
+case_study_id: cs17_evo2_causal_5ss_3ss_coding_dissociation
+hypothesis_id: h17_triple_causal_sae_dissociation_5ss_3ss_coding
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 202608
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- run_experiment.py
+- --out
+- '{out_dir}'
+- --seed
+- '{seed}'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 2d4446725df8dfc529a2fe31903a31c52292bf092ff2bc8121bf07a1e65e7b9b
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 230
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 82
+      validation: 148
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: true
+  metric_name: val_c5_s5_and_mp_sc_over_haar_q
+  observed_value: 0.8618824445905644
+  null_value: 0.05396563835167121
+  p_value: null
+  details:
+    c5_s5_over_haar_q: 0.8618824445905644
+    mp_sc_over_haar_q: 3.0276744117873546
+    c5_s5_over_rw_norm: 0.7923096035439826
+    mp_sc_over_rw_norm: 5.553779499505157
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_c5_s5_rescue_over_rand_sae
+  observed_value: 0.715469237118148
+  null_value: 0.0
+  p_value: 0.00024993751562109475
+  details:
+    c5_ci95:
+    - 0.44039024373797014
+    - 1.0732148010198521
+    mp_p: 0.00024993751562109475
+    mp_ci95:
+    - 1.566868820325021
+    - 2.7977337794150077
+- control_type: composition_null
+  passed: true
+  metric_name: r2_incremental_over_composition
+  observed_value: 0.3248041651164313
+  null_value: 0.009384070116033039
+  p_value: 0.001996007984031936
+  details:
+    r2_composition_only: 0.009384070116033039
+    r2_joint: 0.3248041651164313
+    r2_lift: 0.31542009500039825
+    min_r2_lift: 0.02
+    null_mean_lift: -0.27418785836367815
+    n_permutations: 500
+- control_type: prior_baseline
+  passed: true
+  metric_name: brier_skill_score
+  observed_value: 0.2672816914024053
+  null_value: 0.0
+  p_value: null
+  details:
+    prevalence_train: 0.1595744680851064
+    brier_prior: 0.126781133458363
+    brier_model: 0.09289485766969766
+    mcc: 0.5684195009481782
+- control_type: causal_intervention
+  passed: true
+  metric_name: val_s5_sc_double_dissoc
+  observed_value: 3.671910853849614
+  null_value: 0.0
+  p_value: 0.00024993751562109475
+  details:
+    c5_s5_over_rand: 0.715469237118148
+    mp_sc_over_rand: 2.1558017661494597
+    c5_vs_c3_splice_dissoc: 1.3288611890987192
+    max_identity_abs_err: 0.0
+data_provenance:
+- name: ucsc_hg38_2bit
+  source_url_or_accession: https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.2bit
+  is_public_real_data: true
+  license: Public Domain
+  sha256: 1f67aaa17a77b327738fe750ab37430a85dddf73c7d9189385ad1839259acec0
+  notes: 100.0000% exact reference allele match across 34,636 ClinVar SNVs.
+- name: arc_evo2_7b_262k
+  source_url_or_accession: https://huggingface.co/arcinstitute/evo2_7b_262k
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: 887d009cb9eaf059e4cc4304861d7196f378c085581a1d9c037b4f8ba6ad623a
+  notes: Official Arc Institute Evo 2 7B 262k checkpoint (native pairing for Goodfire
+    L26 SAE).
+- name: goodfire_evo2_l26_sae
+  source_url_or_accession: https://huggingface.co/Goodfire/Evo-2-Layer-26-Mixed
+  is_public_real_data: true
+  license: MIT
+  sha256: 598f131a2e71f1c49281335be1d11d2c91920881f91e2fd4e6aa0659e5b8b4b1
+  notes: 32,768-latent BatchTopK tied SAE (evaluated with position-invariant per-token
+    TopK k=64).
+- name: evo2_1b_base_hf_port
+  source_url_or_accession: https://huggingface.co/Aquiles-ai/Evo2-1B-Base
+  is_public_real_data: true
+  license: Apache-2.0
+  sha256: c570aeec73c240c80a9e6bcc941abeb1b8d95f03c248944b4f8f99d39b7e1ad2
+  notes: 25-layer StripedHyena-2 Evo 2 1B-Base checkpoint + Hurwitz-stable random-weight
+    control.
+- name: clinvar_gnomad_v4_1_gencode_v46
+  source_url_or_accession: https://ftp.ncbi.nlm.nih.gov/pub/clinvar/vcf_GRCh38/clinvar.vcf.gz
+  is_public_real_data: true
+  license: Public Domain / ODC-By-1.0
+  sha256: null
+  notes: Reuses exact Campaign 1/2 homology-disjoint exploration/validation split
+    (clinvar_c2_features.csv.gz).
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Fresh-seed (210385) c5 p=0.00025 LOCO=[0.597, 0.749]; mp p=0.00025 LOCO=[1.947,
+    2.200]; K=10/25/50 & loc32 audited.

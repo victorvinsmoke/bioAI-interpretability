@@ -1,0 +1,15 @@
+case_study_id: cs16_evo2_terminal_collapse_and_overwrite_cascade
+checked_at: "2026-12-22"
+gaps:
+  - source_name: evo2_40b_full_checkpoint
+    reason: compute_exceeded
+    access_requirement: Multi-GPU high-VRAM node (>80 GB VRAM) for 40B parameter inference
+    impact: Bi-scale terminal collapse audit covers Evo 2 1B-Base (25 layers) and Evo 2 7B 262k (32 layers) rather than 40B.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: evo2_7b_intermediate_training_checkpoints
+    reason: unavailable
+    access_requirement: Publicly released intermediate pretraining steps for Evo 2 7B
+    impact: Cannot determine exact training step at which final attention layer collapses; demonstrated causally across trained 1B/7B vs Hurwitz-stable random 1B.
+    resolution_status: open
+    fallback_policy: no_fabrication_halt_or_scope_reduction

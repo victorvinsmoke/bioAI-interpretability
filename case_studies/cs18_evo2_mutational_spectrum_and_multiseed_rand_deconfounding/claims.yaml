@@ -1,0 +1,29 @@
+case_study_id: cs18_evo2_mutational_spectrum_and_multiseed_rand_deconfounding
+hypothesis_id: h18_multiseed_rand_sign_collapse_and_spectrum_lift
+claims:
+- claim_id: c18_rand1b_gc_bias_and_sign_collapse
+  claim_type: correlational
+  statement: Individual Hurwitz-stable random 1B seeds exhibit strong spurious delta-GC
+    bias, while averaging M=8 independent seeds collapses the spurious benign -LOEUF
+    correlation near zero.
+  metric_key: val_rand1b_multiseed_abs_loeuf_rho
+  reported_value: 0.093776
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c18_sae_gp25_spectrum_r2_lift
+  claim_type: correlational
+  statement: Frozen Evo 2 7B S_gene_prior_k25 SAE latents add substantial incremental
+    R^2 for gnomAD v4.1 -LOEUF beyond both sequence composition and 12-class SNV+CpG
+    mutational spectrum.
+  metric_key: val_sae_gp25_spectrum_r2_lift
+  reported_value: 0.093448
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json
+- claim_id: c18_zs7b_beats_all_random_seeds
+  claim_type: correlational
+  statement: "Trained Evo 2 7B zero-shot \u0394LL exceeds the maximum ClinVar AUROC\
+    \ across all 8 Hurwitz-stable random-weight 1B seeds by a wide margin."
+  metric_key: val_zs7b_minus_rand1b_max_clinvar_auroc
+  reported_value: 0.209475
+  tolerance: 1.0e-06
+  supporting_artifact: metrics.json

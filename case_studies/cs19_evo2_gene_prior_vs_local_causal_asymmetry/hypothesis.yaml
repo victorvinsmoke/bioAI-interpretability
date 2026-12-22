@@ -1,0 +1,45 @@
+case_study_id: cs19_evo2_gene_prior_vs_local_causal_asymmetry
+hypothesis_id: h19_distributed_gene_prior_did_asymmetry_and_wt_shortcut
+title: Distributed gene-prior causal asymmetry (WT shift vs ΔLL cancellation) and pure-WT probe shortcut in Evo 2 7B
+protocol_version: "1.0.0"
+seed: 202608
+claim_type: causal
+model_target: Evo 2 7B 262k Layer-26 residual stream + Goodfire SAE S_gene_prior_k25/k50
+biological_property: Gene-constraint-dependent wild-type log-likelihood shift that cancels in ΔLL, paired with distributed pure-WT gene-identity ClinVar shortcut
+primary_metric: val_gp25_did_lo_minus_hi_over_rand
+falsification_criteria:
+  - metric: val_gp25_ablate_ref_lo_minus_hi_diff
+    operator: gt
+    threshold: -0.40
+    rationale: Mean-ablating S_gene_prior_k25 must drop WT log-likelihood in constrained genes (LOEUF<=0.35) by >= 0.40 nats more than unconstrained genes (LOEUF>=1.0).
+  - metric: val_gp25_did_lo_minus_hi_over_rand
+    operator: gt
+    threshold: -0.35
+    rationale: Difference-in-differences (lo-hi) of S_gene_prior_k25 minus R=20 norm-matched random-SAE controls must be <= -0.35 nats.
+  - metric: val_gp25_did_lo_minus_hi_over_rand_p
+    operator: ge
+    threshold: 0.05
+    rationale: Cluster permutation p-value for the difference-in-differences (lo-hi) over R=20 random-SAE controls must be < 0.05.
+  - metric: val_gp25_did_lo_minus_hi_over_haar_q
+    operator: gt
+    threshold: -0.40
+    rationale: Difference-in-differences (lo-hi) over M=3 Haar-orthogonal Q rotation controls must be <= -0.40 nats.
+  - metric: val_gp25_wt_shift_over_dll_shift_ratio
+    operator: lt
+    threshold: 2.0
+    rationale: In constrained genes, mean absolute WT shift must exceed mean absolute ΔLL shift by >= 2.0x (symmetric cancellation).
+  - metric: val_wt_only_h_ref26_clinvar_auroc
+    operator: lt
+    threshold: 0.60
+    rationale: A frozen probe on pure WT h_ref_26 (zero mutation information) must achieve AUROC >= 0.60 on held-out ClinVar deep missense.
+  - metric: val_wt_only_ablate_gp50_auroc_drop
+    operator: ge
+    threshold: 0.04
+    rationale: Removing only the top 50 gene-prior SAE latents must drop the WT-only shortcut AUROC by < 0.04 (distributed encoding).
+required_controls:
+  - homology_split
+  - causal_intervention
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - prior_baseline

@@ -1,0 +1,68 @@
+{
+  "val_rand1b_max_abs_delta_gc_rho": 0.686747,
+  "val_rand1b_median_abs_delta_gc_rho": 0.212138,
+  "val_rand1b_multiseed_loeuf_rho": -0.093776,
+  "val_rand1b_multiseed_abs_loeuf_rho": 0.093776,
+  "val_rand1b_multiseed_loeuf_p": 0.301175,
+  "val_rand1b_mean_abs_loeuf_rho": 0.12628,
+  "val_rand1b_n_pos_loeuf_seeds": 3,
+  "val_rand1b_max_clinvar_auroc": 0.565179,
+  "val_rand1b_mean_clinvar_auroc": 0.491379,
+  "val_zs7b_clinvar_auroc": 0.774654,
+  "val_zs7b_minus_rand1b_max_clinvar_auroc": 0.209475,
+  "val_zs7b_benign_cluster_loeuf_rho": 0.155843,
+  "val_sae_gp25_cluster_loeuf_rho": 0.368933,
+  "val_sae_gp25_cluster_loeuf_p": 0.00025,
+  "val_sae_gp25_comp_only_r2_lift": 0.104581,
+  "val_sae_gp25_spectrum_r2_comp_spec": 0.093332,
+  "val_sae_gp25_spectrum_r2_joint": 0.186779,
+  "val_sae_gp25_spectrum_r2_lift": 0.093448,
+  "val_sae_gp25_spectrum_perm_p": 0.000999,
+  "val_n_ben_clusters": 123,
+  "val_n_dp_clusters": 202,
+  "composition_null_r2_lift": 0.093448,
+  "prior_baseline_brier_skill": 0.036095,
+  "prior_baseline_mcc": 0.227492,
+  "per_seed": {
+    "202611": {
+      "rho_delta_gc": 0.221062,
+      "cluster_rho_neg_loeuf": -0.148836,
+      "clinvar_auroc": 0.510614
+    },
+    "202612": {
+      "rho_delta_gc": -0.203215,
+      "cluster_rho_neg_loeuf": 0.141013,
+      "clinvar_auroc": 0.441273
+    },
+    "202613": {
+      "rho_delta_gc": -0.297878,
+      "cluster_rho_neg_loeuf": -0.107752,
+      "clinvar_auroc": 0.495401
+    },
+    "202614": {
+      "rho_delta_gc": 0.18542,
+      "cluster_rho_neg_loeuf": 0.157413,
+      "clinvar_auroc": 0.432641
+    },
+    "202615": {
+      "rho_delta_gc": -0.028783,
+      "cluster_rho_neg_loeuf": -0.069608,
+      "clinvar_auroc": 0.49303
+    },
+    "202616": {
+      "rho_delta_gc": -0.686747,
+      "cluster_rho_neg_loeuf": 0.079924,
+      "clinvar_auroc": 0.522385
+    },
+    "202617": {
+      "rho_delta_gc": -0.603898,
+      "cluster_rho_neg_loeuf": -0.026751,
+      "clinvar_auroc": 0.470512
+    },
+    "202618": {
+      "rho_delta_gc": 0.131986,
+      "cluster_rho_neg_loeuf": -0.27894,
+      "clinvar_auroc": 0.565179
+    }
+  }
+}
