@@ -53,11 +53,13 @@ scientific = [
     "pandas>=2.2",
     "matplotlib>=3.9",
     "biopython>=1.84",
+    "requests>=2.31",
 ]
 dl = [
     "torch>=2.3",
     "transformers>=4.44",
     "safetensors>=0.4",
+    "einops>=0.7",
 ]
 
 [project.scripts]

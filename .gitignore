@@ -20,7 +20,9 @@ htmlcov/
 !.env.example
 
 # Heavy datasets, caches, model weights, experiment trackers, and raw artifacts
-data/
+# Allow lightweight versioned manifests under data/manifests/ while ignoring raw/cached data
+data/*
+!data/manifests/
 datasets/
 cache/
 .cache/
