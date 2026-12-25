@@ -1,0 +1,129 @@
+corpus_name: BioKnow-Triplets v1
+version: 1.0.0
+built_at_utc: '2026-12-25T14:06:52.839929+00:00'
+fetched_at_utc: '2026-12-25T13:56:36.585694+00:00'
+fetch_elapsed_seconds: 63.2
+build_elapsed_seconds: 391.14
+seed: 42
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+claim_scope: biological_inference
+zero_data_fabrication: true
+selection_criteria:
+  length_min: 50
+  length_max: 350
+  standard_aa20_only: true
+  block_a_resolution_max_angstrom: 2.5
+  block_a_struct_coverage_min: 0.9
+  block_a_cds_exact_translation_match: 1.0
+  block_b_nise_cross_topology_seq_identity_max: 0.2
+  block_b_require_active_site_annotation: true
+  block_c_monomeric_synthetic_denovo: true
+  block_c_zero_cath_and_uniprot: true
+  block_c_max_identity_to_naturals: 0.3
+  split_zero_cath_h_overlap: true
+  split_zero_block_b_ec4_overlap: true
+  split_max_cross_split_seq_identity: 0.3
+corpus_summary:
+  total_proteins: 764
+  block_counts:
+    natural_triplets: 540
+    convergent_nise: 124
+    denovo_folds: 100
+  block_a_tax_domains:
+    Archaea: 180
+    Bacteria: 180
+    Eukaryota: 180
+  block_a_unique_phyla: 40
+  block_a_unique_classes: 69
+  block_a_unique_cath_h: 431
+  block_a_enzymes: 216
+  block_b_unique_ec4: 39
+  block_b_ec_class_distribution:
+    '4': 22
+    '3': 56
+    '2': 17
+    '5': 8
+    '1': 21
+  block_b_cross_topology_pairs: 112
+  block_b_cds_verified: 105
+  block_b_mcsa_annotated: 49
+  block_c_ss_class_distribution:
+    all_beta: 17
+    alpha_beta: 48
+    all_alpha: 35
+  cath_class_distribution_all:
+    '3': 419
+    '1': 154
+    '2': 90
+    '4': 1
+  total_unique_cath_t: 307
+  total_unique_cath_h: 538
+public_data_sources:
+  flatfile_indexes:
+    cath_daily:
+      description: CATH daily structural domain classification (C.A.T.H + domain boundaries).
+      filename: cath-b-newest-all.gz
+      header_release: ''
+      license: CC-BY-4.0 (CATH / UCL)
+      sha256: ee4379c5185a5553418e9e85756cdaeb090643395ab2e7e0c18778263b9bc6bf
+      size_bytes: 4224718
+      url: https://download.cathdb.info/cath/releases/daily-release/newest/cath-b-newest-all.gz
+    mcsa_curated:
+      description: Mechanism and Catalytic Site Atlas (M-CSA) curated catalytic residues
+        and EC numbers.
+      filename: mcsa_curated_data.csv
+      header_release: ''
+      license: CC-BY-4.0 (M-CSA / EMBL-EBI)
+      sha256: 40f82cd17f0f1e5e7a989f7d2cd9867d883c05a9a3ff89442dd920311090119a
+      size_bytes: 2799138
+      url: https://www.ebi.ac.uk/thornton-srv/m-csa/media/flat_files/curated_data.csv
+    sifts_cath_uniprot:
+      description: SIFTS PDB chain to CATH domain and UniProtKB mapping.
+      filename: pdb_chain_cath_uniprot.tsv.gz
+      header_release: '2026/12/20 - 19:08 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: c09ae39523da2280516a77c481b93c0b11e6a1ef3098f9072b63ab5f3b55ebb7
+      size_bytes: 2373820
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_cath_uniprot.tsv.gz
+    sifts_enzyme:
+      description: SIFTS PDB chain to 4-digit EC enzyme classification mapping.
+      filename: pdb_chain_enzyme.tsv.gz
+      header_release: '2026/12/20 - 19:10 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 6d2acd8f927d8bb7d03b987d3bb366ff79fae1fb32350f0789dd25be209d124a
+      size_bytes: 2223667
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_enzyme.tsv.gz
+    sifts_taxonomy:
+      description: SIFTS PDB chain to NCBI Taxonomy ID mapping.
+      filename: pdb_chain_taxonomy.tsv.gz
+      header_release: '2026/12/20 - 19:10 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 15dbb7ee18c2e0e064ee0a6e8edc05e06280b869deda56f70ab74510e4c1b519
+      size_bytes: 4769575
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_taxonomy.tsv.gz
+    sifts_uniprot:
+      description: SIFTS residue-level PDB chain to UniProtKB accession mapping.
+      filename: pdb_chain_uniprot.tsv.gz
+      header_release: '2026/12/20 - 19:03 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 9ff6545492ec459626bce68384f1dc8859df3be1de6def7e7f0929e38e952b2e
+      size_bytes: 6339731
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_uniprot.tsv.gz
+  apis:
+  - name: RCSB PDB Search v2 & GraphQL API + mmCIF Archive
+    url: https://data.rcsb.org/graphql
+    license: CC0 1.0 Universal (RCSB PDB)
+  - name: UniProtKB REST API
+    url: https://rest.uniprot.org/uniprotkb/
+    license: CC-BY-4.0 (UniProt Consortium)
+  - name: ENA Browser CDS FASTA API
+    url: https://www.ebi.ac.uk/ena/browser/api/fasta/
+    license: Open Access (EMBL-EBI ENA)
+  - name: NCBI Entrez E-utilities (Taxonomy & Protein CDS fallback)
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+    license: Public Domain (NCBI / NLM)
+reproduce_commands:
+- .venv/bin/python scripts/foundation/fetch_bioknow_triplets.py --seed 42
+- .venv/bin/python scripts/foundation/build_bioknow_manifest.py --seed 42
+- .venv/bin/python scripts/foundation/verify_cpu_models_smoke.py

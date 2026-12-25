@@ -1,0 +1,29 @@
+case_study_id: bioknow_triplets_v1_foundation
+checked_at: '2026-12-25T14:18:53.219276+00:00'
+gaps:
+- source_name: ENA/NCBI_CDS_for_Block_B_convergent_nise
+  reason: unavailable
+  access_requirement: Public ENA/NCBI CDS record matching canonical UniProt sequence
+    100.0%
+  impact: 19/124 Block B convergent_nise enzymes lack a 100.0% translation-verified
+    public CDS (e.g., cleaved propeptide/isoform mismatch or unannotated WGS CDS);
+    stored with cds_dna='' and cds_verified=false without fabrication.
+  resolution_status: mitigated
+  fallback_policy: keep_verified_protein_and_3d_record_with_empty_cds
+- source_name: Natural_CDS_for_Block_C_denovo_folds
+  reason: unavailable
+  access_requirement: Synthetic expression constructs are not natural genomic CDSs
+  impact: All 100 Block C de novo designed proteins have no natural genomic CDS (cds_dna=''
+    and cds_verified=false); structural and protein-LM modalities are complete.
+  resolution_status: mitigated
+  fallback_policy: expected_by_design_for_synthetic_constructs
+- source_name: CPU_smoke_model::Rostlab/prot_bert
+  reason: unavailable
+  access_requirement: SafeTensors checkpoint or legacy torch<2.6 weights_only=False
+    pickle loading
+  impact: Rostlab/prot_bert distributes only a pre-PyTorch-1.6 non-zipfile pytorch_model.bin
+    (lacking model_type in config.json and blocked by PyTorch >=2.6 weights_only=True);
+    mitigated by verifying the approved alternative ElnaggarLab/ankh-base natively
+    on CPU.
+  resolution_status: mitigated
+  fallback_policy: use_ElnaggarLab_ankh_base_for_second_protein_LM_family
