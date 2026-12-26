@@ -37,6 +37,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from common import (  # noqa: E402
     DEFAULT_SEED,
+    EC_CLASS_NAMES,
     MAX_MANIFEST_TOTAL_BYTES,
     compute_pairwise_seq_identity,
     compute_sequence_biophysics,
@@ -60,6 +61,70 @@ from bioai_interp.controls import (  # noqa: E402
 from bioai_interp.protocol import find_repo_root, verify_protocol_integrity  # noqa: E402
 
 EC4_RE = re.compile(r"^\d+\.\d+\.\d+\.\d+$")
+
+# Obsolete or broad umbrella ECs unsuitable for strict single-reaction convergent NISE benchmarking:
+#   - 2.7.1.69: obsoleted by IUBMB (split into sugar-specific PTS ECs 2.7.1.191-208) & mixes IIA/IIB/PtsN
+#   - 3.1.21.4: broad restriction-endonuclease umbrella across distinct DNA sites & CATH over-split PD-(D/E)XK
+EXCLUDED_UMBRELLA_OR_OBSOLETE_ECS: frozenset[str] = frozenset({"2.7.1.69", "3.1.21.4"})
+
+_SUBUNIT_COMPLEX_RE = re.compile(
+    r"^(?P<complex>.+?)\s+"
+    r"(?:(?:(?:alpha|beta|gamma|delta|epsilon|large|small|heavy|light|catalytic|regulatory)\s+)?"
+    r"(?:subunit|component)"
+    r"|(?:alpha|beta|gamma|delta|epsilon|large|small|heavy|light)\s+chain)\b",
+    re.IGNORECASE,
+)
+_HETEROMER_COMMENT_RE = re.compile(
+    r"\bhetero(?:dimer|trimer|tetramer|pentamer|hexamer|heptamer|octamer|multimer|oligomer|complex|meric)\b",
+    re.IGNORECASE,
+)
+_NON_CATALYTIC_PARTNER_RE = re.compile(
+    r"\b(?:acyl carrier protein|thioredoxin|glutaredoxin|ferredoxin)\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_uniprot_subunit_meta(entry: dict[str, Any]) -> tuple[str, str, bool, list[str]]:
+    """Return (recommended_name, normalized_subunit_complex_stem, is_heteromer_annotated, uniprot_pdb_ids)."""
+    pdesc = entry.get("proteinDescription") or {}
+    rec_name = str(
+        ((pdesc.get("recommendedName") or {}).get("fullName") or {}).get("value") or ""
+    ).strip()
+    stem = ""
+    m = _SUBUNIT_COMPLEX_RE.match(rec_name)
+    if m:
+        stem = re.sub(r"[,;:\s]+$", "", re.sub(r"\s+", " ", m.group("complex"))).strip().lower()
+    subunit_texts: list[str] = []
+    for comment in entry.get("comments") or []:
+        if comment.get("commentType") == "SUBUNIT":
+            for txt in comment.get("texts") or []:
+                val = str(txt.get("value") or "").strip()
+                if val:
+                    subunit_texts.append(val)
+    is_heteromer = bool(_HETEROMER_COMMENT_RE.search(" ".join(subunit_texts)))
+    pdb_ids = sorted(
+        {
+            str(xref.get("id") or "").strip().upper()
+            for xref in (entry.get("uniProtKBCrossReferences") or [])
+            if xref.get("database") == "PDB" and xref.get("id")
+        }
+    )
+    return rec_name, stem, is_heteromer, pdb_ids
+
+
+def _extract_gql_co_uniprots(gql_entry: dict[str, Any]) -> tuple[list[str], int]:
+    """Extract all UniProt accessions co-crystallized in the PDB entry and protein entity count."""
+    co_accs: set[str] = set()
+    for pe in gql_entry.get("polymer_entities") or []:
+        cids = pe.get("rcsb_polymer_entity_container_identifiers") or {}
+        for uid in cids.get("uniprot_ids") or []:
+            if uid:
+                co_accs.add(str(uid).strip())
+    einfo = gql_entry.get("rcsb_entry_info") or {}
+    n_prot_entities = int(
+        einfo.get("polymer_entity_count_protein") or einfo.get("polymer_entity_count") or 1
+    )
+    return sorted(co_accs), n_prot_entities
 
 
 class UnionFind:
@@ -134,14 +199,14 @@ def _worker_extract_structure(task: tuple[str, str, str, str]) -> tuple[str, dic
 
 
 def _worker_identity_chunk(
-    args: tuple[list[str], list[tuple[int, int]]],
+    args: tuple[list[str], list[tuple[int, int]], float],
 ) -> list[tuple[int, int, float]]:
     """Compute exact global sequence identity for a chunk of index pairs."""
-    seqs, pairs = args
+    seqs, pairs, min_report = args
     out: list[tuple[int, int, float]] = []
     for i, j in pairs:
         ident = compute_pairwise_seq_identity(seqs[i], seqs[j])
-        if ident >= 0.20:
+        if ident >= min_report:
             out.append((i, j, ident))
     return out
 
@@ -159,7 +224,7 @@ def compute_exact_all_pairs_identities(
         return {}
     chunk_size = max(1, (len(all_pairs) + workers * 4 - 1) // (workers * 4))
     chunks = [
-        (seqs, all_pairs[start : start + chunk_size])
+        (seqs, all_pairs[start : start + chunk_size], min_report)
         for start in range(0, len(all_pairs), chunk_size)
     ]
     hits: dict[tuple[int, int], float] = {}
@@ -239,6 +304,12 @@ def _build_candidate_record(
             "tax_class": "De_novo_designed",
             "organism_name": "synthetic construct",
             "entry_title": str(cand.get("title") or ""),
+            "protein_name": "",
+            "subunit_complex_stem": "",
+            "is_heteromer_annotated": False,
+            "uniprot_pdb_ids": [],
+            "co_pdb_uniprots": [],
+            "pdb_protein_entity_count": 1,
         }
 
     # Block A or Block B
@@ -290,13 +361,18 @@ def _build_candidate_record(
         set(cand.get("mcsa_auth_resids") or [])
         | (set(mcsa_pc["auth_resids"]) if mcsa_pc else set())
     )
+    prot_name, subunit_stem, is_heteromer, uniprot_pdb_ids = _extract_uniprot_subunit_meta(u_ent)
+    co_pdb_uniprots, pdb_prot_entities = _extract_gql_co_uniprots(gql)
+
     if block == "convergent_nise":
         ec_num = str(cand.get("ec_number_candidate") or "")
-        if not EC4_RE.match(ec_num):
+        if not EC4_RE.match(ec_num) or ec_num in EXCLUDED_UMBRELLA_OR_OBSOLETE_ECS:
             return None
-        # Confirm EC agreement with UniProt or M-CSA
-        allowed_ecs = set(u_ecs) | (set(mcsa_pc["ecs"]) if mcsa_pc else set())
-        if allowed_ecs and ec_num not in allowed_ecs:
+        # Strictly require UniProt-curated EC agreement so non-catalytic partner chains
+        # (e.g., ACP substrate or thioredoxin co-substrate) cannot enter via M-CSA complex IDs alone.
+        if ec_num not in set(u_ecs):
+            return None
+        if _NON_CATALYTIC_PARTNER_RE.search(prot_name):
             return None
     else:
         ec_num = u_ecs[0] if u_ecs else ""
@@ -340,6 +416,12 @@ def _build_candidate_record(
         "tax_class": tax_class,
         "organism_name": organism_name,
         "entry_title": str((gql.get("struct") or {}).get("title") or ""),
+        "protein_name": prot_name,
+        "subunit_complex_stem": subunit_stem,
+        "is_heteromer_annotated": is_heteromer,
+        "uniprot_pdb_ids": uniprot_pdb_ids,
+        "co_pdb_uniprots": co_pdb_uniprots,
+        "pdb_protein_entity_count": pdb_prot_entities,
     }
 
 
@@ -574,6 +656,36 @@ def curate_block_a(
     return selected
 
 
+def _is_same_complex_or_mcsa_pair(ra: dict[str, Any], rb: dict[str, Any]) -> bool:
+    """Reject same-PDB, same-M-CSA, co-crystallized, or heteromeric enzyme-subunit pairs."""
+    if ra["pdb_id"] == rb["pdb_id"]:
+        return True
+    mcsa_a = set(ra.get("mcsa_ids") or [])
+    mcsa_b = set(rb.get("mcsa_ids") or [])
+    if mcsa_a and mcsa_b and not mcsa_a.isdisjoint(mcsa_b):
+        return True
+    pdbs_a = set(ra.get("uniprot_pdb_ids") or [])
+    pdbs_b = set(rb.get("uniprot_pdb_ids") or [])
+    if pdbs_a and pdbs_b and not pdbs_a.isdisjoint(pdbs_b):
+        return True
+    acc_a = str(ra.get("uniprot_acc") or "")
+    acc_b = str(rb.get("uniprot_acc") or "")
+    if acc_b and acc_b in set(ra.get("co_pdb_uniprots") or []):
+        return True
+    if acc_a and acc_a in set(rb.get("co_pdb_uniprots") or []):
+        return True
+    stem_a = str(ra.get("subunit_complex_stem") or "")
+    stem_b = str(rb.get("subunit_complex_stem") or "")
+    if stem_a and stem_a == stem_b and (
+        ra.get("is_heteromer_annotated")
+        or rb.get("is_heteromer_annotated")
+        or int(ra.get("pdb_protein_entity_count") or 1) > 1
+        or int(rb.get("pdb_protein_entity_count") or 1) > 1
+    ):
+        return True
+    return False
+
+
 def curate_block_b(
     candidates: list[dict[str, Any]],
     block_a_used_accs: set[str],
@@ -582,7 +694,7 @@ def curate_block_b(
     target_min: int = 120,
     target_max: int = 175,
     min_ecs: int = 25,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Curate Block B (convergent_nise): non-homologous isofunctional enzymes with <20% seq id & distinct CATH-T."""
     # Strict filter: active site present, resolution <= 2.5 (fallback <= 2.8 only if needed), cov >= 0.90
     def _filter_pool(max_res: float, min_cov: float) -> list[dict[str, Any]]:
@@ -623,17 +735,32 @@ def curate_block_b(
             out.append(r)
         return out
 
-    pool = _filter_pool(max_res=2.5, min_cov=0.90)
+    used_max_res = 2.5
+    used_min_cov = 0.90
+    pool = _filter_pool(max_res=used_max_res, min_cov=used_min_cov)
 
     def _find_valid_nise_ecs(
         items: list[dict[str, Any]],
-    ) -> dict[str, tuple[list[dict[str, Any]], list[dict[str, Any]]]]:
+    ) -> tuple[dict[str, tuple[list[dict[str, Any]], list[dict[str, Any]]]], int]:
         by_ec: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for r in items:
             by_ec[r["ec_number"]].append(r)
 
         ec_results: dict[str, tuple[list[dict[str, Any]], list[dict[str, Any]]]] = {}
+        rejected_complex_pairs = 0
         for ec, rows in sorted(by_ec.items()):
+            # Transitive intra-EC co-complex CATH-T exclusion: if any two proteins in this EC
+            # co-occur in the same PDB, same M-CSA, or heteromeric subunit pair, ban their
+            # (CATH-T_i, CATH-T_j) pair across orthologs in the same EC as well (e.g., alpha/beta NHase).
+            cocomplex_t_pairs: set[tuple[str, str]] = set()
+            for u in range(len(rows)):
+                for v in range(u + 1, len(rows)):
+                    if _is_same_complex_or_mcsa_pair(rows[u], rows[v]):
+                        for ta in rows[u]["cath_all_t"]:
+                            for tb in rows[v]["cath_all_t"]:
+                                cocomplex_t_pairs.add((ta, tb))
+                                cocomplex_t_pairs.add((tb, ta))
+
             # Within each EC, find all cross-topology pairs with < 20% exact global seq identity
             valid_pairs: list[dict[str, Any]] = []
             participating_idx: set[int] = set()
@@ -642,6 +769,11 @@ def curate_block_b(
                 for j in range(i + 1, len(rows)):
                     tj = set(rows[j]["cath_all_t"])
                     if not ti.isdisjoint(tj):
+                        continue
+                    if _is_same_complex_or_mcsa_pair(rows[i], rows[j]) or any(
+                        (ta, tb) in cocomplex_t_pairs for ta in ti for tb in tj
+                    ):
+                        rejected_complex_pairs += 1
                         continue
                     ident = compute_pairwise_seq_identity(
                         rows[i]["protein_seq"], rows[j]["protein_seq"]
@@ -695,13 +827,15 @@ def curate_block_b(
                         for p in kept_pairs
                     ]
                     ec_results[ec] = (ec_rows, remapped_pairs)
-        return ec_results
+        return ec_results, rejected_complex_pairs
 
-    ec_valid = _find_valid_nise_ecs(pool)
+    ec_valid, rejected_complex_pairs = _find_valid_nise_ecs(pool)
     # Relax resolution/coverage slightly ONLY if strict 2.5A / 0.90 yields < min_ecs or < target_min
     if len(ec_valid) < min_ecs or sum(len(v[0]) for v in ec_valid.values()) < target_min:
-        pool = _filter_pool(max_res=2.8, min_cov=0.85)
-        ec_valid = _find_valid_nise_ecs(pool)
+        used_max_res = 2.8
+        used_min_cov = 0.85
+        pool = _filter_pool(max_res=used_max_res, min_cov=used_min_cov)
+        ec_valid, rejected_complex_pairs = _find_valid_nise_ecs(pool)
 
     # Order ECs prioritizing M-CSA coverage, CDS availability, and breadth across EC 1..6
     ec_rank = sorted(
@@ -727,15 +861,22 @@ def curate_block_b(
         selected_rows.extend(rows)
         selected_pairs.extend(pairs)
 
+    block_b_meta: dict[str, Any] = {
+        "resolution_max_angstrom": used_max_res,
+        "struct_coverage_min": used_min_cov,
+        "relaxed_tier_used": bool(used_max_res > 2.5 or used_min_cov < 0.90),
+        "rejected_same_pdb_mcsa_or_subunit_pairs": rejected_complex_pairs,
+    }
     print(
         f"[BLOCK-B] Curated {len(selected_rows)} NISE enzymes across "
         f"{len({r['ec_number'] for r in selected_rows})} 4-digit EC classes "
         f"({len(selected_pairs)} verified cross-topology <20% pairs, "
+        f"rejected_complex_pairs={rejected_complex_pairs}, "
         f"CDS verified={sum(1 for r in selected_rows if r['cds_verified'])}, "
         f"M-CSA={sum(1 for r in selected_rows if 'mcsa' in r['active_site_source'])})",
         flush=True,
     )
-    return selected_rows, selected_pairs
+    return selected_rows, selected_pairs, block_b_meta
 
 
 def _worker_check_against_naturals(args: tuple[str, list[str]]) -> bool:
@@ -822,15 +963,24 @@ def curate_block_c(
 def match_denovo_to_natural(
     block_c: list[dict[str, Any]],
     block_a: list[dict[str, Any]],
+    *,
+    split_name: str | None = None,
 ) -> list[dict[str, Any]]:
     """Optimal 1-to-1 length + secondary-structure-class matching of Block C to Block A."""
     if not block_c or not block_a:
         return []
-    n_c = len(block_c)
-    n_a = len(block_a)
+    if len(block_a) < len(block_c):
+        raise RuntimeError(
+            f"Insufficient Block A ({len(block_a)}) to match Block C ({len(block_c)}) "
+            f"in split '{split_name or 'all'}'"
+        )
+    ordered_c = sorted(block_c, key=lambda r: r["protein_id"])
+    ordered_a = sorted(block_a, key=lambda r: r["protein_id"])
+    n_c = len(ordered_c)
+    n_a = len(ordered_a)
     cost = np.zeros((n_c, n_a), dtype=np.float64)
-    for i, rc in enumerate(block_c):
-        for j, ra in enumerate(block_a):
+    for i, rc in enumerate(ordered_c):
+        for j, ra in enumerate(ordered_a):
             ss_pen = 0.0 if rc["ss_class"] == ra["ss_class"] else 2000.0
             len_diff = abs(rc["length"] - ra["length"])
             frac_diff = abs(rc["helix_frac"] - ra["helix_frac"]) + abs(
@@ -841,8 +991,16 @@ def match_denovo_to_natural(
     row_ind, col_ind = linear_sum_assignment(cost)
     matched_pairs: list[dict[str, Any]] = []
     for i, j in zip(row_ind, col_ind, strict=False):
-        rc = block_c[int(i)]
-        ra = block_a[int(j)]
+        rc = ordered_c[int(i)]
+        ra = ordered_a[int(j)]
+        rc_split = str(rc.get("split") or split_name or "")
+        ra_split = str(ra.get("split") or split_name or "")
+        same_split = bool(rc_split and rc_split == ra_split)
+        if split_name is not None and not same_split:
+            raise RuntimeError(
+                f"Block C->A split mismatch: {rc['protein_id']}({rc_split}) vs "
+                f"{ra['protein_id']}({ra_split})"
+            )
         len_diff = int(abs(rc["length"] - ra["length"]))
         rc["matched_natural_id"] = ra["protein_id"]
         rc["matched_length_diff"] = len_diff
@@ -851,6 +1009,8 @@ def match_denovo_to_natural(
             {
                 "denovo_protein_id": rc["protein_id"],
                 "natural_protein_id": ra["protein_id"],
+                "split": rc_split,
+                "same_split_verified": same_split,
                 "denovo_length": int(rc["length"]),
                 "natural_length": int(ra["length"]),
                 "abs_length_diff": len_diff,
@@ -862,7 +1022,7 @@ def match_denovo_to_natural(
     n_exact = sum(1 for p in matched_pairs if p["exact_ss_class_match"])
     med_dl = float(np.median([p["abs_length_diff"] for p in matched_pairs]))
     print(
-        f"[MATCH-C-A] Matched {len(matched_pairs)} de novo folds to Block A naturals: "
+        f"[MATCH-C-A:{split_name or 'all'}] Matched {len(matched_pairs)} de novo folds to Block A naturals: "
         f"exact ss_class={n_exact}/{len(matched_pairs)}, median |ΔL|={med_dl:.1f} aa",
         flush=True,
     )
@@ -1077,6 +1237,17 @@ def build_strict_disjoint_split(
             if ident >= 0.30:
                 n_cross_ge_30 += 1
 
+    # Fallback scan if every cross-split pair fell below high_id_pairs' 0.20 reporting floor
+    if not max_cross_pair and exp_idx and val_idx:
+        for i in exp_idx:
+            for j in val_idx:
+                ident = compute_pairwise_seq_identity(seqs[i], seqs[j])
+                if ident > max_cross_ident:
+                    max_cross_ident = ident
+                    max_cross_pair = [pids[i], pids[j]]
+                if ident >= 0.30:
+                    n_cross_ge_30 += 1
+
     if n_cross_ge_30 > 0 or max_cross_ident >= 0.30:
         raise RuntimeError(
             f"Sequence identity leakage detected across splits: max={max_cross_ident:.4f} ({max_cross_pair})"
@@ -1248,7 +1419,7 @@ def main() -> int:
     used_a_accs = {r["uniprot_acc"] for r in block_a}
     used_a_pcs = {(r["pdb_id"], r["chain_id"]) for r in block_a}
 
-    block_b, nise_pair_objs = curate_block_b(
+    block_b, nise_pair_objs, block_b_meta = curate_block_b(
         enr_b,
         used_a_accs,
         used_a_pcs,
@@ -1272,11 +1443,16 @@ def main() -> int:
         r["matched_length_diff"] = None
         r["matched_ss_class"] = ""
 
-    # 4. Optimal 1-to-1 matching of Block C de novo folds to Block A naturals
-    denovo_matched_pairs = match_denovo_to_natural(block_c, block_a)
-
-    # 5. Deterministic 40/60 homology-disjoint & EC-disjoint split
+    # 4. Deterministic 40/60 homology-disjoint & EC-disjoint split
     split_audit = build_strict_disjoint_split(all_records, seed=args.seed, workers=args.workers)
+
+    # 5. Optimal 1-to-1 matching of Block C de novo folds to Block A naturals STRICTLY within each split
+    denovo_matched_pairs: list[dict[str, Any]] = []
+    for sp in ("exploration", "validation"):
+        sp_c = [r for r in block_c if r["split"] == sp]
+        sp_a = [r for r in block_a if r["split"] == sp]
+        denovo_matched_pairs.extend(match_denovo_to_natural(sp_c, sp_a, split_name=sp))
+    denovo_matched_pairs.sort(key=lambda x: (x["split"], x["denovo_protein_id"]))
 
     # Sort final records deterministically by (block_order, split, protein_id)
     block_ord = {"natural_triplets": 0, "convergent_nise": 1, "denovo_folds": 2}
@@ -1290,6 +1466,16 @@ def main() -> int:
             raise RuntimeError(
                 f"Block B cross-topology pair split mismatch for EC {p['ec_number']}: "
                 f"{ra['protein_id']}({ra['split']}) vs {rb['protein_id']}({rb['split']})"
+            )
+        if ra["pdb_id"] == rb["pdb_id"]:
+            raise RuntimeError(
+                f"Block B NISE pair shares PDB {ra['pdb_id']}: {ra['protein_id']} vs {rb['protein_id']}"
+            )
+        shared_mcsa = set(ra["mcsa_ids"]) & set(rb["mcsa_ids"])
+        if shared_mcsa:
+            raise RuntimeError(
+                f"Block B NISE pair shares M-CSA {sorted(shared_mcsa)}: "
+                f"{ra['protein_id']} vs {rb['protein_id']}"
             )
         nise_pairs_json.append(
             {
@@ -1408,6 +1594,7 @@ def main() -> int:
             "zero_cath_h_overlap": True,
             "zero_block_b_ec_overlap": True,
             "max_cross_split_seq_identity_threshold": 0.30,
+            "within_split_denovo_natural_matching": True,
         },
         "summary": {
             "total_proteins": len(all_records),
@@ -1428,6 +1615,13 @@ def main() -> int:
             "block_b_unique_ec4_validation": len(split_audit["val_b_ecs"]),
             "block_b_cross_topology_pairs_count": len(nise_pairs_json),
             "block_c_matched_natural_pairs_count": len(denovo_matched_pairs),
+            "block_c_matched_natural_pairs_by_split": {
+                sp: sum(1 for p in denovo_matched_pairs if p["split"] == sp)
+                for sp in ("exploration", "validation")
+            },
+            "block_c_same_split_matched_count": sum(
+                1 for p in denovo_matched_pairs if p["same_split_verified"]
+            ),
         },
         "partitions": {
             "exploration": {
@@ -1483,12 +1677,19 @@ def main() -> int:
             fallback_policy="expected_by_design_for_synthetic_constructs",
         )
     )
+    data_gaps_path = manifests_dir / "bioknow_triplets_v1_data_gaps.yaml"
+    if data_gaps_path.is_file():
+        existing_raw = yaml.safe_load(data_gaps_path.read_text(encoding="utf-8")) or {}
+        existing_reg = DataGapRegistry.model_validate(existing_raw)
+        preserved_smoke_gaps = [
+            g for g in existing_reg.gaps if g.source_name.startswith("CPU_smoke_model::")
+        ]
+        gaps.extend(preserved_smoke_gaps)
     data_gaps_registry = DataGapRegistry(
         case_study_id="bioknow_triplets_v1_foundation",
         checked_at=datetime.now(UTC).isoformat(),
         gaps=gaps,
     )
-    data_gaps_path = manifests_dir / "bioknow_triplets_v1_data_gaps.yaml"
     data_gaps_path.write_text(
         yaml.safe_dump(data_gaps_registry.model_dump(mode="json"), sort_keys=False),
         encoding="utf-8",
@@ -1496,9 +1697,35 @@ def main() -> int:
 
     # 9. Write bioknow_triplets_v1_provenance.yaml
     build_elapsed = round(time.time() - t_start, 2)
+    covered_ec_classes = sorted({r["ec_class"] for r in block_b if r["ec_class"]})
+    missing_ec_classes = sorted(set(EC_CLASS_NAMES) - set(covered_ec_classes))
+    multi_chain_a = {
+        pdb: cnt for pdb, cnt in sorted(Counter(r["pdb_id"] for r in block_a).items()) if cnt > 1
+    }
+    known_curatorial_notes = [
+        (
+            f"Block B covers top-level EC classes {covered_ec_classes}; EC classes {missing_ec_classes} "
+            f"({', '.join(f'EC {c} {EC_CLASS_NAMES[c]}' for c in missing_ec_classes)}) have 0 "
+            f"representatives under the <=350 aa, <={block_b_meta['resolution_max_angstrom']} A, "
+            "active-site-annotated, cross-topology (<20% seq id) NISE filter."
+        ),
+        (
+            f"Block B applied resolution <= {block_b_meta['resolution_max_angstrom']} A and coverage >= "
+            f"{block_b_meta['struct_coverage_min']} (relaxed_tier_used={block_b_meta['relaxed_tier_used']}) "
+            f"while rejecting {block_b_meta['rejected_same_pdb_mcsa_or_subunit_pairs']} same-PDB, "
+            "same-M-CSA, or heteromeric-subunit candidate pairs and excluding obsolete/umbrella ECs "
+            f"{sorted(EXCLUDED_UMBRELLA_OR_OBSOLETE_ECS)}."
+        ),
+        (
+            f"Block A includes chains from multi-chain PDB complexes ({', '.join(f'{pdb} ({cnt} chains)' for pdb, cnt in multi_chain_a.items())}), "
+            "notably 8 distinct archaeal 50S ribosomal subunit proteins from PDB 1VQ8 (Haloarcula marismortui), "
+            "each with a distinct UniProt accession and CATH-H superfamily and zero cross-split leakage; "
+            "monomeric RSA reflects isolated chains outside the ribosome."
+        ),
+    ]
     provenance_payload = {
         "corpus_name": "BioKnow-Triplets v1",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "built_at_utc": datetime.now(UTC).isoformat(),
         "fetched_at_utc": fetched.get("fetched_at_utc"),
         "fetch_elapsed_seconds": fetched.get("elapsed_seconds"),
@@ -1515,11 +1742,16 @@ def main() -> int:
             "block_a_resolution_max_angstrom": 2.5,
             "block_a_struct_coverage_min": 0.90,
             "block_a_cds_exact_translation_match": 1.0,
+            "block_b_resolution_max_angstrom": block_b_meta["resolution_max_angstrom"],
+            "block_b_struct_coverage_min": block_b_meta["struct_coverage_min"],
             "block_b_nise_cross_topology_seq_identity_max": 0.20,
             "block_b_require_active_site_annotation": True,
+            "block_b_exclude_same_pdb_and_mcsa": True,
+            "block_b_exclude_heteromeric_subunit_pairs": True,
             "block_c_monomeric_synthetic_denovo": True,
             "block_c_zero_cath_and_uniprot": True,
             "block_c_max_identity_to_naturals": 0.30,
+            "block_c_within_split_matching": True,
             "split_zero_cath_h_overlap": True,
             "split_zero_block_b_ec4_overlap": True,
             "split_max_cross_split_seq_identity": 0.30,
@@ -1533,19 +1765,27 @@ def main() -> int:
             "block_a_unique_cath_h": len({r["cath_h"] for r in block_a}),
             "block_a_enzymes": sum(1 for r in block_a if r["is_enzyme"]),
             "block_b_unique_ec4": len({r["ec_number"] for r in block_b}),
+            "block_b_ec_classes_covered": covered_ec_classes,
             "block_b_ec_class_distribution": dict(Counter(r["ec_class"] for r in block_b)),
             "block_b_cross_topology_pairs": len(nise_pairs_json),
+            "block_b_rejected_same_pdb_mcsa_or_subunit_pairs": block_b_meta[
+                "rejected_same_pdb_mcsa_or_subunit_pairs"
+            ],
             "block_b_cds_verified": sum(1 for r in block_b if r["cds_verified"]),
             "block_b_mcsa_annotated": sum(
                 1 for r in block_b if "mcsa" in r["active_site_source"]
             ),
             "block_c_ss_class_distribution": dict(Counter(r["ss_class"] for r in block_c)),
+            "block_c_same_split_matched_pairs": sum(
+                1 for p in denovo_matched_pairs if p["same_split_verified"]
+            ),
             "cath_class_distribution_all": dict(
                 Counter(r["cath_c"] for r in all_records if r["cath_c"])
             ),
             "total_unique_cath_t": len({t for r in all_records for t in r["cath_all_t"] if t}),
             "total_unique_cath_h": len({h for r in all_records for h in r["cath_all_h"] if h}),
         },
+        "known_curatorial_notes": known_curatorial_notes,
         "public_data_sources": {
             "flatfile_indexes": fetched.get("flatfile_indexes", {}),
             "apis": [

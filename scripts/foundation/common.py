@@ -8,7 +8,6 @@ import io
 import json
 import math
 import time
-import warnings
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -18,8 +17,6 @@ from scipy.spatial import cKDTree
 if TYPE_CHECKING:
     import requests
     from Bio.Align import PairwiseAligner
-
-warnings.filterwarnings("ignore")
 
 DEFAULT_SEED: int = 42
 MAX_MANIFEST_TOTAL_BYTES: int = 3 * 1024 * 1024  # 3 MiB hard cap for Git-tracked manifests
@@ -177,10 +174,25 @@ _NCBI_CODON_TABLES: dict[int, tuple[frozenset[str], frozenset[str], dict[str, st
         frozenset({"TAA", "TAG", "TGA"}),
         {},
     ),
+    2: (
+        frozenset({"ATT", "ATC", "ATA", "ATG", "GTG"}),
+        frozenset({"TAA", "TAG", "AGA", "AGG"}),
+        {"TGA": "W", "ATA": "M", "AGA": "*", "AGG": "*"},
+    ),
+    3: (
+        frozenset({"ATA", "ATG", "GTG"}),
+        frozenset({"TAA", "TAG"}),
+        {"TGA": "W", "CTT": "T", "CTC": "T", "CTA": "T", "CTG": "T", "ATA": "M"},
+    ),
     4: (
         frozenset({"TTA", "TTG", "CTG", "ATT", "ATC", "ATA", "ATG", "GTG"}),
         frozenset({"TAA", "TAG"}),
         {"TGA": "W"},
+    ),
+    5: (
+        frozenset({"TTG", "ATT", "ATC", "ATA", "ATG", "GTG"}),
+        frozenset({"TAA", "TAG"}),
+        {"TGA": "W", "ATA": "M", "AGA": "S", "AGG": "S"},
     ),
     6: (
         frozenset({"ATG"}),
@@ -200,6 +212,34 @@ _NCBI_CODON_TABLES: dict[int, tuple[frozenset[str], frozenset[str], dict[str, st
 }
 
 
+def _translate_cds_pure_python(cds: str, tbl_id: int, *, has_stop: bool) -> str | None:
+    """Exact pure-Python NCBI CDS translator matching Biopython `translate(cds=True)`."""
+    spec = _NCBI_CODON_TABLES.get(tbl_id)
+    if spec is None:
+        return None
+    start_codons, stop_codons, overrides = spec
+    codons = [cds[i : i + 3] for i in range(0, len(cds), 3)]
+    if not codons or codons[0] not in start_codons:
+        return None
+    if has_stop:
+        if codons[-1] not in stop_codons:
+            return None
+        body_codons = codons[:-1]
+    else:
+        body_codons = codons
+    if not body_codons:
+        return None
+    aa_chars: list[str] = ["M"]
+    for codon in body_codons[1:]:
+        if codon in stop_codons:
+            return None
+        aa = overrides.get(codon, _STD_CODON_TABLE.get(codon, "*"))
+        if aa == "*":
+            return None
+        aa_chars.append(aa)
+    return "".join(aa_chars)
+
+
 def verify_cds_translation(
     cds_dna: str,
     protein_seq: str,
@@ -210,7 +250,7 @@ def verify_cds_translation(
     Uses NCBI genetic code table `genetic_code` (e.g., 1=Standard, 11=Bacterial/Archaeal)
     with official `cds=True` start/stop codon validation. Uses Biopython when installed,
     and falls back to an exact pure-Python NCBI table implementation for tables
-    {1, 4, 6, 11, 12} in minimal CPU CI environments.
+    {1, 2, 3, 4, 5, 6, 11, 12} in minimal CPU CI environments.
 
     Returns:
         (is_exact_match, has_stop_codon, gc_content)
@@ -231,7 +271,10 @@ def verify_cds_translation(
         return False, False, gc
 
     has_stop = len(cds) == expected_with_stop
-    tbl_id = int(genetic_code)
+    try:
+        tbl_id = int(genetic_code)
+    except (TypeError, ValueError):
+        return False, False, gc
 
     try:
         from Bio.Data import CodonTable
@@ -249,28 +292,10 @@ def verify_cds_translation(
             return False, has_stop, gc
         return (translated == prot), has_stop, gc
     except ImportError:
-        spec = _NCBI_CODON_TABLES.get(tbl_id)
-        if spec is None:
+        if tbl_id not in _NCBI_CODON_TABLES:
             return False, False, gc
-        start_codons, stop_codons, overrides = spec
-        codons = [cds[i : i + 3] for i in range(0, len(cds), 3)]
-        if codons[0] not in start_codons:
-            return False, has_stop, gc
-        if has_stop:
-            if codons[-1] not in stop_codons:
-                return False, has_stop, gc
-            body_codons = codons[:-1]
-        else:
-            body_codons = codons
-        aa_chars: list[str] = ["M"]
-        for codon in body_codons[1:]:
-            if codon in stop_codons:
-                return False, has_stop, gc
-            aa = overrides.get(codon, _STD_CODON_TABLE.get(codon, "*"))
-            if aa == "*":
-                return False, has_stop, gc
-            aa_chars.append(aa)
-        return ("".join(aa_chars) == prot), has_stop, gc
+        translated = _translate_cds_pure_python(cds, tbl_id, has_stop=has_stop)
+        return (translated == prot), has_stop, gc
 
 
 def compute_sequence_biophysics(protein_seq: str) -> dict[str, float]:
@@ -493,7 +518,9 @@ def assign_ss3_kabsch_sander(
             if not (same_i and same_j):
                 continue
             parallel = (hb[i, j - 1] and hb[j + 1, i]) or (hb[j, i - 1] and hb[i + 1, j])
-            antiparallel = (hb[i, j] and hb[j, i]) or (hb[i - 1, j + 1] and hb[j - 1, i + 1])
+            # hb[donor, acceptor]: wide-ring antiparallel flanking (i, j) has
+            # donors j+1 -> acceptor i-1 and donor i+1 -> acceptor j-1 (Kabsch & Sander 1983).
+            antiparallel = (hb[i, j] and hb[j, i]) or (hb[j + 1, i - 1] and hb[i + 1, j - 1])
             if parallel or antiparallel:
                 bridge[i] = True
                 bridge[j] = True

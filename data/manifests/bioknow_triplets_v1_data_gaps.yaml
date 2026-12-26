@@ -1,11 +1,11 @@
 case_study_id: bioknow_triplets_v1_foundation
-checked_at: '2026-12-25T14:18:53.219276+00:00'
+checked_at: '2026-12-26T22:53:48.800631+00:00'
 gaps:
 - source_name: ENA/NCBI_CDS_for_Block_B_convergent_nise
   reason: unavailable
   access_requirement: Public ENA/NCBI CDS record matching canonical UniProt sequence
     100.0%
-  impact: 19/124 Block B convergent_nise enzymes lack a 100.0% translation-verified
+  impact: 14/93 Block B convergent_nise enzymes lack a 100.0% translation-verified
     public CDS (e.g., cleaved propeptide/isoform mismatch or unannotated WGS CDS);
     stored with cds_dna='' and cds_verified=false without fabrication.
   resolution_status: mitigated

@@ -10,8 +10,8 @@ five target model families load and execute deterministic forward passes cleanly
   4. `ElnaggarLab/ankh-base` (primary T5 protein LM; `Rostlab/prot_bert` legacy pickle gap logged)
   5. `ProteinMPNN` (`v_48_020`, no-`prody` pattern from Campaign 02)
 
-Provides a reusable `install_cpu_dl_compat_shims()` helper for PyTorch >=2.16 and
-Transformers >=5 compatibility with remote-code DNA foundation models (`NT-v2`, `HyenaDNA`).
+Provides a reusable `install_cpu_dl_compat_shims()` helper for PyTorch 2.6+ (2.x) and
+Transformers 5.x compatibility with remote-code DNA foundation models (`NT-v2`, `HyenaDNA`).
 Any failed or substituted model is honestly documented in
 `data/manifests/bioknow_triplets_v1_data_gaps.yaml` with synchronized checksums.
 """
@@ -22,10 +22,10 @@ import argparse
 import gzip
 import json
 import os
+import pickle
 import sys
 import time
 import types
-import warnings
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -36,8 +36,6 @@ import yaml
 from Bio.PDB import MMCIFParser
 from Bio.PDB.Polypeptide import is_aa
 from Bio.SeqUtils import seq1
-
-warnings.filterwarnings("ignore")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -60,9 +58,9 @@ from bioai_interp.protocol import find_repo_root  # noqa: E402
 
 
 def install_cpu_dl_compat_shims() -> dict[str, bool]:
-    """Install minimal read-only runtime shims for legacy HF remote-code models on Torch 2.16+ / HF 5+.
+    """Install minimal read-only runtime shims for legacy HF remote-code models on PyTorch 2.6+ (2.x) / Transformers 5.x.
 
-    - `torch.jit.script` -> eager identity decorator (removed in PyTorch 2.16; used by HyenaDNA).
+    - `torch.jit.script` -> eager identity decorator (deprecated/unavailable in newer PyTorch 2.x builds; used by HyenaDNA).
     - `transformers.pytorch_utils.{find_pruneable_heads_and_indices, prune_linear_layer}` and
       `PreTrainedModel.{all_tied_weights_keys, get_extended_attention_mask, get_head_mask}`
       (removed in Transformers 5.x; required by Nucleotide Transformer v2 remote `modeling_esm.py`).
@@ -187,6 +185,7 @@ def run_hf_model_smoke(
     samples: list[dict[str, Any]],
     *,
     trust_remote_code: bool = False,
+    revision: str | None = None,
     space_separate_aa: bool = False,
     use_masked_lm: bool = False,
     is_t5_encoder: bool = False,
@@ -205,10 +204,13 @@ def run_hf_model_smoke(
 
     torch.manual_seed(seed)
     t_load0 = time.time()
-    tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=trust_remote_code)
-    load_kwargs: dict[str, Any] = {"trust_remote_code": trust_remote_code}
+    common_hf_kwargs: dict[str, Any] = {"trust_remote_code": trust_remote_code}
+    if revision:
+        common_hf_kwargs["revision"] = revision
+    tokenizer = AutoTokenizer.from_pretrained(model_id, **common_hf_kwargs)
+    load_kwargs: dict[str, Any] = dict(common_hf_kwargs)
     if patch_nt_config:
-        cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=trust_remote_code)
+        cfg = AutoConfig.from_pretrained(model_id, **common_hf_kwargs)
         for attr, default in (
             ("is_decoder", False),
             ("add_cross_attention", False),
@@ -261,6 +263,9 @@ def run_hf_model_smoke(
         "model_id": model_id,
         "modality": modality,
         "status": "passed",
+        "trust_remote_code": trust_remote_code,
+        "revision": revision or "unpinned",
+        "resolved_commit_hash": getattr(getattr(model, "config", None), "_commit_hash", None),
         "load_seconds": load_s,
         "inference_seconds_total": inf_s,
         "samples": per_sample,
@@ -272,6 +277,7 @@ def run_proteinmpnn_smoke(
     mpnn_dir: Path,
     mmcif_dir: Path,
     *,
+    expected_ckpt_sha256: str | None = None,
     seed: int = DEFAULT_SEED,
 ) -> dict[str, Any]:
     """Run ProteinMPNN v_48_020 CPU forward pass using the Campaign 02 no-`prody` pattern."""
@@ -292,9 +298,20 @@ def run_proteinmpnn_smoke(
 
     t_load0 = time.time()
     device = torch.device("cpu")
-    ckpt = torch.load(
-        mpnn_dir / "proteinmpnn_v_48_020.pt", map_location=device, weights_only=False
-    )
+    ckpt_path = mpnn_dir / "proteinmpnn_v_48_020.pt"
+    ckpt_sha256 = sha256_file(ckpt_path)
+    if expected_ckpt_sha256 is not None:
+        if ckpt_sha256.lower() != expected_ckpt_sha256.strip().lower():
+            raise RuntimeError(
+                f"ProteinMPNN checkpoint SHA-256 mismatch for {ckpt_path}: "
+                f"expected {expected_ckpt_sha256}, got {ckpt_sha256}"
+            )
+    weights_only_load = True
+    try:
+        ckpt = torch.load(ckpt_path, map_location=device, weights_only=True)
+    except (pickle.UnpicklingError, RuntimeError):
+        weights_only_load = False
+        ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
     k_neighbors = int(ckpt["num_edges"])
     model = ProteinMPNN(
         node_features=128,
@@ -397,6 +414,9 @@ def run_proteinmpnn_smoke(
         "model_id": "ProteinMPNN_v_48_020",
         "modality": "structure_3d",
         "status": "passed",
+        "checkpoint_sha256": ckpt_sha256,
+        "checkpoint_sha256_verified": expected_ckpt_sha256 is not None,
+        "weights_only_load": weights_only_load,
         "load_seconds": load_s,
         "inference_seconds_total": inf_s,
         "samples": per_sample,
@@ -439,6 +459,21 @@ def main() -> int:
         description="Run CPU smoke tests for 5 biological AI models on 3 real BioKnow-Triplets proteins."
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED, help="Deterministic RNG seed.")
+    parser.add_argument(
+        "--nt-v2-revision",
+        default=os.environ.get("BIOAI_NT_V2_REVISION") or None,
+        help="Optional HuggingFace commit SHA pinning Nucleotide Transformer v2 remote code.",
+    )
+    parser.add_argument(
+        "--hyenadna-revision",
+        default=os.environ.get("BIOAI_HYENADNA_REVISION") or None,
+        help="Optional HuggingFace commit SHA pinning HyenaDNA remote code.",
+    )
+    parser.add_argument(
+        "--mpnn-ckpt-sha256",
+        default=os.environ.get("BIOAI_MPNN_CKPT_SHA256") or None,
+        help="Optional expected SHA-256 hex digest for proteinmpnn_v_48_020.pt.",
+    )
     args = parser.parse_args()
 
     repo_root = find_repo_root(Path(__file__).resolve())
@@ -484,6 +519,7 @@ def main() -> int:
             "model_id": "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",
             "modality": "dna",
             "trust_remote_code": True,
+            "revision": args.nt_v2_revision,
             "space_separate_aa": False,
             "use_masked_lm": True,
             "is_t5_encoder": False,
@@ -494,6 +530,7 @@ def main() -> int:
             "model_id": "LongSafari/hyenadna-tiny-1k-seqlen-hf",
             "modality": "dna",
             "trust_remote_code": True,
+            "revision": args.hyenadna_revision,
             "space_separate_aa": False,
             "use_masked_lm": False,
             "is_t5_encoder": False,
@@ -535,6 +572,7 @@ def main() -> int:
                 spec["modality"],
                 samples,
                 trust_remote_code=spec["trust_remote_code"],
+                revision=spec.get("revision"),
                 space_separate_aa=spec["space_separate_aa"],
                 use_masked_lm=spec["use_masked_lm"],
                 is_t5_encoder=spec["is_t5_encoder"],
@@ -577,6 +615,7 @@ def main() -> int:
             samples,
             repo_root / "data" / "raw" / "foundation" / "mpnn",
             repo_root / "data" / "raw" / "foundation" / "mmcif",
+            expected_ckpt_sha256=args.mpnn_ckpt_sha256,
             seed=args.seed,
         )
         results.append(mpnn_res)
