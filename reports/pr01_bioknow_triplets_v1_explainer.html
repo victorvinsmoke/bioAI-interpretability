@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión y Guía de la PR #1 — BioKnow-Triplets v1 (Ola 0)</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-tint: #eef3f1;
+    --surface-deep: #e4ece8;
+    --ink: #13201e;
+    --ink-soft: #465a55;
+    --ink-faint: #677b76;
+    --rule: #d3dfda;
+    --rule-strong: #9fb4ac;
+
+    /* Primary biological-emerald identity + disciplined semantic accents */
+    --accent: #146c53;
+    --accent-soft: #e3f2ed;
+    --accent-border: #8ec9b6;
+    --dna: #26519e;
+    --dna-soft: #e8effb;
+    --fold: #9e5c0a;
+    --fold-soft: #fbf1e2;
+    --warn: #b23331;
+    --warn-soft: #fceaea;
+    --warn-border: #e5a3a1;
+
+    /* Semantic text highlights (translucent, high contrast in both themes) */
+    --hl-key: rgba(20, 108, 83, 0.15);
+    --hl-concept: rgba(38, 81, 158, 0.14);
+    --hl-metric: rgba(196, 122, 16, 0.19);
+    --hl-caution: rgba(178, 51, 49, 0.15);
+
+    /* Typography stacks (100% system / offline) */
+    --font-serif: "Charter", "Bitstream Charter", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --max-w: 1080px;
+    --prose-w: 68ch;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1413;
+      --surface: #121d1b;
+      --surface-tint: #172623;
+      --surface-deep: #1d302c;
+      --ink: #e8f0ee;
+      --ink-soft: #a4b9b3;
+      --ink-faint: #7c948d;
+      --rule: #243834;
+      --rule-strong: #3d5b55;
+
+      --accent: #3fc49b;
+      --accent-soft: rgba(63, 196, 155, 0.14);
+      --accent-border: rgba(63, 196, 155, 0.42);
+      --dna: #7ba6f7;
+      --dna-soft: rgba(123, 166, 247, 0.15);
+      --fold: #e7aa4c;
+      --fold-soft: rgba(231, 170, 76, 0.15);
+      --warn: #ee7c79;
+      --warn-soft: rgba(238, 124, 121, 0.15);
+      --warn-border: rgba(238, 124, 121, 0.42);
+
+      --hl-key: rgba(63, 196, 155, 0.23);
+      --hl-concept: rgba(123, 166, 247, 0.22);
+      --hl-metric: rgba(231, 170, 76, 0.24);
+      --hl-caution: rgba(238, 124, 121, 0.23);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1413;
+    --surface: #121d1b;
+    --surface-tint: #172623;
+    --surface-deep: #1d302c;
+    --ink: #e8f0ee;
+    --ink-soft: #a4b9b3;
+    --ink-faint: #7c948d;
+    --rule: #243834;
+    --rule-strong: #3d5b55;
+
+    --accent: #3fc49b;
+    --accent-soft: rgba(63, 196, 155, 0.14);
+    --accent-border: rgba(63, 196, 155, 0.42);
+    --dna: #7ba6f7;
+    --dna-soft: rgba(123, 166, 247, 0.15);
+    --fold: #e7aa4c;
+    --fold-soft: rgba(231, 170, 76, 0.15);
+    --warn: #ee7c79;
+    --warn-soft: rgba(238, 124, 121, 0.15);
+    --warn-border: rgba(238, 124, 121, 0.42);
+
+    --hl-key: rgba(63, 196, 155, 0.23);
+    --hl-concept: rgba(123, 166, 247, 0.22);
+    --hl-metric: rgba(231, 170, 76, 0.24);
+    --hl-caution: rgba(238, 124, 121, 0.23);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: clip;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Focus accessibility */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Top navigation bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0.65rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-size: 0.84rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .nav-links a:hover {
+    background: var(--surface-tint);
+    color: var(--ink);
+  }
+  .theme-btn {
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .theme-btn:hover { background: var(--surface-tint); }
+
+  /* Layout container */
+  main {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 4rem;
+  }
+
+  /* Headings & prose */
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+    line-height: 1.2;
+    margin: 0;
+    color: var(--ink);
+  }
+  h1 {
+    font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+  h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.72rem);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 0.65rem;
+  }
+  h3 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  p {
+    max-width: var(--prose-w);
+    margin: 0 0 0.9rem;
+    color: var(--ink);
+  }
+  .lead {
+    font-size: 1.08rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+    max-width: 72ch;
+  }
+  .muted { color: var(--ink-soft); font-size: 0.92rem; }
+  .mono { font-family: var(--font-mono); font-size: 0.88em; }
+  .num { font-variant-numeric: tabular-nums; }
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    background: var(--surface-tint);
+    padding: 0.1em 0.36em;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+  }
+
+  /* Semantic inline highlights */
+  mark {
+    color: inherit;
+    padding: 0.06em 0.26em;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  mark.hl-key { background: var(--hl-key); }
+  mark.hl-concept { background: var(--hl-concept); }
+  mark.hl-metric { background: var(--hl-metric); font-variant-numeric: tabular-nums; }
+  mark.hl-caution { background: var(--hl-caution); }
+
+  /* Highlight legend */
+  .hl-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin: 0.8rem 0 1.2rem;
+    padding: 0.45rem 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    width: fit-content;
+  }
+
+  /* Badges (status / epistemic honesty) */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+  table .badge { white-space: nowrap; }
+  td.num-col { white-space: nowrap; }
+  .badge-ok {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .badge-dna {
+    background: var(--dna-soft);
+    color: var(--dna);
+    border-color: color-mix(in srgb, var(--dna) 35%, transparent);
+  }
+  .badge-fold {
+    background: var(--fold-soft);
+    color: var(--fold);
+    border-color: color-mix(in srgb, var(--fold) 35%, transparent);
+  }
+  .badge-warn {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: var(--warn-border);
+  }
+  .badge-neutral {
+    background: var(--surface-tint);
+    color: var(--ink-soft);
+    border-color: var(--rule);
+  }
+
+  /* Hero section — first viewport answer-first */
+  .hero {
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 2.2rem;
+  }
+  .meta-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.85rem;
+    align-items: center;
+  }
+
+  /* KPI ribbon */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 0.75rem;
+    margin: 1.15rem 0 1.25rem;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.9rem;
+  }
+  .kpi.kpi-dna { border-top-color: var(--dna); }
+  .kpi.kpi-fold { border-top-color: var(--fold); }
+  .kpi.kpi-warn { border-top-color: var(--warn); }
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 1.48rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .kpi-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 0.2rem;
+  }
+  .kpi-sub {
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+    margin-top: 0.15rem;
+  }
+
+  /* Section spacing */
+  section {
+    margin-bottom: 2.8rem;
+    scroll-margin-top: 4.5rem;
+  }
+  .section-head {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 0.55rem;
+    margin-bottom: 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  /* Figures */
+  figure {
+    margin: 1.15rem 0 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem 0.85rem;
+  }
+  .fig-scroll {
+    overflow-x: auto;
+    width: 100%;
+  }
+  figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 0.7rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+  figcaption strong { color: var(--ink); }
+
+  /* Two-column and three-column grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 0.9rem;
+    margin: 1rem 0;
+  }
+
+  /* Clean panels (flat editorial, no shadow soup) */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+  }
+  .panel-tint {
+    background: var(--surface-tint);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+  }
+  .panel-accent {
+    background: var(--surface);
+    border: 1px solid var(--accent-border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1.1rem;
+  }
+  .panel-warn {
+    background: var(--surface);
+    border: 1px solid var(--warn-border);
+    border-left: 4px solid var(--warn);
+    border-radius: var(--radius-sm);
+    padding: 0.95rem 1.1rem;
+  }
+
+  /* Interactive tabs for Block A / B / C & Audit filters */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+  }
+  .tab-btn {
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .tab-btn:hover { background: var(--surface-tint); color: var(--ink); }
+  .tab-btn[aria-selected="true"] {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+  :root[data-theme="dark"] .tab-btn[aria-selected="true"] {
+    color: #081512;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tab-btn[aria-selected="true"] {
+      color: #081512;
+    }
+  }
+  .tab-panel[hidden] { display: none; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 0.9rem 0 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.58rem 0.78rem;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-tint);
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  td.num-col, th.num-col { text-align: right; font-family: var(--font-mono); font-size: 0.83rem; }
+
+  /* Proportional inline bars */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 120px 1fr 74px;
+    gap: 0.6rem;
+    align-items: center;
+    margin: 0.4rem 0;
+    font-size: 0.85rem;
+  }
+  .bar-track {
+    height: 12px;
+    background: var(--surface-deep);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-fill-a { background: var(--accent); height: 100%; }
+  .bar-fill-b { background: var(--dna); height: 100%; }
+  .bar-fill-c { background: var(--fold); height: 100%; }
+  .bar-fill-warn { background: var(--warn); height: 100%; }
+
+  /* Details / technical annexes */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 1rem;
+    margin: 0.85rem 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--ink);
+    list-style-position: outside;
+    margin-left: 1rem;
+  }
+  details[open] summary {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Compact protein example strip */
+  .example-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.8rem;
+  }
+  .example-item {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.85rem;
+    background: var(--surface-tint);
+    font-size: 0.84rem;
+  }
+  .example-item .pid {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--accent);
+  }
+  .seq-sample {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    word-break: break-all;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 0.35rem 0.5rem;
+    border-radius: 4px;
+    margin-top: 0.35rem;
+    color: var(--ink-soft);
+  }
+
+  /* Findings cards */
+  .finding-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+    margin-top: 2.5rem;
+    font-size: 0.83rem;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 640px) {
+    .topbar { position: static; }
+    .nav-links { gap: 0.15rem; }
+    .nav-links a { font-size: 0.78rem; padding: 0.2rem 0.42rem; }
+    .bar-row { grid-template-columns: 95px 1fr 56px; font-size: 0.8rem; }
+    .topbar-inner { padding: 0.55rem 0.85rem; }
+    main { padding: 1.2rem 0.85rem 3rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media print {
+    :root, :root[data-theme="dark"] {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-tint: #f4f6f5;
+      --surface-deep: #e6ece9;
+      --ink: #111111;
+      --ink-soft: #333333;
+      --ink-faint: #555555;
+      --rule: #cccccc;
+      --rule-strong: #999999;
+    }
+    .topbar, .theme-btn, .tab-bar { display: none !important; }
+    .tab-panel[hidden] { display: block !important; margin-bottom: 1.2rem; }
+    figure, .panel, .panel-warn, .panel-accent, .table-wrap { break-inside: avoid; }
+    main { max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>bioAI-interpretability · PR #1 · BioKnow-Triplets v1</span>
+    </div>
+    <nav class="nav-links" aria-label="Secciones del documento">
+      <a href="#triplete">El triplete</a>
+      <a href="#bloques">Los 3 bloques</a>
+      <a href="#tuberia">Tubería y algoritmos</a>
+      <a href="#antifuga">Barrera antifuga</a>
+      <a href="#cpu">Modelos CPU y CI</a>
+      <a href="#auditoria">Auditoría y correcciones</a>
+      <a href="#ola1">Hoja de ruta Ola 1</a>
+    </nav>
+    <button class="theme-btn" id="themeToggle" type="button" aria-label="Cambiar tema claro u oscuro">Tema oscuro</button>
+  </div>
+</header>
+
+<main>
+  <!-- ==================== HERO & ANCHOR VISUAL ==================== -->
+  <section class="hero" id="resumen">
+    <div class="meta-strip">
+      <span class="badge badge-ok">CORREGIDO v1.0.1 · 40/40 TESTS VERDES</span>
+      <span class="badge badge-neutral">Rama: campaign/05-foundation-bioknow-corpus → main</span>
+      <span class="badge badge-neutral">3 commits · 10 archivos · commit cfde802</span>
+      <span class="badge badge-ok">AUDITORÍA MULTIAGENTE RESUELTA</span>
+    </div>
+
+    <h1>La PR #1 construye <em>BioKnow-Triplets v1.0.1</em>: un banco depurado de 733 proteínas reales con fuga cero listo para C05–C07</h1>
+
+    <p class="lead">
+      Esta pull request establece la <mark class="hl-key">fundación común de datos («Ola 0»)</mark> para las campañas de interpretabilidad mecanicista <span class="mono">C05–C07</span>: reúne <mark class="hl-metric">733 proteínas experimentales verificadas</mark> (540 tripletes naturales, 93 enzimas convergentes NISE genuinas y 100 pliegues <em>de novo</em> emparejados 100 % intrapartición), repartidas en <mark class="hl-concept">39.7 % exploración / 60.3 % validación con 0 % de fuga evolutiva</mark>. Tras una auditoría multiagente en paralelo, el commit <span class="mono">cfde802</span> depuró <mark class="hl-caution">10 clases EC-4 falsos positivos del Bloque B, eliminó los 43 cruces de split en el Bloque C y corrigió un bug de puentes β en DSSP</mark>, dejando el corpus sellado en <mark class="hl-metric">1.25 MB</mark>.
+    </p>
+
+    <div class="hl-legend" aria-label="Leyenda de resaltados semánticos">
+      <span>Guía visual de lectura:</span>
+      <mark class="hl-key">Idea clave / decisión</mark>
+      <mark class="hl-concept">Mecanismo / concepto</mark>
+      <mark class="hl-metric">Dato verificado</mark>
+      <mark class="hl-caution">Hallazgo auditado y corregido</mark>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-val">733</div>
+        <div class="kpi-label">Proteínas 100 % reales</div>
+        <div class="kpi-sub">540 naturales · 93 NISE · 100 de novo</div>
+      </div>
+      <div class="kpi kpi-dna">
+        <div class="kpi-val">619 / 619</div>
+        <div class="kpi-label">CDS exactas al 100.0 %</div>
+        <div class="kpi-sub">540/540 en A · 79/93 en B · 8 tablas en Python</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">0.0 %</div>
+        <div class="kpi-label">Fuga entre particiones</div>
+        <div class="kpi-sub">0 CATH-H · 0 EC-4 · máx. 29.72 % en 128,622 pares</div>
+      </div>
+      <div class="kpi kpi-fold">
+        <div class="kpi-val">1.25 MB</div>
+        <div class="kpi-label">5 manifiestos en Git</div>
+        <div class="kpi-sub">1,253,615 bytes &lt; límite de 3.00 MiB</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val">100 / 100</div>
+        <div class="kpi-label">Pares C ↔ A intrapartición</div>
+        <div class="kpi-sub">0 cruces de split · 29/29 EC-4 NISE limpias</div>
+      </div>
+    </div>
+
+    <!-- ANCHOR FIGURE: Corpus architecture + Zero-Leakage Wall -->
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 960 315" role="img" aria-labelledby="fig1-title fig1-desc">
+          <title id="fig1-title">Arquitectura completa de BioKnow-Triplets v1 y barrera de fuga cero</title>
+          <desc id="fig1-desc">Tres bloques biológicos (540 tripletes naturales, 124 enzimas convergentes NISE y 100 proteínas de novo) pasan por un grafo Union-Find que separa 308 proteínas en exploración y 456 en validación sin compartir superfamilias CATH-H, clases EC-4 del Bloque B ni pares con identidad mayor o igual al 30 por ciento.</desc>
+          <defs>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--ink-soft)"/>
+            </marker>
+            <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--accent)"/>
+            </marker>
+          </defs>
+
+          <!-- Column labels -->
+          <text x="148" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-soft)">1. TRES BLOQUES EXPERIMENTALES (N = 733)</text>
+          <text x="480" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--accent)">2. MURALLA ANTIFUGA (435 HCOMP)</text>
+          <text x="805" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-soft)">3. PARTICIONES DISJUNTAS (40 / 60)</text>
+
+          <!-- Block A -->
+          <rect x="16" y="36" width="268" height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+          <text x="28" y="57" font-size="12.5" font-weight="700" fill="var(--accent)">Bloque A · Naturales</text>
+          <text x="272" y="57" text-anchor="end" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ink)">N = 540</text>
+          <text x="28" y="76" font-size="11" fill="var(--ink)">ADN ↔ Proteína ↔ 3D (540/540 exactos)</text>
+          <text x="28" y="93" font-size="10.8" fill="var(--ink-soft)">180 Archaea · 180 Bacteria · 180 Eukaryota</text>
+          <text x="28" y="108" font-size="10" fill="var(--ink-faint)">res ≤ 2.5 Å · cov ≥ 90 % · 431 CATH-H · 40 filos</text>
+
+          <!-- Block B -->
+          <rect x="16" y="128" width="268" height="80" rx="8" fill="var(--dna-soft)" stroke="var(--dna)" stroke-width="1.5"/>
+          <text x="28" y="149" font-size="12.5" font-weight="700" fill="var(--dna)">Bloque B · Convergencia</text>
+          <text x="272" y="149" text-anchor="end" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ink)">N = 93</text>
+          <text x="28" y="168" font-size="11" fill="var(--ink)">Misma función EC-4, distinto pliegue CATH-T</text>
+          <text x="28" y="185" font-size="10.8" fill="var(--ink-soft)">29 clases EC-4 limpias · 84 pares (&lt; 20 %)</text>
+          <text x="28" y="200" font-size="10" fill="var(--ink-faint)">100 % sitio activo (36 M-CSA) · 79/93 CDS</text>
+
+          <!-- Block C -->
+          <rect x="16" y="220" width="268" height="80" rx="8" fill="var(--fold-soft)" stroke="var(--fold)" stroke-width="1.5"/>
+          <text x="28" y="241" font-size="12.5" font-weight="700" fill="var(--fold)">Bloque C · De Novo</text>
+          <text x="272" y="241" text-anchor="end" font-family="var(--font-mono)" font-size="12.5" font-weight="700" fill="var(--ink)">N = 100</text>
+          <text x="28" y="260" font-size="11" fill="var(--ink)">Sintéticas puras sin historia evolutiva</text>
+          <text x="28" y="277" font-size="10.8" fill="var(--ink-soft)">0 CATH · 0 UniProt · &lt; 30 % vs. naturales</text>
+          <text x="28" y="292" font-size="10" fill="var(--ink-faint)">100/100 emparejadas intrapartición (med 3.0 aa)</text>
+
+          <!-- Arrows Blocks -> Barrier -->
+          <path d="M284,76 C322,76 322,124 358,124" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+          <path d="M284,168 L358,168" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+          <path d="M284,260 C322,260 322,212 358,212" fill="none" stroke="var(--ink-soft)" stroke-width="1.5" marker-end="url(#arr-g)"/>
+          <text x="322" y="159" text-anchor="middle" font-size="10" fill="var(--ink-faint)">agrupa</text>
+
+          <!-- Central Barrier: Union-Find + Audit -->
+          <rect x="362" y="42" width="236" height="252" rx="10" fill="var(--surface-tint)" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 3"/>
+          <text x="480" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="var(--accent)">Grafo Union-Find + Auditoría</text>
+          <text x="480" y="86" text-anchor="middle" font-size="11" fill="var(--ink-soft)">Une en un mismo componente si:</text>
+
+          <rect x="378" y="98" width="204" height="38" rx="6" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="480" y="114" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">1. Comparten CATH-H</text>
+          <text x="480" y="129" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">527 superfamilias · 0 % solapamiento</text>
+
+          <rect x="378" y="146" width="204" height="38" rx="6" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="480" y="162" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">2. Comparten EC-4 (Bloque B)</text>
+          <text x="480" y="177" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">29 clases EC · 0 % solapamiento</text>
+
+          <rect x="378" y="194" width="204" height="38" rx="6" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="480" y="210" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">3. Identidad global ≥ 30 %</text>
+          <text x="480" y="225" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">Auditoría exacta todos-vs-todos</text>
+
+          <rect x="378" y="244" width="204" height="38" rx="6" fill="var(--accent)" fill-opacity="0.13" stroke="var(--accent-border)"/>
+          <text x="480" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="var(--accent)">Máx. identidad cruzada: 29.72 %</text>
+          <text x="480" y="275" text-anchor="middle" font-size="10" fill="var(--ink-soft)">0 violaciones en 128,622 pares exp×val</text>
+
+          <!-- Arrows Barrier -> Splits -->
+          <path d="M598,118 C626,118 626,95 656,95" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-acc)"/>
+          <path d="M598,218 C626,218 626,232 656,232" fill="none" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-acc)"/>
+          <text x="628" y="88" text-anchor="middle" font-size="10" fill="var(--accent)">40 %</text>
+          <text x="628" y="245" text-anchor="middle" font-size="10" fill="var(--accent)">60 %</text>
+
+          <!-- Exploration Partition -->
+          <rect x="662" y="42" width="282" height="114" rx="8" fill="var(--surface)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+          <text x="676" y="64" font-size="12.5" font-weight="700" fill="var(--ink)">Exploración</text>
+          <text x="932" y="64" text-anchor="end" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--accent)">291 (39.7 %)</text>
+          <text x="676" y="84" font-size="11" fill="var(--ink-soft)">A: 220 (74 Arc / 73 Bac / 73 Euk)</text>
+          <text x="676" y="101" font-size="11" fill="var(--ink-soft)">B: 31 enzimas (10 EC-4 · 25 pares NISE)</text>
+          <text x="676" y="118" font-size="11" fill="var(--ink-soft)">C: 40 de novo (40/40 con A) · 204 CATH-H</text>
+          <text x="676" y="142" font-size="10" fill="var(--ink-faint)">Para entrenar sondas, SAEs e hipótesis</text>
+
+          <!-- Validation Partition -->
+          <rect x="662" y="178" width="282" height="116" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8"/>
+          <text x="676" y="200" font-size="12.5" font-weight="700" fill="var(--ink)">Validación ciega</text>
+          <text x="932" y="200" text-anchor="end" font-family="var(--font-mono)" font-size="12" font-weight="700" fill="var(--accent)">442 (60.3 %)</text>
+          <text x="676" y="220" font-size="11" fill="var(--ink-soft)">A: 320 (106 Arc / 107 Bac / 107 Euk)</text>
+          <text x="676" y="237" font-size="11" fill="var(--ink-soft)">B: 62 enzimas (19 EC-4 · 59 pares NISE)</text>
+          <text x="676" y="254" font-size="11" fill="var(--ink-soft)">C: 60 de novo (60/60 con A) · 323 CATH-H</text>
+          <text x="676" y="278" font-size="10" fill="var(--ink-faint)">Para falsación e intervenciones causales</text>
+        </svg>
+      </div>
+      <figcaption>
+        <strong>Figura 1 — Mapa completo de BioKnow-Triplets v1.0.1.</strong> El grafo de componentes conexos (<span class="mono">435 HCOMP</span>) mantiene unidas todas las superfamilias <span class="mono">CATH-H</span>, las clases <span class="mono">EC-4</span> del Bloque B y cualquier pareja con identidad global ≥ 30 %. El emparejamiento 1:1 del Bloque C con el Bloque A corre ahora estrictamente dentro de cada partición. Datos verificados sobre el commit <span class="mono">cfde802</span>.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== SECTION 1: WHAT IS A TRIPLET & WHY IT MATTERS ==================== -->
+  <section id="triplete">
+    <div class="section-head">
+      <h2>Qué problema resuelve la PR #1: un único «triplete» real para comparar modelos de ADN, proteína y 3D</h2>
+      <span class="badge badge-ok">VERIFICADO</span>
+    </div>
+
+    <p>
+      Las campañas anteriores del repositorio (C01–C04) ya descubrieron dónde divergen los modelos biológicos de IA (por ejemplo, entre modelos de ADN como Evo 2 y modelos de proteína como ESM2 o ProteinMPNN). Para estudiar en las próximas campañas (<span class="mono">C05</span>, <span class="mono">C06</span> y <span class="mono">C07</span>) <mark class="hl-key">qué conocimiento biológico interno codifica cada modalidad y si las redes descubren física estructural o solo memorizan evolución</mark>, hacía falta un conjunto de referencia donde los tres lenguajes de una misma molécula encajen sin una sola discrepancia.
+    </p>
+    <p>
+      Ahí nace el concepto de <mark class="hl-concept">triplete exacto 1:1</mark>: para una misma proteína natural tenemos (1) la <mark class="hl-concept">secuencia de ADN codificante (CDS)</mark> exactamente tal como está en el genoma, (2) la <mark class="hl-concept">secuencia canónica de aminoácidos</mark> en UniProt —comprobada traduciendo el ADN letra por letra con la tabla genética correcta del organismo hasta exigir <mark class="hl-metric">100.0 % de coincidencia</mark>—, y (3) las <mark class="hl-concept">coordenadas atómicas 3D experimentales (mmCIF)</mark> obtenidas por cristalografía de rayos X o criomicroscopía con al menos un <mark class="hl-metric">90 % de residuos resueltos</mark>.
+    </p>
+
+    <!-- SVG Figure: Concrete real triplet anatomy (1WKQ_A) -->
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 960 228" role="img" aria-labelledby="fig2-title fig2-desc">
+          <title id="fig2-title">Anatomía de un triplete real verificado: 1WKQ_A de Bacillus subtilis</title>
+          <desc id="fig2-desc">Ejemplo real del corpus: la guanina desaminasa 1WKQ_A (156 aminoácidos) vincula su gen CDS de 471 nucleótidos (código genético bacteriano tabla 11), su secuencia proteica y su estructura 3D a 1.17 Angstroms con estructura secundaria H/E/C, exposición al solvente RSA y contactos 3D.</desc>
+          <defs>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--dna)"/>
+            </marker>
+            <marker id="arr-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--fold)"/>
+            </marker>
+          </defs>
+
+          <!-- Modality 1: DNA CDS -->
+          <rect x="16" y="24" width="276" height="178" rx="8" fill="var(--dna-soft)" stroke="var(--dna)" stroke-width="1.6"/>
+          <text x="30" y="48" font-size="13" font-weight="700" fill="var(--dna)">1. Modalidad ADN (CDS)</text>
+          <text x="30" y="66" font-size="11.5" fill="var(--ink)">Gen real de <tspan font-style="italic">Bacillus subtilis</tspan></text>
+          <text x="30" y="85" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">471 nt (= 156×3 + codón stop)</text>
+          <text x="30" y="102" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">Tabla genética NCBI: 11 (Bacterias)</text>
+          <rect x="28" y="114" width="252" height="36" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="36" y="130" font-family="var(--font-mono)" font-size="10.5" fill="var(--dna)">5'-ATG AAA GTG ... GGC TAA-3'</text>
+          <text x="36" y="144" font-size="10" fill="var(--ink-faint)">Fuente: ENA Browser API (GC verificado)</text>
+          <text x="30" y="172" font-size="11" font-weight="600" fill="var(--ink)">Modelos que la leen:</text>
+          <text x="30" y="188" font-size="10.5" fill="var(--ink-soft)">Nucleotide Transformer v2 · HyenaDNA</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="292" y1="112" x2="338" y2="112" stroke="var(--dna)" stroke-width="2" marker-end="url(#arr-b)"/>
+          <text x="315" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="var(--dna)">traduce</text>
+          <text x="315" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--accent)">100.0 %</text>
+
+          <!-- Modality 2: Protein Sequence -->
+          <rect x="344" y="24" width="272" height="178" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>
+          <text x="358" y="48" font-size="13" font-weight="700" fill="var(--accent)">2. Modalidad Proteína</text>
+          <text x="358" y="66" font-size="11.5" fill="var(--ink)">ID: <tspan font-family="var(--font-mono)" font-weight="700">1WKQ_A</tspan> · 156 aminoácidos</text>
+          <text x="358" y="85" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">Estrictamente 20 AA estándar</text>
+          <text x="358" y="102" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">EC 3.5.4.3 · CATH 3.40.140.10</text>
+          <rect x="356" y="114" width="248" height="36" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="364" y="130" font-family="var(--font-mono)" font-size="10.5" fill="var(--accent)">M K V ... G (L = 156 aa)</text>
+          <text x="364" y="144" font-size="10" fill="var(--ink-faint)">Biofísica: MW, GRAVY, carga pH 7.4</text>
+          <text x="358" y="172" font-size="11" font-weight="600" fill="var(--ink)">Modelos que la leen:</text>
+          <text x="358" y="188" font-size="10.5" fill="var(--ink-soft)">ESM2-8M · Ankh-base (T5)</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="616" y1="112" x2="662" y2="112" stroke="var(--fold)" stroke-width="2" marker-end="url(#arr-f)"/>
+          <text x="639" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="var(--fold)">pliega</text>
+          <text x="639" y="128" text-anchor="middle" font-family="var(--font-mono)" font-size="10" fill="var(--fold)">1.17 Å</text>
+
+          <!-- Modality 3: 3D Structure -->
+          <rect x="668" y="24" width="276" height="178" rx="8" fill="var(--fold-soft)" stroke="var(--fold)" stroke-width="1.6"/>
+          <text x="682" y="48" font-size="13" font-weight="700" fill="var(--fold)">3. Modalidad Estructura 3D</text>
+          <text x="682" y="66" font-size="11.5" fill="var(--ink)">Cristal experimental <tspan font-family="var(--font-mono)">1WKQ.cif.gz</tspan></text>
+          <text x="682" y="85" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">Resolución: 1.17 Å (Rayos X)</text>
+          <text x="682" y="102" font-family="var(--font-mono)" font-size="11" fill="var(--ink-soft)">Alineada 1:1 a la secuencia canónica</text>
+          <rect x="680" y="114" width="252" height="36" rx="5" fill="var(--surface)" stroke="var(--rule)"/>
+          <text x="688" y="130" font-family="var(--font-mono)" font-size="10.5" fill="var(--fold)">SS3: H/E/C · RSA: 0..9 · Contactos 3D</text>
+          <text x="688" y="144" font-size="10" fill="var(--ink-faint)">Calculado en NumPy puro (sin binarios)</text>
+          <text x="682" y="172" font-size="11" font-weight="600" fill="var(--ink)">Modelos que la leen:</text>
+          <text x="682" y="188" font-size="10.5" fill="var(--ink-soft)">ProteinMPNN (v_48_020, backbone 3D)</text>
+        </svg>
+      </div>
+      <figcaption>
+        <strong>Figura 2 — Un triplete real del corpus (<span class="mono">1WKQ_A</span>, una de las 3 proteínas usadas en el smoke test de CPU).</strong> Las tres modalidades quedan vinculadas sin ambigüedad: si un solo aminoácido traducido desde el ADN no coincide con UniProt, el triplete se descarta en lugar de «parchear» datos.
+      </figcaption>
+    </figure>
+
+    <div class="panel-accent">
+      <strong>Regla de diseño clave en Git:</strong> los archivos pesados (los 6 índices públicos, casi mil estructuras <span class="mono">.cif.gz</span>, JSONs de UniProt y pesos de modelos) se guardan en <span class="mono">data/raw/</span> y <span class="mono">data/cache/</span> (ignorados por Git). En el repositorio solo se versionan <mark class="hl-metric">5 manifiestos ligeros (1.25 MB en total)</mark> con hashes <span class="mono">SHA-256</span> y ligados al protocolo congelado <span class="mono">v1.0.0</span>, de modo que cualquiera puede auditar o reconstruir el corpus desde cero.
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: THE THREE BLOCKS ==================== -->
+  <section id="bloques">
+    <div class="section-head">
+      <h2>Los tres bloques diseñan tres experimentos científicos complementarios</h2>
+      <span class="badge badge-ok">733 FILAS DEPURADAS (v1.0.1)</span>
+    </div>
+
+    <p>
+      En vez de juntar un saco indiferenciado de proteínas, la PR #1 diseña <mark class="hl-key">tres bloques con misiones científicas distintas</mark>: el <strong>Bloque A</strong> mide qué aprenden los modelos sobre la biología natural equilibrada en todo el árbol de la vida; el <strong>Bloque B</strong> enfrenta a los modelos contra la <em>evolución convergente</em> (distinta familia y distinta forma 3D, pero misma reacción química); y el <strong>Bloque C</strong> los pone a prueba con <em>proteínas artificiales diseñadas desde cero</em> que nunca existieron en la evolución natural.
+    </p>
+
+    <!-- Interactive block explorer (all visible in print, crisp switcher interactively) -->
+    <div class="tab-bar" role="tablist" aria-label="Explorar bloques del corpus">
+      <button class="tab-btn" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" type="button">Bloque A · 540 Naturales</button>
+      <button class="tab-btn" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" type="button">Bloque B · 93 Convergentes (NISE)</button>
+      <button class="tab-btn" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" type="button">Bloque C · 100 De Novo</button>
+    </div>
+
+    <!-- PANEL A -->
+    <div class="tab-panel panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+      <div class="finding-head">
+        <h3>Bloque A (<span class="mono">natural_triplets</span>) — Equilibrio exacto 180 / 180 / 180 en los tres dominios de la vida</h3>
+        <span class="badge badge-ok">540 / 540 CDS VERIFICADAS</span>
+      </div>
+      <p>
+        Las bases de datos estructurales como PDB están muy sesgadas hacia bacterias modelo y humanos. Para evitar que los análisis futuros reflejen solo un rincón de la biología, <code>curate_block_a()</code> aplica una selección estratificada por superfamilia <span class="mono">CATH-H</span> y filo que logra exactamente <mark class="hl-metric">180 Archaea, 180 Bacteria y 180 Eukaryota</mark>, cubriendo <mark class="hl-metric">40 filos, 69 clases, 271 especies y 431 superfamilias CATH-H</mark> (537 por rayos X y 3 por criomicroscopía; mediana de resolución <mark class="hl-metric">1.59 Å</mark>, cobertura mediana <mark class="hl-metric">97.5 %</mark>).
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Equilibrio taxonómico y por partición (40 / 60)</h4>
+          <div class="bar-row">
+            <span>Archaea (5 filos)</span>
+            <div class="bar-track" title="74 exploración / 106 validación">
+              <div class="bar-fill-a" style="width:41.1%"></div>
+              <div class="bar-fill-a" style="width:58.9%; opacity:0.42"></div>
+            </div>
+            <span class="num mono">74 | 106</span>
+          </div>
+          <div class="bar-row">
+            <span>Bacteria (15 filos)</span>
+            <div class="bar-track" title="73 exploración / 107 validación">
+              <div class="bar-fill-a" style="width:40.6%"></div>
+              <div class="bar-fill-a" style="width:59.4%; opacity:0.42"></div>
+            </div>
+            <span class="num mono">73 | 107</span>
+          </div>
+          <div class="bar-row">
+            <span>Eukaryota (20 filos)</span>
+            <div class="bar-track" title="73 exploración / 107 validación">
+              <div class="bar-fill-a" style="width:40.6%"></div>
+              <div class="bar-fill-a" style="width:59.4%; opacity:0.42"></div>
+            </div>
+            <span class="num mono">73 | 107</span>
+          </div>
+          <p class="muted" style="margin-top:0.5rem; font-size:0.8rem;">Oscuro = Exploración (220) · Claro = Validación (320). Cero solapamiento de superfamilias CATH-H.</p>
+        </div>
+
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Tablas genéticas NCBI usadas en las 540 CDS</h4>
+          <div class="bar-row">
+            <span class="mono">Tabla 11 (Bact/Arc)</span>
+            <div class="bar-track"><div class="bar-fill-b" style="width:66.5%"></div></div>
+            <span class="num mono">359 (66.5%)</span>
+          </div>
+          <div class="bar-row">
+            <span class="mono">Tabla 1 (Estándar)</span>
+            <div class="bar-track"><div class="bar-fill-b" style="width:32.8%"></div></div>
+            <span class="num mono">177 (32.8%)</span>
+          </div>
+          <div class="bar-row">
+            <span class="mono">Tablas 12, 4 y 6</span>
+            <div class="bar-track"><div class="bar-fill-b" style="width:2.5%"></div></div>
+            <span class="num mono">4 (0.7%)</span>
+          </div>
+          <p class="muted" style="margin-top:0.5rem; font-size:0.8rem;">539 CDS provienen de ENA y 1 del respaldo NCBI <code>efetch</code>; contenido GC entre 22.7 % y 76.6 % (mediana 48.5 %). 216/540 son enzimas anotadas.</p>
+        </div>
+      </div>
+
+      <div class="example-strip">
+        <div class="example-item">
+          <div class="pid">1WKQ_A · Bacteria</div>
+          <div><em>Bacillus subtilis</em> · 156 aa · 471 nt</div>
+          <div class="muted">Res: 1.17 Å · CATH 3.40.140.10 · EC 3.5.4.3</div>
+        </div>
+        <div class="example-item">
+          <div class="pid">3D4R_A · Archaea</div>
+          <div><em>Methanococcus maripaludis</em> · 150 aa · 453 nt</div>
+          <div class="muted">Res: 2.20 Å · CATH 2.40.128.400 · Código 11</div>
+        </div>
+        <div class="example-item">
+          <div class="pid">3US6_A · Eukaryota</div>
+          <div><em>Medicago truncatula</em> · 153 aa · 462 nt</div>
+          <div class="muted">Res: 1.45 Å · CATH 1.20.120.160 · Código 1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL B -->
+    <div class="tab-panel panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+      <div class="finding-head">
+        <h3>Bloque B (<span class="mono">convergent_nise</span>) — Enzimas que hacen la misma reacción con arquitecturas 3D completamente distintas</h3>
+        <span class="badge badge-dna">29 CLASES EC-4 LIMPIAS · 84 PARES</span>
+      </div>
+      <p>
+        En biología, las <mark class="hl-concept">enzimas isofuncionales no homólogas (NISE)</mark> son la prueba de fuego para distinguir si una IA entiende la <em>función catalítica</em> o solo reconoce secuencias parecidas: dos enzimas con el mismo número enzimático exacto de 4 dígitos (<span class="mono">EC-4</span>), pero con <mark class="hl-key">topología estructural 3D totalmente disjunta (<code>CATH-T</code> distinta)</mark>, <mark class="hl-metric">identidad global &lt; 20 %</mark> (rango real: <mark class="hl-metric">9.46 % – 19.78 %</mark>, mediana 16.28 %) y cero complejos heteroméricos tras la depuración <span class="mono">v1.0.1</span>. Las 93 enzimas tienen sitios activos anotados (<mark class="hl-metric">36 con M-CSA curado</mark> y 57 en UniProt) y <mark class="hl-metric">79/93</mark> cuentan también con CDS exacta verificada.
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Distribución por clase enzimática EC (1 a 7)</h4>
+          <div class="bar-row"><span>EC 3 · Hidrolasas</span><div class="bar-track"><div class="bar-fill-b" style="width:100%"></div></div><span class="num mono">44 (47.3%)</span></div>
+          <div class="bar-row"><span>EC 1 · Oxidored.</span><div class="bar-track"><div class="bar-fill-b" style="width:43.2%"></div></div><span class="num mono">19 (20.4%)</span></div>
+          <div class="bar-row"><span>EC 4 · Liasas</span><div class="bar-track"><div class="bar-fill-b" style="width:27.3%"></div></div><span class="num mono">12 (12.9%)</span></div>
+          <div class="bar-row"><span>EC 2 · Transfer.</span><div class="bar-track"><div class="bar-fill-b" style="width:22.7%"></div></div><span class="num mono">10 (10.8%)</span></div>
+          <div class="bar-row"><span>EC 5 · Isomerasas</span><div class="bar-track"><div class="bar-fill-b" style="width:18.2%"></div></div><span class="num mono">8 (8.6%)</span></div>
+          <div class="bar-row"><span class="muted">EC 6–7 · Lig/Trans</span><div class="bar-track"></div><span class="num mono muted">0 (0.0%)</span></div>
+        </div>
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Identidad global en los 84 pares NISE (&lt; 20 %)</h4>
+          <div class="bar-row"><span class="mono">8 – 10 %</span><div class="bar-track"><div class="bar-fill-b" style="width:3.2%"></div></div><span class="num mono">1 par</span></div>
+          <div class="bar-row"><span class="mono">10 – 12 %</span><div class="bar-track"><div class="bar-fill-b" style="width:6.5%"></div></div><span class="num mono">2 pares</span></div>
+          <div class="bar-row"><span class="mono">12 – 14 %</span><div class="bar-track"><div class="bar-fill-b" style="width:38.7%"></div></div><span class="num mono">12 pares</span></div>
+          <div class="bar-row"><span class="mono">14 – 16 %</span><div class="bar-track"><div class="bar-fill-b" style="width:71.0%"></div></div><span class="num mono">22 pares</span></div>
+          <div class="bar-row"><span class="mono">16 – 18 %</span><div class="bar-track"><div class="bar-fill-b" style="width:100%"></div></div><span class="num mono">31 pares</span></div>
+          <div class="bar-row"><span class="mono">18 – 20 %</span><div class="bar-track"><div class="bar-fill-b" style="width:51.6%"></div></div><span class="num mono">16 pares</span></div>
+        </div>
+      </div>
+
+      <div class="example-strip">
+        <div class="example-item">
+          <div class="pid">EC 3.2.1.17 · Lisozimas (id = 11.5 %)</div>
+          <div><strong>1DPX_A</strong> (<em>Gallus gallus</em>, CATH <span class="mono">1.10.530</span>, todo-α)</div>
+          <div>vs <strong>1OBA_A</strong> (fago Cp1, dominio catalítico <span class="mono">3.20.20.80</span>)</div>
+          <div class="muted">Ambas en M-CSA (M0203 vs M0774) · Validación</div>
+        </div>
+        <div class="example-item">
+          <div class="pid">EC 5.2.1.8 · Isomerasas humanas</div>
+          <div><strong>1D6O_A</strong> (FKBP12, M-CSA M0362)</div>
+          <div>vs <strong>1M9C_A</strong> (Ciclofilina, M-CSA M0189)</div>
+          <div class="muted">Clásico de libro de evolución convergente · Validación</div>
+        </div>
+        <div class="example-item" style="border-color: var(--accent-border); background: var(--accent-soft);">
+          <div class="pid">Depuración v1.0.1 aplicada</div>
+          <div>Se purgaron 10 clases EC falsos positivos (30 prot.) + <code>3U0V_A</code>: 0 pares del mismo PDB, 0 M-CSA compartidos, 0 subunidades heteroméricas.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL C -->
+    <div class="tab-panel panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+      <div class="finding-head">
+        <h3>Bloque C (<span class="mono">denovo_folds</span>) — 100 proteínas diseñadas por humanos, sin evolución natural y emparejadas 1:1 intrapartición</h3>
+        <span class="badge badge-fold">0 CATH · 0 UNIPROT · 100/100 MISMO SPLIT</span>
+      </div>
+      <p>
+        ¿Cómo separar lo que una IA sabe por <em>física del plegamiento</em> de lo que recuerda por haber visto millones de secuencias evolutivas (MSA)? Usando proteínas sintéticas diseñadas computacionalmente (<span class="mono">taxid 32630</span>) cuya estructura real fue resuelta experimentalmente en laboratorio: <mark class="hl-key">ninguna tiene entrada en CATH ni en UniProt</mark>, se filtraron tokens de andamios naturales (ubiquitina, GFP, anticuerpos, quimeras...) y se verificó exhaustivamente <mark class="hl-metric">&lt; 30 % de identidad global</mark> frente a cada proteína natural de los Bloques A y B.
+      </p>
+      <p>
+        Para que la comparación contra las proteínas naturales no esté distorsionada por el tamaño (las <em>de novo</em> son más cortas: mediana <mark class="hl-metric">135.5 aa</mark> frente a <mark class="hl-metric">207.5 aa</mark> en el Bloque A), en <span class="mono">v1.0.1</span> el algoritmo húngaro (<code>scipy.optimize.linear_sum_assignment</code>) corre <em>estrictamente dentro de cada partición</em> (<mark class="hl-metric">40 vs 220</mark> en exploración y <mark class="hl-metric">60 vs 320</mark> en validación), logrando <mark class="hl-metric">100/100 coincidencia exacta de clase secundaria</mark>, <mark class="hl-metric">100/100 mismo split</mark> y mediana <mark class="hl-metric">|ΔL| = 3.0 aa</mark> (exploración 3.0 aa, validación 2.0 aa).
+      </p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Composición estructural del Bloque C</h4>
+          <div class="bar-row"><span>Alpha / Beta</span><div class="bar-track"><div class="bar-fill-c" style="width:100%"></div></div><span class="num mono">48 (48%)</span></div>
+          <div class="bar-row"><span>Todo-Alpha</span><div class="bar-track"><div class="bar-fill-c" style="width:72.9%"></div></div><span class="num mono">35 (35%)</span></div>
+          <div class="bar-row"><span>Todo-Beta</span><div class="bar-track"><div class="bar-fill-c" style="width:35.4%"></div></div><span class="num mono">17 (17%)</span></div>
+          <p class="muted" style="margin-top:0.45rem; font-size:0.8rem;">Resolución 1.00–2.50 Å (mediana 1.80 Å); cobertura 90.0–100 % (mediana 99.1 %). 93 componentes HCOMP únicos (6 grupos de diseños emparentados ≥ 30 % conservados dentro del mismo split).</p>
+        </div>
+        <div>
+          <h4 style="margin-bottom:0.5rem;">Emparejamiento 1:1 intrapartición (|ΔL| en aa)</h4>
+          <div class="bar-row"><span class="mono">|ΔL| = 0 aa</span><div class="bar-track"><div class="bar-fill-c" style="width:24.1%"></div></div><span class="num mono">7 pares</span></div>
+          <div class="bar-row"><span class="mono">|ΔL| = 1 aa</span><div class="bar-track"><div class="bar-fill-c" style="width:89.7%"></div></div><span class="num mono">26 pares</span></div>
+          <div class="bar-row"><span class="mono">|ΔL| = 2 aa</span><div class="bar-track"><div class="bar-fill-c" style="width:41.4%"></div></div><span class="num mono">12 pares</span></div>
+          <div class="bar-row"><span class="mono">|ΔL| = 3–4 aa</span><div class="bar-track"><div class="bar-fill-c" style="width:89.7%"></div></div><span class="num mono">26 pares</span></div>
+          <div class="bar-row"><span class="mono">|ΔL| = 5–25 aa</span><div class="bar-track"><div class="bar-fill-c" style="width:100%"></div></div><span class="num mono">29 pares</span></div>
+        </div>
+      </div>
+
+      <div class="example-strip">
+        <div class="example-item">
+          <div class="pid">Exploración · 40/40 mismo split</div>
+          <div>Exactitud de clase secundaria: <strong>40 / 40 (100 %)</strong></div>
+          <div>Mediana |ΔL|: <strong>3.0 aa</strong> (máx. 25 aa)</div>
+        </div>
+        <div class="example-item">
+          <div class="pid">Validación · 60/60 mismo split</div>
+          <div>Exactitud de clase secundaria: <strong>60 / 60 (100 %)</strong></div>
+          <div>Mediana |ΔL|: <strong>2.0 aa</strong> (máx. 20 aa)</div>
+        </div>
+        <div class="example-item" style="border-color: var(--accent-border); background: var(--accent-soft);">
+          <div class="pid">Corregido en v1.0.1</div>
+          <div>Se eliminaron los 43 cruces de split detectados en v1.0.0; cada par C↔A queda verificado en <code>splits.json</code> (<code>same_split_verified: true</code>).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SMALL MULTIPLES FIGURE: Real empirical distributions across Blocks A, B, C -->
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 960 250" role="img" aria-labelledby="fig3-title fig3-desc">
+          <title id="fig3-title">Distribuciones empíricas reales de longitud, resolución y arquitectura CATH</title>
+          <desc id="fig3-desc">Tres gráficos en paralelo construidos directamente desde el CSV de 733 proteínas: histogramas normalizados de longitud (50 a 350 aminoácidos) por bloque, distribución de resolución cristalográfica en Angstroms (mostrando las 6 enzimas del Bloque B entre 2.5 y 2.8 Angstroms) y distribución de clases CATH en las 633 proteínas naturales.</desc>
+
+          <!-- Panel 1: Length % distribution -->
+          <g transform="translate(18, 12)">
+            <text x="0" y="14" font-size="12.5" font-weight="700" fill="var(--ink)">A. Longitud de secuencia (% por bloque)</text>
+            <text x="0" y="29" font-size="10.5" fill="var(--ink-faint)">De novo se concentra en 100–149 aa (42 %); NISE en 200–350 aa</text>
+
+            <!-- Y gridlines (0%, 20%, 40%) -->
+            <line x1="28" y1="185" x2="296" y2="185" stroke="var(--rule-strong)"/>
+            <line x1="28" y1="125" x2="296" y2="125" stroke="var(--rule)" stroke-dasharray="3 3"/>
+            <line x1="28" y1="65" x2="296" y2="65" stroke="var(--rule)" stroke-dasharray="3 3"/>
+            <text x="23" y="188" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">0%</text>
+            <text x="23" y="128" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">20%</text>
+            <text x="23" y="68" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">40%</text>
+
+            <!-- Grouped bars for 6 bins: [50-99, 100-149, 150-199, 200-249, 250-299, 300-350] -->
+            <!-- Scale: 1% = 3px (42% = 126px, y = 185 - val*3) -->
+            <!-- Bin 0: A 8.1% (24), B 0.8% (2), C 17.0% (51) -->
+            <rect x="34" y="160.7" width="11" height="24.3" fill="var(--accent)" rx="1.5"/>
+            <rect x="46" y="182.6" width="11" height="2.4" fill="var(--dna)" rx="1.5"/>
+            <rect x="58" y="134.0" width="11" height="51.0" fill="var(--fold)" rx="1.5"/>
+            <text x="51" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">50–99</text>
+
+            <!-- Bin 1: A 19.8% (59.4), B 11.3% (33.9), C 42.0% (126) -->
+            <rect x="78" y="125.6" width="11" height="59.4" fill="var(--accent)" rx="1.5"/>
+            <rect x="90" y="151.1" width="11" height="33.9" fill="var(--dna)" rx="1.5"/>
+            <rect x="102" y="59.0" width="11" height="126.0" fill="var(--fold)" rx="1.5"/>
+            <text x="95" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">100–149</text>
+
+            <!-- Bin 2: A 19.3% (57.8), B 13.7% (41.1), C 16.0% (48) -->
+            <rect x="122" y="127.2" width="11" height="57.8" fill="var(--accent)" rx="1.5"/>
+            <rect x="134" y="143.9" width="11" height="41.1" fill="var(--dna)" rx="1.5"/>
+            <rect x="146" y="137.0" width="11" height="48.0" fill="var(--fold)" rx="1.5"/>
+            <text x="139" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">150–199</text>
+
+            <!-- Bin 3: A 18.5% (55.6), B 28.2% (84.7), C 14.0% (42) -->
+            <rect x="166" y="129.4" width="11" height="55.6" fill="var(--accent)" rx="1.5"/>
+            <rect x="178" y="100.3" width="11" height="84.7" fill="var(--dna)" rx="1.5"/>
+            <rect x="190" y="143.0" width="11" height="42.0" fill="var(--fold)" rx="1.5"/>
+            <text x="183" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">200–249</text>
+
+            <!-- Bin 4: A 16.5% (49.4), B 22.6% (67.7), C 6.0% (18) -->
+            <rect x="210" y="135.6" width="11" height="49.4" fill="var(--accent)" rx="1.5"/>
+            <rect x="222" y="117.3" width="11" height="67.7" fill="var(--dna)" rx="1.5"/>
+            <rect x="234" y="167.0" width="11" height="18.0" fill="var(--fold)" rx="1.5"/>
+            <text x="227" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">250–299</text>
+
+            <!-- Bin 5: A 17.8% (53.3), B 23.4% (70.2), C 5.0% (15) -->
+            <rect x="254" y="131.7" width="11" height="53.3" fill="var(--accent)" rx="1.5"/>
+            <rect x="266" y="114.8" width="11" height="70.2" fill="var(--dna)" rx="1.5"/>
+            <rect x="278" y="170.0" width="11" height="15.0" fill="var(--fold)" rx="1.5"/>
+            <text x="271" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9" fill="var(--ink-soft)">300–350</text>
+
+            <!-- Mini legend -->
+            <rect x="34" y="214" width="9" height="9" fill="var(--accent)" rx="1.5"/><text x="47" y="222" font-size="10" fill="var(--ink-soft)">Bloque A</text>
+            <rect x="108" y="214" width="9" height="9" fill="var(--dna)" rx="1.5"/><text x="121" y="222" font-size="10" fill="var(--ink-soft)">Bloque B</text>
+            <rect x="182" y="214" width="9" height="9" fill="var(--fold)" rx="1.5"/><text x="195" y="222" font-size="10" fill="var(--ink-soft)">Bloque C</text>
+          </g>
+
+          <!-- Vertical divider 1 -->
+          <line x1="330" y1="20" x2="330" y2="235" stroke="var(--rule)"/>
+
+          <!-- Panel 2: Resolution quality -->
+          <g transform="translate(348, 12)">
+            <text x="0" y="14" font-size="12.5" font-weight="700" fill="var(--ink)">B. Resolución estructural (% por bloque)</text>
+            <text x="0" y="29" font-size="10.5" fill="var(--ink-faint)">89 % del Bloque A ≤ 2.0 Å · 6 enzimas B en 2.5–2.8 Å</text>
+
+            <!-- Scale: 1% = 2px (60% = 120px, baseline y=185) -->
+            <line x1="28" y1="185" x2="286" y2="185" stroke="var(--rule-strong)"/>
+            <line x1="28" y1="125" x2="286" y2="125" stroke="var(--rule)" stroke-dasharray="3 3"/>
+            <line x1="28" y1="65" x2="286" y2="65" stroke="var(--rule)" stroke-dasharray="3 3"/>
+            <text x="23" y="188" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">0%</text>
+            <text x="23" y="128" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">30%</text>
+            <text x="23" y="68" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-faint)">60%</text>
+
+            <!-- <=1.5A: A 43.7% (87.4), B 12.9% (25.8), C 25.0% (50) -->
+            <rect x="42" y="97.6" width="14" height="87.4" fill="var(--accent)" rx="1.5"/>
+            <rect x="58" y="159.2" width="14" height="25.8" fill="var(--dna)" rx="1.5"/>
+            <rect x="74" y="135.0" width="14" height="50.0" fill="var(--fold)" rx="1.5"/>
+            <text x="65" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-soft)">≤ 1.5 Å</text>
+
+            <!-- 1.5-2.0A: A 45.6% (91.1), B 57.3% (114.5), C 42.0% (84) -->
+            <rect x="106" y="93.9" width="14" height="91.1" fill="var(--accent)" rx="1.5"/>
+            <rect x="122" y="70.5" width="14" height="114.5" fill="var(--dna)" rx="1.5"/>
+            <rect x="138" y="101.0" width="14" height="84.0" fill="var(--fold)" rx="1.5"/>
+            <text x="129" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-soft)">1.5–2.0 Å</text>
+
+            <!-- 2.0-2.5A: A 10.7% (21.5), B 25.0% (50), C 33.0% (66) -->
+            <rect x="170" y="163.5" width="14" height="21.5" fill="var(--accent)" rx="1.5"/>
+            <rect x="186" y="135.0" width="14" height="50.0" fill="var(--dna)" rx="1.5"/>
+            <rect x="202" y="119.0" width="14" height="66.0" fill="var(--fold)" rx="1.5"/>
+            <text x="193" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-soft)">2.0–2.5 Å</text>
+
+            <!-- 2.5-2.8A (fallback): A 0%, B 4.8% (9.7), C 0% -->
+            <rect x="248" y="175.3" width="14" height="9.7" fill="var(--warn)" rx="1.5"/>
+            <text x="255" y="170" text-anchor="middle" font-family="var(--font-mono)" font-size="9" font-weight="700" fill="var(--warn)">6 (B)</text>
+            <text x="255" y="200" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" fill="var(--warn)">2.5–2.8 Å</text>
+
+            <text x="34" y="222" font-size="10" fill="var(--ink-soft)">Medianas: A = 1.59 Å · B = 1.90 Å · C = 1.80 Å</text>
+          </g>
+
+          <!-- Vertical divider 2 -->
+          <line x1="650" y1="20" x2="650" y2="235" stroke="var(--rule)"/>
+
+          <!-- Panel 3: CATH classes & structural medians -->
+          <g transform="translate(668, 12)">
+            <text x="0" y="14" font-size="12.5" font-weight="700" fill="var(--ink)">C. Clases CATH (A + B = 633)</text>
+            <text x="0" y="29" font-size="10.5" fill="var(--ink-faint)">301 topologías CATH-T · 527 superfamilias CATH-H</text>
+
+            <!-- Horizontal bars max width 160px = 395 -->
+            <text x="0" y="64" font-size="11" fill="var(--ink)">3 · Alpha Beta</text>
+            <rect x="92" y="53" width="160" height="14" rx="3" fill="var(--accent)"/>
+            <text x="258" y="64" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink)">395</text>
+
+            <text x="0" y="92" font-size="11" fill="var(--ink)">1 · Mainly Alpha</text>
+            <rect x="92" y="81" width="60" height="14" rx="3" fill="var(--dna)"/>
+            <text x="158" y="92" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink)">148</text>
+
+            <text x="0" y="120" font-size="11" fill="var(--ink)">2 · Mainly Beta</text>
+            <rect x="92" y="109" width="36" height="14" rx="3" fill="var(--fold)"/>
+            <text x="134" y="120" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink)">89</text>
+
+            <text x="0" y="148" font-size="11" fill="var(--ink-soft)">4 · Few SS</text>
+            <rect x="92" y="137" width="3" height="14" rx="1.5" fill="var(--ink-faint)"/>
+            <text x="101" y="148" font-family="var(--font-mono)" font-size="10.5" fill="var(--ink-soft)">1</text>
+
+            <!-- Structural medians box -->
+            <rect x="0" y="164" width="276" height="62" rx="6" fill="var(--surface-tint)" stroke="var(--rule)"/>
+            <text x="10" y="180" font-size="10.2" font-weight="700" fill="var(--ink)">Medianas 3D (Bloques A / B / C)</text>
+            <text x="10" y="196" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-soft)">Res: 1.59 / 1.85 / 1.80 Å</text>
+            <text x="10" y="211" font-family="var(--font-mono)" font-size="9.5" fill="var(--ink-soft)">L: 208 / 256 / 136 aa · 0 fugas</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>
+        <strong>Figura 3 — Perfil empírico real de los tres bloques.</strong> Las proteínas <em>de novo</em> (Bloque C) son sistemáticamente más cortas, más hidrófilas (GRAVY mediano −0.369 frente a −0.215 en A) y con menor número absoluto de contactos 3D, lo que justifica el emparejamiento 1:1 en longitud y clase secundaria con el Bloque A. En el panel B se aprecian las 6 enzimas del Bloque B que activaron el umbral relajado hasta 2.80 Å.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== SECTION 3: PIPELINE & ALGORITHMS ==================== -->
+  <section id="tuberia">
+    <div class="section-head">
+      <h2>Cómo se construye todo de forma reproducible: 4 scripts, 6 índices públicos y anotación 3D en NumPy puro</h2>
+      <span class="badge badge-ok">4,656 LÍNEAS PYTHON · RUFF 0 ERRORES</span>
+    </div>
+
+    <p>
+      El código de la PR #1 vive bajo <span class="mono">scripts/foundation/</span> y separa con mucha disciplina <mark class="hl-concept">descarga con caché en disco</mark>, <mark class="hl-concept">curación y cálculo geométrico determinista</mark> y <mark class="hl-concept">verificación rápida de modelos en CPU</mark>. Ningún script depende de binarios externos frágiles como <code>mkdssp</code> o <code>freesasa</code>, lo que garantiza exactamente los mismos resultados en Linux, CI o Remote Agents.
+    </p>
+
+    <!-- SVG Pipeline Diagram (<= 8 nodes, verbs on arrows) -->
+    <figure>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 960 232" role="img" aria-labelledby="fig4-title fig4-desc">
+          <title id="fig4-title">Flujo de datos determinista desde bases públicas hasta los 5 manifiestos y el test de humo en CPU</title>
+          <desc id="fig4-desc">Diagrama de 6 nodos conectados con verbos: 6 flatfiles públicos y 4 APIs alimentan a fetch_bioknow_triplets.py (63 segundos, caché en data/raw), luego build_bioknow_manifest.py (391 segundos) extrae geometría 3D, construye los splits y escribe 5 manifiestos versionados de 1.25 MB, validados por test_bioknow_manifest.py y verify_cpu_models_smoke.py.</desc>
+          <defs>
+            <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--accent)"/>
+            </marker>
+            <marker id="arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M1,1 L9,5 L1,9 z" fill="var(--ink-soft)"/>
+            </marker>
+          </defs>
+
+          <!-- Node 1: Public sources -->
+          <rect x="14" y="34" width="176" height="122" rx="8" fill="var(--surface-tint)" stroke="var(--rule-strong)" stroke-width="1.4"/>
+          <text x="102" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">Fuentes Públicas</text>
+          <text x="26" y="76" font-size="10.5" fill="var(--ink-soft)">• 6 flatfiles con SHA-256</text>
+          <text x="34" y="91" font-size="10" fill="var(--ink-faint)">CATH · M-CSA · 4× SIFTS</text>
+          <text x="26" y="110" font-size="10.5" fill="var(--ink-soft)">• 4 APIs abiertas</text>
+          <text x="34" y="125" font-size="10" fill="var(--ink-faint)">RCSB · UniProt · ENA · NCBI</text>
+          <text x="26" y="145" font-size="10" fill="var(--accent)">Licencias CC0 / CC-BY / OA</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="190" y1="95" x2="236" y2="95" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <text x="213" y="86" text-anchor="middle" font-size="10" fill="var(--ink-soft)">descarga</text>
+
+          <!-- Node 2: fetch_bioknow_triplets.py -->
+          <rect x="242" y="34" width="184" height="122" rx="8" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/>
+          <text x="334" y="55" text-anchor="middle" font-family="var(--font-mono)" font-size="10.8" font-weight="700" fill="var(--accent)">fetch_bioknow_triplets.py</text>
+          <text x="334" y="72" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">1,464 líneas · 63.2 s (--seed 42)</text>
+          <text x="254" y="92" font-size="10.5" fill="var(--ink)">• Descubrimiento A, B, C</text>
+          <text x="254" y="108" font-size="10.5" fill="var(--ink)">• Caché UniProt / TaxID / CDS</text>
+          <text x="254" y="124" font-size="10.5" fill="var(--ink)">• Descarga concurrente mmCIF</text>
+          <text x="252" y="144" font-family="var(--font-mono)" font-size="9.2" fill="var(--ink-faint)">→ data/raw/ (gitignored)</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="426" y1="95" x2="472" y2="95" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <text x="449" y="86" text-anchor="middle" font-size="10" fill="var(--ink-soft)">cura</text>
+
+          <!-- Node 3: build_bioknow_manifest.py -->
+          <rect x="478" y="34" width="194" height="122" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="575" y="55" text-anchor="middle" font-family="var(--font-mono)" font-size="10.8" font-weight="700" fill="var(--accent)">build_bioknow_manifest.py</text>
+          <text x="575" y="72" text-anchor="middle" font-size="10.5" fill="var(--ink-faint)">1,629 líneas · 391.1 s (multiproceso)</text>
+          <text x="490" y="92" font-size="10.5" fill="var(--ink)">• Re-verifica 100 % CDS en vivo</text>
+          <text x="490" y="108" font-size="10.5" fill="var(--ink)">• Extrae SS3, RSA y contactos 3D</text>
+          <text x="490" y="124" font-size="10.5" fill="var(--ink)">• Empareja C↔A + Union-Find 40/60</text>
+          <text x="490" y="144" font-size="10.5" fill="var(--ink)">• Sella hashes SHA-256 + protocolo</text>
+
+          <!-- Arrow 3 -> 4 (Manifests) -->
+          <line x1="672" y1="95" x2="718" y2="95" stroke="var(--accent)" stroke-width="1.8" marker-end="url(#arr-p)"/>
+          <text x="695" y="86" text-anchor="middle" font-size="10" fill="var(--ink-soft)">versiona</text>
+
+          <!-- Node 4: 5 Manifests -->
+          <rect x="724" y="20" width="222" height="100" rx="8" fill="var(--surface)" stroke="var(--fold)" stroke-width="1.8"/>
+          <text x="835" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="var(--fold)">5 Manifiestos (1.25 MB)</text>
+          <text x="736" y="58" font-family="var(--font-mono)" font-size="9.8" fill="var(--ink)">metadata.csv (733 × 62 cols)</text>
+          <text x="736" y="73" font-family="var(--font-mono)" font-size="9.8" fill="var(--ink)">splits.json (435 HCOMP, 84 NISE)</text>
+          <text x="736" y="88" font-family="var(--font-mono)" font-size="9.8" fill="var(--ink)">provenance.yaml · data_gaps.yaml</text>
+          <text x="736" y="103" font-family="var(--font-mono)" font-size="9.8" fill="var(--ink)">checksums.json (SHA-256)</text>
+
+          <!-- Shared library common.py underneath -->
+          <rect x="196" y="174" width="496" height="46" rx="7" fill="var(--dna-soft)" stroke="var(--dna)" stroke-width="1.4"/>
+          <text x="444" y="192" text-anchor="middle" font-family="var(--font-mono)" font-size="10.8" font-weight="700" fill="var(--dna)">common.py (917 líneas · librería compartida)</text>
+          <text x="444" y="209" text-anchor="middle" font-size="9.8" fill="var(--ink-soft)">Kabsch-Sander SS3 · Shrake-Rupley RSA · Parser mmCIF rápido · CDS (Biopython + Python puro)</text>
+          <line x1="334" y1="174" x2="334" y2="160" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-s)"/>
+          <line x1="575" y1="174" x2="575" y2="160" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-s)"/>
+
+          <!-- Node 5: Verification & Smoke -->
+          <rect x="724" y="140" width="222" height="78" rx="8" fill="var(--surface-tint)" stroke="var(--rule-strong)" stroke-width="1.4"/>
+          <text x="835" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--ink)">Verificación Automática</text>
+          <text x="736" y="178" font-family="var(--font-mono)" font-size="9.8" fill="var(--accent)">✓ test_bioknow_manifest.py (CI)</text>
+          <text x="736" y="194" font-family="var(--font-mono)" font-size="9.8" fill="var(--dna)">✓ verify_cpu_models_smoke.py</text>
+          <text x="736" y="209" font-size="9.8" fill="var(--ink-faint)">5 familias de modelos en 100 % CPU</text>
+
+          <line x1="835" y1="120" x2="835" y2="136" stroke="var(--ink-soft)" stroke-width="1.5" marker-end="url(#arr-s)"/>
+          <line x1="692" y1="196" x2="720" y2="196" stroke="var(--ink-soft)" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-s)"/>
+        </svg>
+      </div>
+      <figcaption>
+        <strong>Figura 4 — Arquitectura modular de la tubería.</strong> <code>common.py</code> concentra toda la lógica determinista compartida; el commit 2 aisló sus importaciones opcionales (<code>requests</code>, <code>Bio</code>) para que la batería de tests en CI corra en menos de 1 segundo sin instalar librerías pesadas.
+      </figcaption>
+    </figure>
+
+    <div class="grid-3">
+      <div class="panel">
+        <h3>Parser mmCIF en streaming (20–50× más rápido)</h3>
+        <p class="muted">
+          En lugar de construir el árbol DOM completo de Biopython para cada cristal, <code>_parse_cif_polymer_chains_fast()</code> lee directamente el bloque <code>_atom_site.</code> de <code>.cif.gz</code> en una sola pasada: filtra solo el modelo 1, descarta aguas, ligandos <code>HETATM</code> e hidrógenos, exige los 4 átomos del esqueleto (<code>N, CA, C, O</code>) y alinea la cadena a la secuencia canónica de UniProt.
+        </p>
+      </div>
+      <div class="panel">
+        <h3>Estructura secundaria DSSP en NumPy puro</h3>
+        <p class="muted">
+          <code>assign_ss3_kabsch_sander()</code> reconstruye los átomos de hidrógeno amida (a 1.01 Å) y evalúa la energía electrostática exacta de Kabsch &amp; Sander (1983):
+          <span class="mono">E = 27.888·(1/r<sub>ON</sub> + 1/r<sub>CH</sub> − 1/r<sub>OH</sub> − 1/r<sub>CN</sub>) &lt; −0.5 kcal/mol</span>,
+          respetando roturas de cadena (&gt; 2.0 Å) y prolinas, asignando hélices (<code>H</code>, giros 3/4/5), láminas β paralelas/antiparalelas (<code>E</code>) y bucle (<code>C</code>).
+        </p>
+      </div>
+      <div class="panel">
+        <h3>Exposición al solvente (RSA) y contactos 3D</h3>
+        <p class="muted">
+          <code>compute_monomer_shrake_rupley_sasa()</code> usa una esfera determinista de 100 puntos en espiral de Fibonacci (radio sonda 1.40 Å) + <code>cKDTree</code>, normalizada por los máximos teóricos de Tien et al. (2013) para dar deciles <code>0–9</code> por residuo. Además calcula contactos de largo alcance (<code>Cβ–Cβ &lt; 8 Å</code> con <code>|i−j| ≥ 24</code>), radio de giro y orden de contacto relativo (Plaxco 1998).
+        </p>
+      </div>
+    </div>
+
+    <details>
+      <summary>Ver el inventario de las 62 columnas del CSV agrupadas en los 5 niveles de conocimiento biológico</summary>
+      <div class="table-wrap" style="margin-top:0.75rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Nivel biológico</th>
+              <th>Qué mide (lenguaje sencillo)</th>
+              <th>Columnas exactas en <span class="mono">bioknow_triplets_v1_metadata.csv</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Identidad y control</strong><br><span class="muted">10 cols</span></td>
+              <td>Identificador único, bloque, partición, calidad del cristal y cobertura.</td>
+              <td><code>protein_id</code>, <code>block</code>, <code>split</code>, <code>homology_cluster_id</code>, <code>uniprot_acc</code>, <code>pdb_id</code>, <code>chain_id</code>, <code>resolution</code>, <code>experimental_method</code>, <code>struct_coverage</code></td>
+            </tr>
+            <tr>
+              <td><strong>Nivel 0 · Secuencia y ADN</strong><br><span class="muted">13 cols</span></td>
+              <td>Texto de aminoácidos, gen ADN verificado, tabla genética, GC y biofísica de secuencia (peso, hidrofobicidad GRAVY, carga a pH 7.4).</td>
+              <td><code>length</code>, <code>protein_seq</code>, <code>cds_verified</code>, <code>cds_accession</code>, <code>cds_source</code>, <code>genetic_code</code>, <code>gc_content</code>, <code>cds_dna</code>, <code>mw_da</code>, <code>gravy</code>, <code>aromatic_frac</code>, <code>charged_frac</code>, <code>net_charge_ph74</code></td>
+            </tr>
+            <tr>
+              <td><strong>Nivel 1 · Estructura local</strong><br><span class="muted">9 cols</span></td>
+              <td>Estructura secundaria residuo a residuo (<code>H/E/C</code>) y qué tan enterrado o expuesto al agua está cada aminoácido (deciles RSA <code>0–9</code>).</td>
+              <td><code>ss_class</code>, <code>helix_frac</code>, <code>sheet_frac</code>, <code>coil_frac</code>, <code>ss3_seq</code>, <code>mean_rsa</code>, <code>buried_frac</code> (&lt;0.20), <code>exposed_frac</code> (≥0.25), <code>rsa_decile_seq</code></td>
+            </tr>
+            <tr>
+              <td><strong>Nivel 2 · Geometría 3D</strong><br><span class="muted">6 cols</span></td>
+              <td>Compacidad global (radio de giro <code>Rg</code>), densidad de empaquetamiento (<code>WCN</code>) y cuántos residuos lejanos en la cadena se tocan en 3D.</td>
+              <td><code>rg_angstrom</code>, <code>mean_wcn</code>, <code>n_long_range_contacts</code>, <code>long_range_contact_density</code>, <code>mean_lr_contact_sep</code>, <code>relative_contact_order</code></td>
+            </tr>
+            <tr>
+              <td><strong>Nivel 3 · Arquitectura evolutiva</strong><br><span class="muted">9 cols</span></td>
+              <td>Clasificación jerárquica estructural CATH (Clase, Arquitectura, Topología, Superfamilia Homóloga) para todos los dominios de la cadena.</td>
+              <td><code>cath_id</code>, <code>cath_c</code>, <code>cath_a</code>, <code>cath_t</code>, <code>cath_h</code>, <code>cath_all_t</code>, <code>cath_all_h</code>, <code>cath_domain_id</code>, <code>cath_domain_count</code></td>
+            </tr>
+            <tr>
+              <td><strong>Nivel 4 · Función, taxonomía y pares C↔A</strong><br><span class="muted">15 cols</span></td>
+              <td>Si es enzima, número EC exacto, residuos del sitio activo (M-CSA / UniProt), linaje NCBI y pareja natural de los pliegues <em>de novo</em>.</td>
+              <td><code>is_enzyme</code>, <code>ec_number</code>, <code>ec_class</code>, <code>n_active_sites</code>, <code>active_site_positions</code>, <code>active_site_source</code>, <code>mcsa_id</code>, <code>ncbi_taxid</code>, <code>tax_domain</code>, <code>tax_phylum</code>, <code>tax_class</code>, <code>organism_name</code>, <code>matched_natural_id</code>, <code>matched_length_diff</code>, <code>matched_ss_class</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:0.5rem;">Nota: las listas completas de aristas de contacto residuo-a-residuo (<code>lr_contacts_canon0</code>) se guardan comprimidas aparte en <code>data/cache/foundation/bioknow_triplets_v1_contacts.json.gz</code> para mantener el CSV bajo 1.2 MB.</p>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 4: ZERO-LEAKAGE BARRIER ==================== -->
+  <section id="antifuga">
+    <div class="section-head">
+      <h2>La muralla antifuga: cómo el grafo Union-Find impide que los modelos «hagan trampa»</h2>
+      <span class="badge badge-ok">128,622 PARES AUDITADOS · 0 VIOLACIONES</span>
+    </div>
+
+    <p>
+      En biología computacional, el error más frecuente al evaluar modelos de IA es dividir el dataset al azar: una proteína de ratón cae en entrenamiento y su prima humana (85 % idéntica) cae en test, inflando artificialmente la precisión. Para blindar el corpus según la Sección 4 del protocolo congelado, <code>build_strict_disjoint_split()</code> ejecuta <mark class="hl-concept">una partición por componentes conexos en tres capas</mark> seguida de una optimización voraz que equilibra el reparto <mark class="hl-metric">40 % exploración / 60 % validación</mark> simultáneamente por superfamilias CATH-H (peso 25), clases EC del Bloque B (peso 12), bloques (pesos 8/6/6) y dominios taxonómicos (peso 3).
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Control antifuga</th>
+            <th>Regla exigida</th>
+            <th class="num-col">Exploración</th>
+            <th class="num-col">Validación</th>
+            <th class="num-col">Solapamiento / Máx.</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Superfamilias CATH-H</strong></td>
+            <td>Ninguna superfamilia en ambos splits (incluso multidominio)</td>
+            <td class="num-col">204 (38.7 %)</td>
+            <td class="num-col">323 (61.3 %)</td>
+            <td class="num-col">0 / 527 (0.0 %)</td>
+            <td><span class="badge badge-ok">APROBADO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Clases EC-4 del Bloque B</strong></td>
+            <td>Toda clase convergente queda íntegra en una partición</td>
+            <td class="num-col">10 (34.5 %)</td>
+            <td class="num-col">19 (65.5 %)</td>
+            <td class="num-col">0 / 29 (0.0 %)</td>
+            <td><span class="badge badge-ok">APROBADO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Emparejamiento Bloque C ↔ A</strong></td>
+            <td>Cada proteína <em>de novo</em> se empareja solo dentro de su split</td>
+            <td class="num-col">40 / 40</td>
+            <td class="num-col">60 / 60</td>
+            <td class="num-col">0 cruces (100 %)</td>
+            <td><span class="badge badge-ok">VERIFICADO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Componentes conexos (HCOMP)</strong></td>
+            <td>Partición atómica de los 435 clústeres conexos</td>
+            <td class="num-col">197</td>
+            <td class="num-col">238</td>
+            <td class="num-col">0 / 435 (0.0 %)</td>
+            <td><span class="badge badge-ok">APROBADO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Identidad global cruzada (BLOSUM62)</strong></td>
+            <td>Todos los pares <code>291 × 442</code> con Needleman-Wunsch &lt; 30 %</td>
+            <td class="num-col">291 prot.</td>
+            <td class="num-col">442 prot.</td>
+            <td class="num-col">29.72 % (0 viol.)</td>
+            <td><span class="badge badge-ok">APROBADO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="muted">
+      Detalle técnico verificado en nuestra auditoría: la pareja más parecida entre exploración y validación en todo el corpus (<span class="mono">8KCJ_A</span> frente a <span class="mono">8K8I_A</span>, identidad global exacta <span class="mono">29.72 %</span>) corresponde a dos diseños <em>de novo</em> (181 aa y 215 aa), re-verificada en vivo con Biopython 1.89 durante <code>pytest</code>.
+    </p>
+  </section>
+
+  <!-- ==================== SECTION 5: CPU MODELS, COMMIT 2 & DATA GAPS ==================== -->
+  <section id="cpu">
+    <div class="section-head">
+      <h2>Cinco familias de modelos probadas en CPU, compatibilidad de CI y brechas honestas</h2>
+      <span class="badge badge-dna">EPISTÉMICA CLARA: CI vs LOCAL</span>
+    </div>
+
+    <p>
+      Antes de lanzar experimentos costosos en <span class="mono">C05–C07</span>, <code>verify_cpu_models_smoke.py</code> comprueba que las cinco familias de modelos objetivo cargan y producen activaciones numéricas finitas en 100 % CPU sobre 3 tripletes reales (<span class="mono">1WKQ_A</span>, <span class="mono">3D4R_A</span>, <span class="mono">3US6_A</span>, con CDS ≤ 471 nt para entrar en la ventana de 1k de HyenaDNA). Para que modelos antiguos de código remoto de HuggingFace funcionen sobre versiones recientes de PyTorch y Transformers 5.x, el script incluye <code>install_cpu_dl_compat_shims()</code>, un pequeño adaptador en memoria sin modificar los paquetes instalados.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Modelo / Familia</th>
+            <th>Modalidad</th>
+            <th>Adaptación técnica en CPU</th>
+            <th>Estado y fuente de evidencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>facebook/esm2_t6_8M_UR50D</code></td>
+            <td>Proteína (Transformer)</td>
+            <td>Carga estándar <code>AutoModel</code> en CPU</td>
+            <td><span class="badge badge-dna">REPORTADO LOCAL (PASS)</span></td>
+          </tr>
+          <tr>
+            <td><code>InstaDeepAI/nucleotide-transformer-v2-50m-multi-species</code></td>
+            <td>ADN (Masked LM)</td>
+            <td><code>trust_remote_code=True</code> + shims <code>get_extended_attention_mask</code> / <code>prune</code></td>
+            <td><span class="badge badge-dna">REPORTADO LOCAL (PASS)</span></td>
+          </tr>
+          <tr>
+            <td><code>LongSafari/hyenadna-tiny-1k-seqlen-hf</code></td>
+            <td>ADN (SSM Hyena)</td>
+            <td><code>trust_remote_code=True</code> + shim <code>torch.jit.script</code> eager</td>
+            <td><span class="badge badge-dna">REPORTADO LOCAL (PASS)</span></td>
+          </tr>
+          <tr>
+            <td><code>ElnaggarLab/ankh-base</code></td>
+            <td>Proteína (T5 Encoder)</td>
+            <td>Sustituto oficial de <code>Rostlab/prot_bert</code> vía <code>T5EncoderModel</code></td>
+            <td><span class="badge badge-dna">REPORTADO LOCAL (PASS)</span></td>
+          </tr>
+          <tr>
+            <td><code>ProteinMPNN v_48_020</code></td>
+            <td>Estructura 3D (GNN)</td>
+            <td>Stub ligero de <code>prody</code> + <code>MMCIFParser</code> de Biopython (patrón C02)</td>
+            <td><span class="badge badge-dna">REPORTADO LOCAL (PASS)</span></td>
+          </tr>
+          <tr>
+            <td><code>Rostlab/prot_bert</code></td>
+            <td>Proteína (BERT)</td>
+            <td>Solo ofrece pickle pre-PyTorch 1.6 bloqueado por <code>weights_only=True</code></td>
+            <td><span class="badge badge-fold">BRECHA MITIGADA (data_gaps)</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Por qué hizo falta el Commit 2 (<span class="mono">1b311024</span>)</h3>
+        <p class="muted">
+          El Commit 1 asumía que <code>pandas</code>, <code>Biopython</code> y <code>requests</code> estaban siempre instalados, pero el flujo de GitHub Actions corre con el entorno mínimo <code>--extras dev</code>. El Commit 2 arregló esto limpiamente:
+        </p>
+        <ul class="muted" style="margin:0.35rem 0 0; padding-left:1.2rem;">
+          <li>Movió <code>requests</code> y <code>Bio</code> a importaciones perezosas dentro de <code>common.py</code>.</li>
+          <li>Añadió un <mark class="hl-concept">traductor exacto en Python puro (ampliado en v1.0.1 a las 8 tablas NCBI {1, 2, 3, 4, 5, 6, 11, 12})</mark> — verificado en <mark class="hl-metric">619/619 CDS</mark> con Biopython.</li>
+          <li>Sustituyó <code>pandas</code> por <code>csv.DictReader</code> en <code>tests/test_bioknow_manifest.py</code>, logrando 3/3 en verde en GitHub Actions (Python 3.11–3.13) y 40/40 en local.</li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h3>Las 3 brechas registradas honestamente (<span class="mono">data_gaps.yaml</span>)</h3>
+        <p class="muted">
+          Cumpliendo el principio de cero fabricación (Protocolo Sección 2), ningún dato ausente se inventó:
+        </p>
+        <ul class="muted" style="margin:0.35rem 0 0; padding-left:1.2rem;">
+          <li><strong>14/93 enzimas del Bloque B</strong> carecen de CDS pública 100 % idéntica (por propéptidos escindidos o isoformas) → guardadas con <code>cds_dna=''</code> y <code>cds_verified=false</code>.</li>
+          <li><strong>100/100 proteínas <em>de novo</em> del Bloque C</strong> son constructos sintéticos sin gen natural → <code>cds_dna=''</code> por diseño.</li>
+          <li><strong><code>Rostlab/prot_bert</code></strong> bloqueado por formato pickle antiguo sin SafeTensors → sustituido por <code>ElnaggarLab/ankh-base</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 6: AUDIT RESOLUTIONS & WAVE 1 ROADMAP ==================== -->
+  <section id="auditoria">
+    <div class="section-head">
+      <h2>Auditoría multiagente de la PR #1: qué fallos se detectaron y cómo quedaron corregidos en v1.0.1</h2>
+      <span class="badge badge-ok">TODOS LOS HALLAZGOS RESUELTOS (cfde802)</span>
+    </div>
+
+    <p>
+      Tres subagentes especialistas en paralelo (<code>literature-explorer</code>, <code>independent-validator</code> y <code>reproducibility-verifier</code>) auditaron fila a fila las 764 proteínas iniciales, las 39 clases EC-4 del Bloque B, la geometría DSSP y el código de los 4 scripts. <mark class="hl-key">Todos los hallazgos científicos y de código se resolvieron en el commit <code>cfde802</code> (<code>BioKnow-Triplets v1.0.1</code>)</mark> sin descargar gigabytes ni recalcular estructuras en hardware local, preservando al 100 % la partición ciega original sobre las proteínas supervivientes.
+    </p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Hallazgo detectado en v1.0.0</th>
+            <th>Severidad</th>
+            <th>Corrección aplicada en v1.0.1 (<span class="mono">cfde802</span>)</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>10 clases EC-4 falsos positivos en Bloque B (30 prot.) + <code>3U0V_A</code>:</strong> complejos heteroméricos (<code>3.5.5.8</code>, <code>4.2.1.84</code>, <code>4.3.2.10</code>, <code>3.5.1.2</code>), enzima+co-sustrato (<code>2.7.8.7</code> AcpS/ACP, <code>1.8.4.8</code> CysH/Trx), ECs paraguas/obsoletas (<code>2.7.1.69</code>, <code>3.1.21.4</code>) y reacciones heredadas/secundarias (<code>3.2.2.3</code>, <code>4.2.3.3</code>).</td>
+            <td><span class="badge badge-warn">ALTA</span></td>
+            <td>Purgadas las 31 entradas → <strong>93 enzimas NISE genuinas en 29 clases EC-4 y 84 pares</strong>. Endurecido <code>curate_block_b()</code> con filtro mismo PDB/M-CSA, co-cristalización UniProt, exclusión transitiva <code>CATH-T</code> y verificación estricta de EC en UniProt + test de regresión.</td>
+            <td><span class="badge badge-ok">CORREGIDO</span></td>
+          </tr>
+          <tr>
+            <td><strong>43/100 parejas Bloque C ↔ A cruzaban el split:</strong> el algoritmo húngaro corría antes del <code>Union-Find</code>.</td>
+            <td><span class="badge badge-warn">MEDIA</span></td>
+            <td>Reordenado <code>main()</code> y recalculado el emparejamiento estrictamente dentro de cada partición (<strong>40/40 exp</strong> med 3.0 aa; <strong>60/60 val</strong> med 2.0 aa; <strong>100/100</strong> misma clase secundaria y mismo split) + test bloqueante.</td>
+            <td><span class="badge badge-ok">CORREGIDO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Bug de puentes β antiparalelos en <code>common.py:496</code>:</strong> <code>hb[i-1, j+1]</code> invertía donador y aceptor en anillos anchos Kabsch-Sander.</td>
+            <td><span class="badge badge-warn">MEDIA</span></td>
+            <td>Corregido a <code>hb[j+1, i-1] and hb[i+1, j-1]</code> + test unitario sintético con prolinas bloqueantes (<code>test_kabsch_sander_antiparallel_wide_ring_unit</code>). Nota de trazabilidad registrada en <code>provenance.yaml</code>.</td>
+            <td><span class="badge badge-ok">CORREGIDO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Umbral <code>0.20</code> hardcoded y fallback de identidad cruzada:</strong> <code>_worker_identity_chunk()</code> ignoraba <code>min_report</code> y <code>build_strict_disjoint_split()</code> podía reportar <code>0.0</code> si el máximo fuera &lt; 0.20.</td>
+            <td><span class="badge badge-fold">BAJA</span></td>
+            <td>Pasado <code>min_report</code> explícitamente a los workers y añadido escaneo exacto de respaldo cuando ningún par supera 0.20.</td>
+            <td><span class="badge badge-ok">CORREGIDO</span></td>
+          </tr>
+          <tr>
+            <td><strong>Higiene de warnings, pinning, <code>provenance.yaml</code> y <code>data_gaps.yaml</code>:</strong> <code>filterwarnings('ignore')</code> global, sin cortes Bloque B en YAML, sin SHA-256 en ProteinMPNN.</td>
+            <td><span class="badge badge-fold">BAJA</span></td>
+            <td>Eliminado silenciado global (+ test AST y reload), añadidos flags <code>--nt-v2-revision</code>/<code>--hyenadna-revision</code>/<code>--mpnn-ckpt-sha256</code> y <code>weights_only=True</code>-first, ampliado Python puro a 8 tablas NCBI y documentadas EC 6–7, <code>1VQ8</code>, AKR↔SDR y <code>1OBA_A</code> en <code>provenance.yaml</code>.</td>
+            <td><span class="badge badge-ok">CORREGIDO</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Technical annex with all 10 files + audit commands -->
+    <details style="margin-top:1rem;">
+      <summary>Anexo técnico: inventario exacto de los 10 archivos finales (v1.0.1) y verificaciones ejecutadas</summary>
+      <div class="table-wrap" style="margin-top:0.75rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Archivo en PR #1 (v1.0.1)</th>
+              <th class="num-col">Tamaño</th>
+              <th>Función y estado verificado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">data/manifests/bioknow_triplets_v1_metadata.csv</td><td class="num-col">1,146,375 B</td><td>Tabla maestra depurada (733 proteínas × 62 columnas). SHA-256 verificado.</td></tr>
+            <tr><td class="mono">data/manifests/bioknow_triplets_v1_splits.json</td><td class="num-col">97,046 B</td><td>Particiones, 4 controles antifuga, 84 pares NISE limpios y 100 pares C↔A intrapartición.</td></tr>
+            <tr><td class="mono">data/manifests/bioknow_triplets_v1_provenance.yaml</td><td class="num-col">7,568 B</td><td>Versión 1.0.1, umbrales reales A/B/C, 6 flatfiles y 5 notas curatoriales explícitas.</td></tr>
+            <tr><td class="mono">data/manifests/bioknow_triplets_v1_data_gaps.yaml</td><td class="num-col">1,590 B</td><td><code>DataGapRegistry</code> actualizado (14/93 B, 100/100 C, <code>Rostlab/prot_bert</code>).</td></tr>
+            <tr><td class="mono">data/manifests/bioknow_triplets_v1_checksums.json</td><td class="num-col">1,036 B</td><td>Hashes SHA-256 ligados al protocolo congelado v1.0.0 (total 1.25 MB &lt; 3.00 MiB).</td></tr>
+            <tr><td class="mono">scripts/foundation/build_bioknow_manifest.py</td><td class="num-col">~75 KB</td><td>Curador endurecido (anti-heterómeros transitivo, C↔A por split, provenance v1.0.1).</td></tr>
+            <tr><td class="mono">scripts/foundation/fetch_bioknow_triplets.py</td><td class="num-col">59,648 B</td><td>Descargador determinista con caché en disco de índices, APIs, CDS y mmCIFs.</td></tr>
+            <tr><td class="mono">scripts/foundation/common.py</td><td class="num-col">~36 KB</td><td>DSSP Kabsch-Sander corregido, Shrake-Rupley RSA, 8 tablas NCBI en Python puro, 0 warnings globales.</td></tr>
+            <tr><td class="mono">scripts/foundation/verify_cpu_models_smoke.py</td><td class="num-col">~28 KB</td><td>Smoke test CPU de 5 familias con pinning opcional de revision/SHA-256 y <code>weights_only=True</code>-first.</td></tr>
+            <tr><td class="mono">tests/test_bioknow_manifest.py</td><td class="num-col">~19 KB</td><td>10 pruebas unitarias y de integridad (compatibles con <code>--extras dev</code> y con Biopython).</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel-tint" style="margin-top:0.75rem; font-family:var(--font-mono); font-size:0.8rem; overflow-x:auto;">
+        <div># Verificaciones locales ejecutadas tras commit cfde802 (v1.0.1):</div>
+        <div>1. ruff check src tests scripts/foundation ................... All checks passed!</div>
+        <div>2. MPLBACKEND=Agg pytest -v ................................. 40 passed in 5.12s</div>
+        <div>3. Simulación CI --extras dev (sin Bio/pandas/requests) ..... 9 passed, 1 skipped in 0.89s</div>
+        <div>4. bioai-interp doctor ...................................... OK (Protocol v1.0.0 SHA-256 intacto)</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ==================== SECTION 7: WAVE 1 ROADMAP (C05-C07) ==================== -->
+  <section id="ola1">
+    <div class="section-head">
+      <h2>Próximos pasos — Hoja de ruta de Ola 1 (<span class="mono">C05</span>, <span class="mono">C06</span> y <span class="mono">C07</span>) sobre Remote Agents</h2>
+      <span class="badge badge-dna">PLAN POPPERIANO · CERO CÓMPUTO PESADO LOCAL</span>
+    </div>
+
+    <p>
+      Con <strong>BioKnow-Triplets v1.0.1</strong> cerrado y libre de fugas, la Ola 1 ejecuta tres campañas correlacionales complementarias (<code>claim_type: correlational</code>; las intervenciones causales de Ola 2 se desbloquean solo para hallazgos corroborados en validación ciega), separando <mark class="hl-key">coordinación ligera y contratos en local</mark> frente a <mark class="hl-concept">extracción pesada de representaciones <code>.npz</code> (preentrenadas + <code>random_weights</code>) en Antigravity Remote Agents</mark>.
+    </p>
+
+    <div class="grid-3">
+      <div class="panel">
+        <span class="badge badge-ok" style="margin-bottom:0.45rem;">CAMPAÑA C05 · BLOQUE A</span>
+        <h3>Jerarquía biológica en 5 niveles</h3>
+        <p class="muted">
+          Sondas lineales por capa sobre los 540 tripletes naturales para medir si la profundidad óptima ordena L1 (gramática codónica/GC3) → L2 (SS3/RSA) → L3 (pliegue CATH) → L4 (sitio activo) → L5 (reacción EC) y si cada modalidad se especializa (ADN en L1, 3D en L2–L3, pLM en L4–L5).
+        </p>
+        <p class="muted" style="font-size:0.8rem; margin-bottom:0;"><strong>Falsación:</strong> si el lift sobre <code>composition_null</code> o <code>random_weights</code> ≤ 0.05, <code>label_shuffle</code> q<sub>FDR</sub> ≥ 0.01 o Spearman ρ(L2..L5, d*) ≤ 0 en validación ciega.</p>
+      </div>
+
+      <div class="panel">
+        <span class="badge badge-dna" style="margin-bottom:0.45rem;">CAMPAÑA C06 · BLOQUE B</span>
+        <h3>Invariancia catalítica NISE vs. memorización</h3>
+        <p class="muted">
+          Transferencia <em>leave-one-fold-out</em> y recuperación geométrica sobre las 29 clases EC-4 limpias (ponderadas por par único <code>CATH-T</code> para no sobrecontar 5× el bloque AKR↔SDR) comparando pooling global vs. bolsillo catalítico a 6 Å frente a distractores del mismo pliegue.
+        </p>
+        <p class="muted" style="font-size:0.8rem; margin-bottom:0;"><strong>Falsación:</strong> AUROC cruzado ≤ 0.60, cos(misma-EC/distinto-pliegue) ≤ cos(mismo-pliegue/distinta-EC) o falta de réplica en las 12 clases de libro.</p>
+      </div>
+
+      <div class="panel">
+        <span class="badge badge-fold" style="margin-bottom:0.45rem;">CAMPAÑA C07 · BLOQUE C</span>
+        <h3><em>De novo</em> vs. naturales: evolución vs. física</h3>
+        <p class="muted">
+          Contraste pareado intrapartición (100/100 parejas C↔A) entre pLMs de secuencia única y modelos 3D (ProteinMPNN / ESM-IF1), estratificando diseños por física (Rosetta) vs. diseños por IA (RFdiffusion/MPNN) para controlar la circularidad generativa.
+        </p>
+        <p class="muted" style="font-size:0.8rem; margin-bottom:0;"><strong>Falsación:</strong> Δ<sub>nat−denovo</sub> en pLM ≤ 0.05, interacción (pLM − 3D) ≤ 0.05 o colapso ≤ 0.03 tras residualizar <code>composition_null</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Documento 100 % offline actualizado tras correcciones v1.0.1 de la PR #1 (<span class="mono">victorvinsmoke/bioAI-interpretability</span>, commit <span class="mono">cfde802</span>).</span>
+    <span>Protocolo v1.0.0 · Cero datos fabricados · Todas las cifras verificadas sobre los manifiestos finales.</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  // 1. Accessible light / dark theme toggle
+  var root = document.documentElement;
+  var btn = document.getElementById("themeToggle");
+  function currentTheme() {
+    var attr = root.getAttribute("data-theme");
+    if (attr === "dark" || attr === "light") return attr;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function syncBtn() {
+    var t = currentTheme();
+    btn.textContent = t === "dark" ? "Tema claro" : "Tema oscuro";
+  }
+  syncBtn();
+  btn.addEventListener("click", function () {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    syncBtn();
+  });
+
+  // 2. Interactive Block A / B / C tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) {
+        var active = t === tab;
+        t.setAttribute("aria-selected", active ? "true" : "false");
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !active;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
