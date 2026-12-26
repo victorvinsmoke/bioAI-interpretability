@@ -1,0 +1,178 @@
+corpus_name: BioKnow-Triplets v1
+version: 1.0.1
+built_at_utc: '2026-12-25T14:06:52.839929+00:00'
+patched_at_utc: '2026-12-26T22:53:48.802597+00:00'
+fetched_at_utc: '2026-12-25T13:56:36.585694+00:00'
+fetch_elapsed_seconds: 63.2
+build_elapsed_seconds: 391.14
+seed: 42
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+claim_scope: biological_inference
+zero_data_fabrication: true
+selection_criteria:
+  length_min: 50
+  length_max: 350
+  standard_aa20_only: true
+  block_a_resolution_max_angstrom: 2.5
+  block_a_struct_coverage_min: 0.9
+  block_a_cds_exact_translation_match: 1.0
+  block_b_resolution_max_angstrom: 2.8
+  block_b_struct_coverage_min: 0.85
+  block_b_nise_cross_topology_seq_identity_max: 0.2
+  block_b_require_active_site_annotation: true
+  block_b_exclude_same_pdb_and_mcsa: true
+  block_b_exclude_heteromeric_subunit_pairs: true
+  block_c_monomeric_synthetic_denovo: true
+  block_c_zero_cath_and_uniprot: true
+  block_c_max_identity_to_naturals: 0.3
+  block_c_within_split_matching: true
+  split_zero_cath_h_overlap: true
+  split_zero_block_b_ec4_overlap: true
+  split_max_cross_split_seq_identity: 0.3
+corpus_summary:
+  total_proteins: 733
+  block_counts:
+    natural_triplets: 540
+    convergent_nise: 93
+    denovo_folds: 100
+  block_a_tax_domains:
+    Archaea: 180
+    Bacteria: 180
+    Eukaryota: 180
+  block_a_unique_phyla: 40
+  block_a_unique_classes: 69
+  block_a_unique_cath_h: 431
+  block_a_enzymes: 216
+  block_b_unique_ec4: 29
+  block_b_ec_classes_covered:
+  - '1'
+  - '2'
+  - '3'
+  - '4'
+  - '5'
+  block_b_ec_class_distribution:
+    '1': 19
+    '3': 44
+    '2': 10
+    '5': 8
+    '4': 12
+  block_b_cross_topology_pairs: 84
+  block_b_excluded_false_positive_ecs:
+  - 1.8.4.8
+  - 2.7.1.69
+  - 2.7.8.7
+  - 3.1.21.4
+  - 3.2.2.3
+  - 3.5.1.2
+  - 3.5.5.8
+  - 4.2.1.84
+  - 4.2.3.3
+  - 4.3.2.10
+  block_b_excluded_entries_count: 31
+  block_b_cds_verified: 79
+  block_b_mcsa_annotated: 36
+  block_c_ss_class_distribution:
+    all_alpha: 35
+    all_beta: 17
+    alpha_beta: 48
+  block_c_same_split_matched_pairs: 100
+  cath_class_distribution_all:
+    '3': 395
+    '1': 148
+    '2': 89
+    '4': 1
+  total_unique_cath_t: 301
+  total_unique_cath_h: 527
+known_curatorial_notes:
+- Block B covers top-level EC classes ['1', '2', '3', '4', '5']; EC classes ['6',
+  '7'] (EC 6 Ligases, EC 7 Translocases) have 0 representatives under the <=350 aa,
+  <=2.8 A, active-site-annotated, cross-topology (<20% seq id) NISE filter.
+- 'Block B applied the relaxed structural tier (resolution <= 2.8 A, coverage >= 0.85:
+  6 enzymes in 2.51-2.80 A, 13 in 0.8565-0.8999 coverage). In v1.0.1, 10 biochemically
+  audited non-NISE EC classes (30 proteins: heteromeric subunits, enzyme+co-substrate
+  pairs, obsolete/umbrella ECs, and legacy misannotations) plus 3U0V_A (inactive LYPLAL1)
+  were removed deterministically from the frozen v1.0.0 manifest while preserving
+  the blind seed-42 split.'
+- Block A includes chains from multi-chain PDB complexes (1VQ8 (8 chains), 7ZHG (2
+  chains)), notably 8 distinct archaeal 50S ribosomal subunit proteins from PDB 1VQ8
+  (Haloarcula marismortui), each with a distinct UniProt accession and CATH-H superfamily
+  and zero cross-split leakage; monomeric RSA reflects isolated chains outside the
+  ribosome.
+- Downstream C06 analyses should weight Block B metrics by unique fold-pair (CATH-T_i,
+  CATH-T_j) because 5 exploration ECs (1.1.1.2, 1.1.1.51, 1.1.1.53, 1.1.1.270, 1.1.1.300)
+  share the AKR (3.20.20) vs SDR (3.40.50) pair; 1OBA_A (EC 3.2.1.17) is a 3-domain
+  chain whose catalytic GH25 domain (3.20.20.80) is present in cath_all_h.
+- 'v1.0.1 provenance transparency: manifests were deterministically subset-patched
+  from frozen v1.0.0 without altering surviving per-protein 3D annotations or hand-moving
+  split assignments; a fresh Remote Agent rebuild from raw mmCIFs using the updated
+  build_bioknow_manifest.py and fixed Kabsch-Sander wide-ring bridge rule (common.py)
+  will additionally backfill freed Block B slots and refine sheet-edge SS3 labels.'
+public_data_sources:
+  flatfile_indexes:
+    cath_daily:
+      description: CATH daily structural domain classification (C.A.T.H + domain boundaries).
+      filename: cath-b-newest-all.gz
+      header_release: ''
+      license: CC-BY-4.0 (CATH / UCL)
+      sha256: ee4379c5185a5553418e9e85756cdaeb090643395ab2e7e0c18778263b9bc6bf
+      size_bytes: 4224718
+      url: https://download.cathdb.info/cath/releases/daily-release/newest/cath-b-newest-all.gz
+    mcsa_curated:
+      description: Mechanism and Catalytic Site Atlas (M-CSA) curated catalytic residues
+        and EC numbers.
+      filename: mcsa_curated_data.csv
+      header_release: ''
+      license: CC-BY-4.0 (M-CSA / EMBL-EBI)
+      sha256: 40f82cd17f0f1e5e7a989f7d2cd9867d883c05a9a3ff89442dd920311090119a
+      size_bytes: 2799138
+      url: https://www.ebi.ac.uk/thornton-srv/m-csa/media/flat_files/curated_data.csv
+    sifts_cath_uniprot:
+      description: SIFTS PDB chain to CATH domain and UniProtKB mapping.
+      filename: pdb_chain_cath_uniprot.tsv.gz
+      header_release: '2026/12/20 - 19:08 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: c09ae39523da2280516a77c481b93c0b11e6a1ef3098f9072b63ab5f3b55ebb7
+      size_bytes: 2373820
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_cath_uniprot.tsv.gz
+    sifts_enzyme:
+      description: SIFTS PDB chain to 4-digit EC enzyme classification mapping.
+      filename: pdb_chain_enzyme.tsv.gz
+      header_release: '2026/12/20 - 19:10 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 6d2acd8f927d8bb7d03b987d3bb366ff79fae1fb32350f0789dd25be209d124a
+      size_bytes: 2223667
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_enzyme.tsv.gz
+    sifts_taxonomy:
+      description: SIFTS PDB chain to NCBI Taxonomy ID mapping.
+      filename: pdb_chain_taxonomy.tsv.gz
+      header_release: '2026/12/20 - 19:10 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 15dbb7ee18c2e0e064ee0a6e8edc05e06280b869deda56f70ab74510e4c1b519
+      size_bytes: 4769575
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_taxonomy.tsv.gz
+    sifts_uniprot:
+      description: SIFTS residue-level PDB chain to UniProtKB accession mapping.
+      filename: pdb_chain_uniprot.tsv.gz
+      header_release: '2026/12/20 - 19:03 | PDB: 51.26 | UniProt: 2026.04'
+      license: CC0 / EBI Open Data (SIFTS)
+      sha256: 9ff6545492ec459626bce68384f1dc8859df3be1de6def7e7f0929e38e952b2e
+      size_bytes: 6339731
+      url: https://ftp.ebi.ac.uk/pub/databases/msd/sifts/flatfiles/tsv/pdb_chain_uniprot.tsv.gz
+  apis:
+  - name: RCSB PDB Search v2 & GraphQL API + mmCIF Archive
+    url: https://data.rcsb.org/graphql
+    license: CC0 1.0 Universal (RCSB PDB)
+  - name: UniProtKB REST API
+    url: https://rest.uniprot.org/uniprotkb/
+    license: CC-BY-4.0 (UniProt Consortium)
+  - name: ENA Browser CDS FASTA API
+    url: https://www.ebi.ac.uk/ena/browser/api/fasta/
+    license: Open Access (EMBL-EBI ENA)
+  - name: NCBI Entrez E-utilities (Taxonomy & Protein CDS fallback)
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/
+    license: Public Domain (NCBI / NLM)
+reproduce_commands:
+- .venv/bin/python scripts/foundation/fetch_bioknow_triplets.py --seed 42
+- .venv/bin/python scripts/foundation/build_bioknow_manifest.py --seed 42
+- .venv/bin/python scripts/foundation/verify_cpu_models_smoke.py

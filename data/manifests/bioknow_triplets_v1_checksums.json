@@ -1,0 +1,26 @@
+{
+  "corpus_name": "BioKnow-Triplets v1",
+  "generated_at_utc": "2026-12-26T22:53:48.802597+00:00",
+  "max_total_manifest_bytes": 3145728,
+  "protocol_sha256": "37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693",
+  "protocol_version": "1.0.0",
+  "total_bytes_excluding_checksums_file": 1252579,
+  "tracked_files": {
+    "data/manifests/bioknow_triplets_v1_data_gaps.yaml": {
+      "sha256": "d118b33e6e09f7e6581f30d01aef6433bcbb7354028db4ba138354847ed3a441",
+      "size_bytes": 1590
+    },
+    "data/manifests/bioknow_triplets_v1_metadata.csv": {
+      "sha256": "5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564",
+      "size_bytes": 1146375
+    },
+    "data/manifests/bioknow_triplets_v1_provenance.yaml": {
+      "sha256": "fb0901a78009b6b1e92f9bbc3e345f1566ae6d724a3f10153a31895b61596036",
+      "size_bytes": 7568
+    },
+    "data/manifests/bioknow_triplets_v1_splits.json": {
+      "sha256": "f97850b6c67cbb7763ce016bf97365a68cdac7f0b5c7a015719f4dbb14a685c2",
+      "size_bytes": 97046
+    }
+  }
+}
