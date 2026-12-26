@@ -1,0 +1,56 @@
+case_study_id: cs20_bioknow_five_level_abstraction
+checked_at: "2026-12-26"
+gaps:
+  - source_name: "CPU_smoke_model::Rostlab/prot_bert"
+    reason: unavailable
+    access_requirement: >-
+      SafeTensors weights or legacy torch<2.6 weights_only=False pickle loading on HuggingFace.
+    impact: >-
+      Rostlab/prot_bert distributes only a pre-PyTorch-1.6 non-zipfile pytorch_model.bin
+      lacking model_type in config.json and blocked under PyTorch >= 2.6 weights_only=True;
+      mitigated by using the CPU-verified second protein LM family ElnaggarLab/ankh-base.
+    resolution_status: mitigated
+    fallback_policy: use_ElnaggarLab_ankh_base_for_second_protein_LM_family
+  - source_name: HyenaDNA_1k_context_window_above_1024nt
+    reason: compute_exceeded
+    access_requirement: >-
+      Longer-context HyenaDNA/Evo 2 checkpoints (>1k context) beyond CPU-minimal Wave 1 tier.
+    impact: >-
+      LongSafari/hyenadna-tiny-1k-seqlen-hf caps input length at 1024 nt whereas 15/540
+      Block A proteins (342-350 aa) have CDS lengths up to 1053 nt; those sequences are
+      deterministically right-truncated at 1024 nt for HyenaDNA with 0 active sites lost
+      and an explicit <=1024 nt non-truncated sensitivity report.
+    resolution_status: mitigated
+    fallback_policy: right_truncate_hyenadna_at_1024nt_and_report_le_1024nt_sensitivity
+  - source_name: Block_A_multichain_assembly_RSA_for_1VQ8_and_7ZHG
+    reason: unavailable
+    access_requirement: >-
+      Full biological-assembly multimeric SASA computation for 8 archaeal 50S ribosomal
+      subunits from PDB 1VQ8 and 2 chains from PDB 7ZHG.
+    impact: >-
+      Monomeric Shrake-Rupley RSA in bioknow_triplets_v1_metadata.csv reflects isolated
+      chains outside the holo assembly for these 10/540 Block A chains; documented with
+      a monomer-only sensitivity check without altering frozen v1.0.1 labels.
+    resolution_status: mitigated
+    fallback_policy: retain_frozen_monomer_rsa_and_audit_sensitivity_excluding_1VQ8_7ZHG
+  - source_name: Large_parameter_checkpoints_ESM2_650M_Evo2_7B_ESM_IF1
+    reason: compute_exceeded
+    access_requirement: >-
+      GPU accelerator hardware for full-layer extraction (+ random_weights pairs) across
+      733 proteins for >500M-parameter models.
+    impact: >-
+      Wave 1 evaluates the five CPU-verified open-weight model families (ESM2-8M, Ankh-base,
+      NT-v2-50M, HyenaDNA-tiny-1k, ProteinMPNN v_48_020); large-scale scaling sweeps are
+      deferred to GPU-enabled follow-up waves.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction
+  - source_name: Wave2_direct_causal_patching_and_SAE_interventions
+    reason: compute_exceeded
+    access_requirement: >-
+      Layerwise activation patching and ablation sweeps across all 5 model families after
+      correlational validation identifies surviving abstraction layers.
+    impact: >-
+      Restricts cs20 epistemic scope strictly to claim_type=correlational until direct
+      interventional evidence is executed in Wave 2.
+    resolution_status: deferred
+    fallback_policy: confine_claims_to_correlational_readability_only

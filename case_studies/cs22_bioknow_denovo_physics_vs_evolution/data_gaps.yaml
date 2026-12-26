@@ -1,0 +1,60 @@
+case_study_id: cs22_bioknow_denovo_physics_vs_evolution
+checked_at: "2026-12-26"
+gaps:
+  - source_name: Natural_CDS_for_Block_C_denovo_folds
+    reason: unavailable
+    access_requirement: >-
+      Natural evolutionary genomic CDS records (not applicable to synthetic TaxID 32630
+      expression constructs).
+    impact: >-
+      All 100 Block C de novo designed proteins have no natural genomic CDS (cds_dna='' and
+      cds_verified=false); DNA foundation models (NT-v2-50M, HyenaDNA-tiny-1k) are excluded
+      from Block C paired comparisons instead of fabricating synthetic reverse-translated DNA.
+    resolution_status: mitigated
+    fallback_policy: expected_by_design_exclude_dna_models_from_block_c_no_backtranslation
+  - source_name: Block_C_RCSB_deposit_date_and_entry_title_in_metadata_csv
+    reason: unavailable
+    access_requirement: >-
+      Join RCSB GraphQL metadata (rcsb_accession_info.deposit_date, struct.title,
+      struct_keywords.{pdbx_keywords, text}) from cached data/cache/foundation/rcsb_graphql.json
+      or public CC0 https://data.rcsb.org/graphql for the 100 Block C PDB IDs.
+    impact: >-
+      bioknow_triplets_v1_metadata.csv (62 columns) omits deposit_date and entry_title needed
+      to separate pre-AI physics-era folds from post-2022 AI-designed folds; mitigated by
+      joining cached rcsb_graphql.json on Remote Agents and persisting a compact deterministic
+      Block C era table for offline reruns, falling back to unstratified without fabrication
+      if RCSB metadata is absent.
+    resolution_status: mitigated
+    fallback_policy: join_cached_rcsb_graphql_or_tag_unstratified_without_fabrication
+  - source_name: Post_2022_undisclosed_design_method_metadata_in_RCSB_titles
+    reason: unavailable
+    access_requirement: >-
+      Structured machine-readable design-software field in RCSB PDB (e.g., Rosetta vs
+      ProteinMPNN/RFdiffusion) not mandated in PDB deposition headers.
+    impact: >-
+      Post-2022-06-01 Block C entries whose RCSB title/keywords omit explicit AI-design tool
+      tokens cannot be assumed AI-designed or physics-designed without manual literature
+      curation; explicitly assigned to post_2022_method_unverified while using the objective
+      historical pre_ai_physics_era stratum (deposit_date < 2022-06-01, 0 AI tokens) as the
+      primary anti-circularity control.
+    resolution_status: open
+    fallback_policy: label_post_2022_ambiguous_entries_as_post_2022_method_unverified
+  - source_name: "CPU_smoke_model::Rostlab/prot_bert"
+    reason: unavailable
+    access_requirement: >-
+      SafeTensors checkpoint or legacy torch<2.6 weights_only=False pickle loading.
+    impact: >-
+      Blocked by PyTorch >= 2.6 weights_only=True; mitigated by ElnaggarLab/ankh-base.
+    resolution_status: mitigated
+    fallback_policy: use_ElnaggarLab_ankh_base_for_second_protein_LM_family
+  - source_name: Second_3D_inverse_folding_architecture_ESM_IF1_and_large_pLMs
+    reason: compute_exceeded
+    access_requirement: >-
+      GPU / heavy fair-esm + torch-geometric stack for ESM-IF1 and >500M pLMs (ESM2-650M,
+      ESMC-600M) plus Wave 2 causal interventions.
+    impact: >-
+      Wave 1 contrasts CPU-verified ESM2-8M and Ankh-base against ProteinMPNN v_48_020
+      (enc_1..3 primary pure-3D encoder) under claim_type=correlational; multi-architecture
+      3D replication (ESM-IF1) and causal interventions are deferred to Wave 2.
+    resolution_status: deferred
+    fallback_policy: no_fabrication_halt_or_scope_reduction

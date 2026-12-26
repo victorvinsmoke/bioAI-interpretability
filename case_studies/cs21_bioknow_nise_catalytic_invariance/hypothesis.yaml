@@ -1,0 +1,88 @@
+case_study_id: cs21_bioknow_nise_catalytic_invariance
+hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+title: >-
+  Pretrained biological AI representations encode fold-invariant catalytic chemistry
+  across non-homologous isofunctional enzymes (NISE; same 4-digit EC, disjoint CATH-T
+  topology, <20% sequence identity) above same-fold/different-EC distractors, composition
+  confounders, and random-weight nulls under unique fold-pair weighting and textbook EC-4 gating.
+protocol_version: "1.0.0"
+seed: 42
+claim_type: correlational
+model_target: >-
+  facebook/esm2_t6_8M_UR50D (6L pLM), ElnaggarLab/ankh-base (48L T5 pLM),
+  ProteinMPNN v_48_020 (3E+3D 3D Structure GNN), plus DNA LMs
+  (InstaDeepAI/nucleotide-transformer-v2-50m-multi-species,
+  LongSafari/hyenadna-tiny-1k-seqlen-hf on the 79/93 CDS-verified subset) vs random_weights
+biological_property: >-
+  Cross-topology catalytic invariance on BioKnow-Triplets v1.0.1 Block B (93 cleaned
+  convergent_nise enzymes across 29 EC-4 classes and 84 cross-topology pairs with <20%
+  global sequence identity; 31 exploration [10 EC-4, 25 pairs] / 62 validation [19 EC-4,
+  59 pairs]; 0% EC-4 and 0% CATH-H cross-split overlap), contrasting global chain pooling
+  vs catalytic active-site pooling under hierarchical unique (CATH-T_i, CATH-T_j) fold-pair
+  weighting and the 12 Clean-Keep textbook EC-4 validation sensitivity gate.
+primary_metric: val_foldpair_weighted_cross_fold_auroc
+falsification_criteria:
+  - metric: val_foldpair_weighted_cross_fold_auroc
+    operator: le
+    threshold: 0.60
+    rationale: >-
+      If unique-(CATH-T_i, CATH-T_j)-fold-pair-weighted cross-topology same-EC retrieval
+      AUROC on the 19 blinded validation EC-4 classes (59 NISE pairs; pooling/layer selected
+      strictly on exploration with AKR<->SDR fold-pair de-duplication) is <= 0.60, learned
+      representations fail to transfer catalytic identity across unrelated folds.
+  - metric: val_foldpair_weighted_cos_margin_ec_minus_fold
+    operator: le
+    threshold: 0.0
+    rationale: >-
+      If unique-fold-pair-weighted mean centered cosine similarity of same-EC/different-fold
+      pairs fails to exceed same-fold/different-EC distractors on blinded validation
+      (cos(same-EC, diff-CATH-T) - cos(same-CATH-T, diff-EC) <= 0.0), fold memorization
+      dominates over catalytic invariance.
+  - metric: val_clean12_foldpair_weighted_cross_fold_auroc
+    operator: le
+    threshold: 0.60
+    rationale: >-
+      Sensitivity gate on the 12 Clean-Keep textbook NISE EC-4 validation classes (46 pairs):
+      if fold-pair-weighted cross-fold AUROC is <= 0.60 on these undisputed textbook cases,
+      any full-Block-B signal fails independent biochemical purity verification.
+  - metric: val_clean12_foldpair_weighted_cos_margin_ec_minus_fold
+    operator: le
+    threshold: 0.0
+    rationale: >-
+      Sensitivity gate on the 12 Clean-Keep textbook NISE EC-4 validation classes: if
+      same-EC/different-fold cosine similarity does not exceed same-fold/different-EC
+      distractors (margin <= 0.0), catalytic invariance fails on textbook convergent folds.
+  - metric: val_cross_fold_auroc_lift_over_random_weights
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If pretrained cross-fold AUROC lift over matched-architecture random_weights is
+      <= 0.05 on blinded validation, catalytic clustering reflects architectural bias rather
+      than pretrained biological representations.
+  - metric: val_cross_fold_auroc_lift_over_composition_null
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If pretrained cross-fold AUROC lift over sequence/pocket AA composition_null features
+      is <= 0.05 on blinded validation, same-EC pairing is confounded by shared catalytic
+      residue or sequence composition frequencies.
+  - metric: val_ec_label_shuffle_q_fdr
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If Benjamini-Hochberg FDR-adjusted exact Monte Carlo EC-class label_shuffle
+      permutation q-value across model-by-pooling sweeps is >= 0.05 on blinded validation,
+      observed cross-fold catalytic clustering cannot be distinguished from chance.
+  - metric: val_prior_baseline_brier_skill
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If calibrated NISE same-EC pair probability predictions achieve Brier skill score
+      < 0.05 over prevalence priors on blinded validation, the detector fails prior_baseline
+      calibration.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

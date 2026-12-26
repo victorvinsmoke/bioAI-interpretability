@@ -1,0 +1,83 @@
+case_study_id: cs22_bioknow_denovo_physics_vs_evolution
+hypothesis_id: h22_denovo_vs_natural_evolution_vs_physics
+title: >-
+  Single-sequence protein language models suffer a significant structural-decodability
+  drop on zero-homology de novo designed folds relative to within-split length- and
+  secondary-structure-matched natural proteins compared to pure-3D backbone encoders
+  (ProteinMPNN), surviving biophysical composition residualization and pre-AI physics-era
+  anti-circularity stratification.
+protocol_version: "1.0.0"
+seed: 42
+claim_type: correlational
+model_target: >-
+  Single-sequence protein LMs (facebook/esm2_t6_8M_UR50D, ElnaggarLab/ankh-base) vs
+  pure-3D backbone encoder (ProteinMPNN v_48_020 enc_1..3 primary, full enc+dec secondary)
+  and matched-architecture random_weights (DNA LMs excluded: synthetic constructs lack natural CDS)
+biological_property: >-
+  Paired natural-vs-denovo standardized structural prediction degradation (L2 helix/sheet/RSA
+  and L3 contact order/contact density/Rg probes trained strictly on exploration Block A
+  natural proteins) evaluated on 100/100 within-split Hungarian-matched Block C <-> Block A
+  pairs in BioKnow-Triplets v1.0.1 (40 exploration / 60 blinded validation; 0 CATH, 0 UniProt,
+  <30% identity to naturals; 100% exact ss_class match; validation median |dL|=2.0 aa),
+  stratified by RCSB pre_ai_physics_era vs ai_design_explicit to control generative circularity.
+primary_metric: val_plm_minus_3d_nat_minus_denovo_interaction
+falsification_criteria:
+  - metric: val_plm_nat_minus_denovo_delta
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If mean paired standardized structural error degradation (nMAE_denovo - nMAE_natural)
+      across single-sequence pLMs (ESM2-8M, Ankh-base) on the 60 blinded validation pairs
+      is <= 0.05 SD, pLMs generalize to evolution-free synthetic folds without meaningful
+      evolutionary degradation.
+  - metric: val_plm_minus_3d_nat_minus_denovo_interaction
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If the paired difference-in-differences interaction (Delta_pLM - Delta_ProteinMPNN_enc)
+      on the 60 blinded validation pairs is <= 0.05 SD, pLM degradation on de novo folds does
+      not exceed the pure-3D backbone physics baseline.
+  - metric: val_plm_nat_minus_denovo_delta_after_composition_residual
+    operator: le
+    threshold: 0.03
+    rationale: >-
+      If the pLM degradation delta collapses to <= 0.03 SD after residualizing composition_null
+      biophysical confounders (20-AA composition, log-length, MW, GRAVY, aromatic/charged
+      fractions, net charge pH 7.4), the gap is explained by synthetic sequence hydrophilicity
+      and composition shifts rather than missing evolutionary homology.
+  - metric: val_plm_nat_minus_denovo_lift_over_random_weights
+    operator: le
+    threshold: 0.03
+    rationale: >-
+      If pretrained pLM degradation exceeds matched-architecture random_weights degradation
+      by <= 0.03 SD on blinded validation, the gap reflects architectural inductive bias rather
+      than evolutionary sequence pretraining.
+  - metric: val_paired_origin_label_shuffle_p
+    operator: ge
+    threshold: 0.05
+    rationale: >-
+      If exact Monte Carlo cluster-level paired sign-flip label_shuffle permutation p >= 0.05
+      (aggregated by Block C homology_cluster_id across validation pairs to prevent
+      pseudoreplication across related designs), the interaction cannot be distinguished
+      from chance.
+  - metric: val_pre_ai_physics_era_plm_minus_3d_interaction
+    operator: le
+    threshold: 0.0
+    rationale: >-
+      Anti-circularity gate: if the paired (pLM - ProteinMPNN) interaction fails to remain
+      strictly positive (> 0.0) when restricted to the pre_ai_physics_era validation stratum
+      (RCSB deposit_date < 2022-06-01, zero AI-design tokens), the full-cohort interaction
+      is confounded by ProteinMPNN/RFdiffusion generative circularity on post-2022 designs.
+  - metric: val_prior_baseline_natural_probe_brier_skill
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If natural-fold structural probes achieve Brier skill score < 0.05 over marginal priors
+      on blinded validation, probe calibration is degenerate and natural-vs-denovo deltas
+      cannot be interpreted reliably.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

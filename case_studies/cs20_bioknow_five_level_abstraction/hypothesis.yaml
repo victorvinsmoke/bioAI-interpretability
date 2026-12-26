@@ -1,0 +1,75 @@
+case_study_id: cs20_bioknow_five_level_abstraction
+hypothesis_id: h20_five_level_abstraction_hierarchy
+title: >-
+  Pretrained biological AI models across DNA, protein sequence, and 3D structure
+  modalities linearly encode the five-level biological abstraction hierarchy (L1 codon/GC3
+  grammar, L2 local SS3/RSA, L3 global CATH fold, L4 catalytic active sites, L5 EC class)
+  above composition and random-weight nulls, with monotonic transformer depth ordering
+  (L2->L5) and cross-modality specialization on homology-disjoint natural triplets.
+protocol_version: "1.0.0"
+seed: 42
+claim_type: correlational
+model_target: >-
+  facebook/esm2_t6_8M_UR50D (6L pLM), ElnaggarLab/ankh-base (48L T5 pLM),
+  InstaDeepAI/nucleotide-transformer-v2-50m-multi-species (12L DNA MLM),
+  LongSafari/hyenadna-tiny-1k-seqlen-hf (2L DNA Hyena SSM), and
+  ProteinMPNN v_48_020 (3E+3D 3D Structure GNN) vs matched-architecture random_weights
+biological_property: >-
+  Five-level biological knowledge hierarchy on BioKnow-Triplets v1.0.1 Block A
+  (540 natural_triplets; 220 exploration / 320 validation; 180 Archaea / 180 Bacteria /
+  180 Eukaryota; 0% CATH-H overlap, max cross-split identity 29.72%): L1 codon/GC3 grammar,
+  L2 local SS3/RSA, L3 CATH class & contact order, L4 catalytic active sites, and L5 EC class.
+primary_metric: val_primary_modality_mean_lift_over_composition_null
+falsification_criteria:
+  - metric: val_primary_modality_mean_lift_over_composition_null
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If mean held-out validation probe lift of best-layer trained representations over
+      the non-circular composition_null baseline across levels L1-L5 (evaluated for each
+      level's primary modality family) is <= 0.05, linear decodability is confounded by
+      trivial sequence or nucleotide composition statistics.
+  - metric: val_primary_modality_mean_lift_over_random_weights
+    operator: le
+    threshold: 0.05
+    rationale: >-
+      If mean held-out validation probe lift of pretrained checkpoints over matched-architecture
+      random_weights baselines across levels L1-L5 is <= 0.05, representational readability
+      reflects tokenization or architectural inductive bias rather than biological pretraining.
+  - metric: val_primary_modality_max_label_shuffle_q_fdr
+    operator: ge
+    threshold: 0.01
+    rationale: >-
+      If the maximum Benjamini-Hochberg FDR-adjusted exact Monte Carlo label_shuffle
+      permutation q-value across the five primary-modality level tests (L1-L5, corrected
+      across the full model-by-level sweep on blinded validation) is >= 0.01, at least one
+      abstraction level cannot be separated from chance.
+  - metric: val_plm_depth_order_spearman_rho_l2_l5
+    operator: le
+    threshold: 0.0
+    rationale: >-
+      If mean Spearman rank correlation rho between abstraction level rank (L2->L3->L4->L5)
+      and normalized optimal layer depth d* = l*/L across multi-layer protein LMs
+      (ESM2-8M, Ankh-base) on blinded validation is <= 0.0, biological abstraction does
+      not organize monotonically with network depth.
+  - metric: val_modality_specialization_margin
+    operator: le
+    threshold: 0.02
+    rationale: >-
+      If mean cross-modality specialization lift on blinded validation — averaging
+      (DNA - pLM) at L1 codon/GC3 grammar, (3D_GNN - DNA) at L2-L3 local/global structure,
+      and (pLM - DNA) at L4-L5 catalytic/EC semantics — is <= 0.02, modalities fail to
+      specialize along the biological abstraction hierarchy.
+  - metric: val_primary_modality_mean_brier_skill
+    operator: lt
+    threshold: 0.05
+    rationale: >-
+      If mean Brier skill score over marginal class priors across held-out classification
+      levels (L3-L5) is < 0.05, linear probe probabilities fail prevalence-calibrated
+      prior_baseline lift.
+required_controls:
+  - random_weights
+  - label_shuffle
+  - composition_null
+  - homology_split
+  - prior_baseline

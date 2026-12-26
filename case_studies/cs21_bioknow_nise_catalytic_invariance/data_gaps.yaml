@@ -1,0 +1,67 @@
+case_study_id: cs21_bioknow_nise_catalytic_invariance
+checked_at: "2026-12-26"
+gaps:
+  - source_name: ENA/NCBI_CDS_for_Block_B_convergent_nise
+    reason: unavailable
+    access_requirement: >-
+      Public ENA/NCBI CDS record matching canonical UniProt sequence 100.0%.
+    impact: >-
+      14/93 Block B convergent_nise enzymes lack a 100.0% translation-verified public CDS
+      (cleaved propeptide/isoform mismatch or unannotated WGS CDS) and are stored with
+      cds_dna='' and cds_verified=false; DNA LMs (NT-v2-50M, HyenaDNA-tiny-1k) are evaluated
+      strictly on the 79/93 CDS-verified subset without fabricating DNA sequences.
+    resolution_status: mitigated
+    fallback_policy: evaluate_dna_models_strictly_on_79_verified_cds_records
+  - source_name: EC6_Ligases_and_EC7_Translocases_in_Block_B
+    reason: unavailable
+    access_requirement: >-
+      Public <=350 aa, <=2.8 A, active-site-annotated, cross-topology (<20% seq id) NISE
+      pairs in EC classes 6 and 7.
+    impact: >-
+      Zero EC 6 (Ligases) and EC 7 (Translocases) NISE pairs pass the v1.0.1 structural and
+      active-site filter; findings scope strictly to EC classes 1-5 (29 cleaned EC-4 classes).
+    resolution_status: mitigated
+    fallback_policy: scope_conclusions_explicitly_to_ec_classes_1_through_5
+  - source_name: MCSA_curated_mechanisms_for_57_of_93_Block_B_enzymes
+    reason: unavailable
+    access_requirement: >-
+      Manual curation in EMBL-EBI M-CSA for the remaining 57/93 Block B enzymes currently
+      annotated via UniProtKB Active site features.
+    impact: >-
+      36/93 Block B enzymes carry M-CSA curated catalytic residues while 57/93 use UniProtKB
+      Active site coordinates; catalytic-site pooling runs across all 93 annotated enzymes
+      with an M-CSA dual-fold sensitivity audit.
+    resolution_status: mitigated
+    fallback_policy: use_uniprot_active_sites_and_report_mcsa_subset_sensitivity
+  - source_name: Block_B_multidomain_1OBA_A_and_exploration_strict_primary_EC_caveats
+    reason: unavailable
+    access_requirement: >-
+      Single-domain crystal structure for Cp1 lysozyme 1OBA_A (EC 3.2.1.17; catalytic GH25
+      domain 3.20.20.80 in cath_all_h) and unambiguous single-EC entries for exploration
+      ECs 1.5.1.3 and 1.1.1.51.
+    impact: >-
+      1OBA_A primary cath_id reflects its non-catalytic domain while its catalytic GH25
+      domain resides in cath_all_h, and 5 exploration ECs share the AKR<->SDR (3.20.20 vs
+      3.40.50) fold pair; mitigated via hierarchical unique (CATH-T_i, CATH-T_j) fold-pair
+      weighting, strict-primary-EC exclusion audit (1.5.1.3, 1.1.1.51), and the 12 Clean-Keep
+      textbook EC-4 validation gate.
+    resolution_status: mitigated
+    fallback_policy: enforce_foldpair_weighting_and_clean12_validation_sensitivity_gate
+  - source_name: "CPU_smoke_model::Rostlab/prot_bert"
+    reason: unavailable
+    access_requirement: >-
+      SafeTensors checkpoint or legacy torch<2.6 weights_only=False pickle loading.
+    impact: >-
+      Blocked by PyTorch >= 2.6 weights_only=True; mitigated by ElnaggarLab/ankh-base.
+    resolution_status: mitigated
+    fallback_policy: use_ElnaggarLab_ankh_base_for_second_protein_LM_family
+  - source_name: Wave2_catalytic_pocket_causal_activation_patching
+    reason: compute_exceeded
+    access_requirement: >-
+      Cross-fold catalytic-pocket activation patching and steering interventions across
+      all model layers.
+    impact: >-
+      Confines cs21 epistemic scope strictly to claim_type=correlational pending Wave 2
+      interventional follow-up on corroborated models.
+    resolution_status: deferred
+    fallback_policy: confine_claims_to_correlational_readability_only
