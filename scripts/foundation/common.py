@@ -10,15 +10,14 @@ import math
 import time
 import warnings
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import requests
-from Bio.Align import PairwiseAligner, substitution_matrices
-from Bio.Data import CodonTable
-from Bio.PDB.SASA import ATOMIC_RADII
-from Bio.Seq import Seq
 from scipy.spatial import cKDTree
+
+if TYPE_CHECKING:
+    import requests
+    from Bio.Align import PairwiseAligner
 
 warnings.filterwarnings("ignore")
 
@@ -77,6 +76,8 @@ USER_AGENT: str = "bioAI-interpretability/0.1 (BioKnow-Triplets-v1; academic res
 
 def make_http_session() -> requests.Session:
     """Create a requests Session with a consistent research User-Agent."""
+    import requests
+
     session = requests.Session()
     session.headers.update({"User-Agent": USER_AGENT})
     return session
@@ -92,6 +93,8 @@ def http_get_with_retry(
     headers: dict[str, str] | None = None,
 ) -> requests.Response | None:
     """GET with exponential backoff; returns None on definitive 400/404."""
+    import requests
+
     for attempt in range(retries):
         try:
             resp = session.get(url, params=params, headers=headers, timeout=timeout)
@@ -117,6 +120,8 @@ def http_post_json_with_retry(
     retries: int = 5,
 ) -> dict[str, Any] | None:
     """POST JSON with exponential backoff; returns parsed JSON or None."""
+    import requests
+
     for attempt in range(retries):
         try:
             resp = session.post(url, json=payload, timeout=timeout)
@@ -147,6 +152,54 @@ def is_standard_protein(seq: str, min_len: int = 50, max_len: int = 350) -> bool
     return (min_len <= len(s) <= max_len) and (set(s) <= AA20_SET)
 
 
+_STD_CODON_TABLE: dict[str, str] = {
+    "TTT": "F", "TTC": "F", "TTA": "L", "TTG": "L",
+    "TCT": "S", "TCC": "S", "TCA": "S", "TCG": "S",
+    "TAT": "Y", "TAC": "Y", "TAA": "*", "TAG": "*",
+    "TGT": "C", "TGC": "C", "TGA": "*", "TGG": "W",
+    "CTT": "L", "CTC": "L", "CTA": "L", "CTG": "L",
+    "CCT": "P", "CCC": "P", "CCA": "P", "CCG": "P",
+    "CAT": "H", "CAC": "H", "CAA": "Q", "CAG": "Q",
+    "CGT": "R", "CGC": "R", "CGA": "R", "CGG": "R",
+    "ATT": "I", "ATC": "I", "ATA": "I", "ATG": "M",
+    "ACT": "T", "ACC": "T", "ACA": "T", "ACG": "T",
+    "AAT": "N", "AAC": "N", "AAA": "K", "AAG": "K",
+    "AGT": "S", "AGC": "S", "AGA": "R", "AGG": "R",
+    "GTT": "V", "GTC": "V", "GTA": "V", "GTG": "V",
+    "GCT": "A", "GCC": "A", "GCA": "A", "GCG": "A",
+    "GAT": "D", "GAC": "D", "GAA": "E", "GAG": "E",
+    "GGT": "G", "GGC": "G", "GGA": "G", "GGG": "G",
+}
+
+_NCBI_CODON_TABLES: dict[int, tuple[frozenset[str], frozenset[str], dict[str, str]]] = {
+    1: (
+        frozenset({"ATG", "TTG", "CTG"}),
+        frozenset({"TAA", "TAG", "TGA"}),
+        {},
+    ),
+    4: (
+        frozenset({"TTA", "TTG", "CTG", "ATT", "ATC", "ATA", "ATG", "GTG"}),
+        frozenset({"TAA", "TAG"}),
+        {"TGA": "W"},
+    ),
+    6: (
+        frozenset({"ATG"}),
+        frozenset({"TGA"}),
+        {"TAA": "Q", "TAG": "Q"},
+    ),
+    11: (
+        frozenset({"TTG", "CTG", "ATT", "ATC", "ATA", "ATG", "GTG"}),
+        frozenset({"TAA", "TAG", "TGA"}),
+        {},
+    ),
+    12: (
+        frozenset({"CTG", "ATG"}),
+        frozenset({"TAA", "TAG", "TGA"}),
+        {"CTG": "S"},
+    ),
+}
+
+
 def verify_cds_translation(
     cds_dna: str,
     protein_seq: str,
@@ -155,7 +208,9 @@ def verify_cds_translation(
     """Strictly verify 100.0% exact translation of a DNA CDS into protein_seq.
 
     Uses NCBI genetic code table `genetic_code` (e.g., 1=Standard, 11=Bacterial/Archaeal)
-    with official `cds=True` start/stop codon validation.
+    with official `cds=True` start/stop codon validation. Uses Biopython when installed,
+    and falls back to an exact pure-Python NCBI table implementation for tables
+    {1, 4, 6, 11, 12} in minimal CPU CI environments.
 
     Returns:
         (is_exact_match, has_stop_codon, gc_content)
@@ -175,19 +230,47 @@ def verify_cds_translation(
     if len(cds) not in {expected_no_stop, expected_with_stop}:
         return False, False, gc
 
-    try:
-        table_obj = CodonTable.unambiguous_dna_by_id[int(genetic_code)]
-    except KeyError:
-        return False, False, gc
-
     has_stop = len(cds) == expected_with_stop
-    cds_for_translate = cds if has_stop else (cds + table_obj.stop_codons[0])
-    try:
-        translated = str(Seq(cds_for_translate).translate(table=int(genetic_code), cds=True))
-    except Exception:
-        return False, has_stop, gc
+    tbl_id = int(genetic_code)
 
-    return (translated == prot), has_stop, gc
+    try:
+        from Bio.Data import CodonTable
+        from Bio.Seq import Seq
+
+        try:
+            table_obj = CodonTable.unambiguous_dna_by_id[tbl_id]
+        except KeyError:
+            return False, False, gc
+
+        cds_for_translate = cds if has_stop else (cds + table_obj.stop_codons[0])
+        try:
+            translated = str(Seq(cds_for_translate).translate(table=tbl_id, cds=True))
+        except Exception:
+            return False, has_stop, gc
+        return (translated == prot), has_stop, gc
+    except ImportError:
+        spec = _NCBI_CODON_TABLES.get(tbl_id)
+        if spec is None:
+            return False, False, gc
+        start_codons, stop_codons, overrides = spec
+        codons = [cds[i : i + 3] for i in range(0, len(cds), 3)]
+        if codons[0] not in start_codons:
+            return False, has_stop, gc
+        if has_stop:
+            if codons[-1] not in stop_codons:
+                return False, has_stop, gc
+            body_codons = codons[:-1]
+        else:
+            body_codons = codons
+        aa_chars: list[str] = ["M"]
+        for codon in body_codons[1:]:
+            if codon in stop_codons:
+                return False, has_stop, gc
+            aa = overrides.get(codon, _STD_CODON_TABLE.get(codon, "*"))
+            if aa == "*":
+                return False, has_stop, gc
+            aa_chars.append(aa)
+        return ("".join(aa_chars) == prot), has_stop, gc
 
 
 def compute_sequence_biophysics(protein_seq: str) -> dict[str, float]:
@@ -235,6 +318,8 @@ def compute_sequence_biophysics(protein_seq: str) -> dict[str, float]:
 
 
 def _make_identity_aligner() -> PairwiseAligner:
+    from Bio.Align import PairwiseAligner, substitution_matrices
+
     aligner = PairwiseAligner()
     aligner.mode = "global"
     aligner.substitution_matrix = substitution_matrices.load("BLOSUM62")
@@ -283,6 +368,8 @@ def map_chain_to_canonical_exact(chain_seq: str, canonical_seq: str) -> dict[int
     idx2 = q.find(t)
     if idx2 != -1:
         return {idx2 + i: i for i in range(len(t))}
+
+    from Bio.Align import PairwiseAligner
 
     aligner = PairwiseAligner()
     aligner.mode = "global"
@@ -460,6 +547,8 @@ def compute_monomer_shrake_rupley_sasa(
     probe_radius: float = 1.40,
 ) -> np.ndarray:
     """Fast, deterministic, water-free monomeric Shrake-Rupley per-residue SASA (Angstrom^2)."""
+    from Bio.PDB.SASA import ATOMIC_RADII
+
     sasa = np.zeros(n_residues, dtype=np.float64)
     if atom_coords.shape[0] == 0 or n_residues == 0:
         return sasa
