@@ -1,0 +1,1202 @@
+{
+  "10YM": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-02-12"
+    },
+    "struct": {
+      "title": "Crystal structure of a computationally designed protein bound to a Mn-containing cofactor (L1-dnMSBP)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Artificial Metalloenzyme, DE NOVO PROTEIN"
+    }
+  },
+  "12WM": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-04-21"
+    },
+    "struct": {
+      "title": "De novo protein design, desDEH"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein design, metalloprotein, zinc, DE NOVO PROTEIN"
+    }
+  },
+  "12WN": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-04-21"
+    },
+    "struct": {
+      "title": "De novo protein design, desE2D"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein design, metalloprotein, TIM barrel, asymmetric, DE NOVO PROTEIN"
+    }
+  },
+  "12WO": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-04-21"
+    },
+    "struct": {
+      "title": "De novo protein design, desHE2"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein design, beta-propeller, asymmetric, X-ray crystal structure, metalloprotein, zinc, DE NOVO PROTEIN"
+    }
+  },
+  "12XX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-04-21"
+    },
+    "struct": {
+      "title": "Structure of de novo designed salen-binding enzyme with salen bound"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Enzyme, salen-binding protein, helical bundle, de novo design, de novo enzyme, salen complex, DE NOVO PROTEIN"
+    }
+  },
+  "21BC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-12-05"
+    },
+    "struct": {
+      "title": "Single Chain Protein of De Novo Designed Helix Bundles-4DH1 with KDPV/GSGSG/KDPV Loop"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De Novo Protein, Helix Bundles, Single Chain, Metalloprotein"
+    }
+  },
+  "22LX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-01-16"
+    },
+    "struct": {
+      "title": "De novo designed S-locus Protein 11 (SP11)-like protein (P6522 form)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "S-locus Protein 11, pollen determinant, DE NOVO PROTEIN"
+    }
+  },
+  "23WS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-02-24"
+    },
+    "struct": {
+      "title": "De novo design of binder (#313) to monomeric Cu/Zn-superoxide dismutase"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "SOD1, artificial protein, Binder, ALS, DE NOVO PROTEIN"
+    }
+  },
+  "36BS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-05-29"
+    },
+    "struct": {
+      "title": "De novo designed phosphatase, desB"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design, Zinc binding, hydrolase, phosphatase, phosphomonesterase, phosphodiesterase, metalloenzyme, metalloprotein, DE NOVO PROTEIN"
+    }
+  },
+  "39AT": {
+    "rcsb_accession_info": {
+      "deposit_date": "2026-09-27"
+    },
+    "struct": {
+      "title": "Crystal structure of LUCI-tag, ligand-free"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "K-Ras(G12C), Sequence Redesign, GTPase, Self-labeling Protein, DE NOVO PROTEIN"
+    }
+  },
+  "4UOS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2014-06-09"
+    },
+    "struct": {
+      "title": "Thermodynamic hyperstability in parametrically designed helical bundles"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO PROTEIN, PROTEIN DESIGN, THERMODYNAMIC HYPERSTABILITY HELICAL BUNDLE"
+    }
+  },
+  "5CWN": {
+    "rcsb_accession_info": {
+      "deposit_date": "2015-07-28"
+    },
+    "struct": {
+      "title": "Crystal structure of de novo designed helical repeat protein DHR71"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "helical repeat protein, DE NOVO PROTEIN"
+    }
+  },
+  "5V2O": {
+    "rcsb_accession_info": {
+      "deposit_date": "2017-03-06"
+    },
+    "struct": {
+      "title": "De Novo Design of Novel Covalent Constrained Meso-size Peptide Scaffolds with Unique Tertiary Structures"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De Novo Design, Covalent core, constrained mess-size peptide, DE NOVO PROTEIN"
+    }
+  },
+  "5VJT": {
+    "rcsb_accession_info": {
+      "deposit_date": "2017-04-19"
+    },
+    "struct": {
+      "title": "De Novo Photosynthetic Reaction Center Protein Equipped with Heme B and Zn(II) cations"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "maquette, protein design, charge separation, artificial photosynthesis, DE NOVO PROTEIN"
+    }
+  },
+  "6CZG": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-04-09"
+    },
+    "struct": {
+      "title": "Structure of a redesigned beta barrel, b11L5F_LGL"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "beta barrel, Rossetta, computational, de novo, DE NOVO PROTEIN, ligand binding"
+    }
+  },
+  "6D0T": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-04-10"
+    },
+    "struct": {
+      "title": "De novo design of a fluorescence-activating beta barrel - BB1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "beta-barrel, design, DE NOVO PROTEIN"
+    }
+  },
+  "6DS9": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-06-13"
+    },
+    "struct": {
+      "title": "Elongated version of a de novo designed three helix bundle structure (GRa3D)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "three helix bundle, DE NOVO PROTEIN, de novo scaffold"
+    }
+  },
+  "6G6M": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-04-01"
+    },
+    "struct": {
+      "title": "Crystal structure of the computationally designed Tako8 protein in P42212"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Artificial protein, DE NOVO PROTEIN, WD40 proteins"
+    }
+  },
+  "6I3B": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-11-05"
+    },
+    "struct": {
+      "title": "Crystal structure of cPizza6-AYW, a circularly permuted designer protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "circularly permuted designer protein, artificial protein, beta-propeller, Pizza, DE NOVO PROTEIN"
+    }
+  },
+  "6JCC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2019-01-28"
+    },
+    "struct": {
+      "title": "structure of a de novo protein D_1CY5_M1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "designed protein evolution crystal structure helix, DE NOVO PROTEIN"
+    }
+  },
+  "6MRR": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-10-15"
+    },
+    "struct": {
+      "title": "De novo designed protein Foldit1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, Foldit"
+    }
+  },
+  "6MRS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2018-10-15"
+    },
+    "struct": {
+      "title": "De novo designed protein Peak6"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, Foldit"
+    }
+  },
+  "6NUK": {
+    "rcsb_accession_info": {
+      "deposit_date": "2019-02-01"
+    },
+    "struct": {
+      "title": "De novo designed protein Ferredog-Diesel"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, Foldit"
+    }
+  },
+  "6TJG": {
+    "rcsb_accession_info": {
+      "deposit_date": "2019-11-26"
+    },
+    "struct": {
+      "title": "Crystal structure of the computationally designed Cake8 protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Beta-propeller, computationally designed, symmetrical, repeat protein, DE NOVO PROTEIN"
+    }
+  },
+  "6W3W": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-03-09"
+    },
+    "struct": {
+      "title": "An enumerative algorithm for de novo design of proteins with diverse pocket structures"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "NTF2, DE NOVO DESIGN, DE NOVO PROTEIN"
+    }
+  },
+  "6W90": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-03-21"
+    },
+    "struct": {
+      "title": "De novo designed NTF2 fold protein NT-9"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "protein design, de novo fold family, loop-helix-loop motif, geometric sampling, DE NOVO PROTEIN"
+    }
+  },
+  "6WI5": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-04-08"
+    },
+    "struct": {
+      "title": "De novo designed protein Foldit4"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Foldit, de novo design, DE NOVO PROTEIN"
+    }
+  },
+  "7CBC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-06-11"
+    },
+    "struct": {
+      "title": "Crystal structure of a de novo designed switch protein caging a hemagglutinin binder"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Artificial biosensor, Six-helical bundle, DE NOVO PROTEIN"
+    }
+  },
+  "7DKK": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-11-24"
+    },
+    "struct": {
+      "title": "De novo design protein XM2H"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Monomer, Ferredoxin-like, DE NOVO PROTEIN"
+    }
+  },
+  "7DMF": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-12-03"
+    },
+    "struct": {
+      "title": "A de novo protein that rigidly extends the structure of tVHS-like domain in tepsin with a new designed domain"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "all helix, DE NOVO PROTEIN"
+    }
+  },
+  "7KUW": {
+    "rcsb_accession_info": {
+      "deposit_date": "2020-11-25"
+    },
+    "struct": {
+      "title": "High-throughput design and refinement of stable proteins using sequence-only models"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO DESIGNED, neural network, Evaluator Model, deep network hallucination, DE NOVO PROTEIN"
+    }
+  },
+  "7LMX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-02-06"
+    },
+    "struct": {
+      "title": "A HIGHLY SPECIFIC INHIBITOR OF INTEGRIN ALPHA-V BETA-6 WITH A DISULFIDE"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, inhibitor, integrin, fibrosis, DE NOVO PROTEIN"
+    }
+  },
+  "7MCC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-04-02"
+    },
+    "struct": {
+      "title": "Crystal structure of an AI-designed TIM-barrel F2C"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, TIM-barrel"
+    }
+  },
+  "7QNL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-12-21"
+    },
+    "struct": {
+      "title": "LOV2-DARPIN FUSION - D4_DeltaLOV"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DARPin, light switching, LOV2 domain, DE NOVO PROTEIN"
+    }
+  },
+  "7S5B": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-09-10"
+    },
+    "struct": {
+      "title": "Unbound State of a De novo designed Protein Binder to the Human Interleukin-7 Receptor"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "minibinder protein inhibitor cytokine receptor interleukin-7, DE NOVO PROTEIN"
+    }
+  },
+  "7T2Y": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-12-06"
+    },
+    "struct": {
+      "title": "X-ray structure of a designed cold unfolding four helix bundle"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "COLD DENATURATION, hydrophobic core, ALPHA HELIX, DE NOVO PROTEIN"
+    }
+  },
+  "7TAL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-12-21"
+    },
+    "struct": {
+      "title": "LOV2-DARPIN fusion : D4_deltaDARP"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "light switching, DE NOVO PROTEIN"
+    }
+  },
+  "7UDN": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-03-20"
+    },
+    "struct": {
+      "title": "Crystal structure of designed helical repeat protein RPB_PLP1_R6 in alternative conformation 2"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "peptide binding, designed helical repeat (DHR), DE NOVO PROTEIN"
+    }
+  },
+  "7UDO": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-03-20"
+    },
+    "struct": {
+      "title": "Crystal structure of designed helical repeat protein RPB_LRP2_R4 (proteolysis fragment?), forming pseudopolymeric filaments"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "peptide binding, designed helical repeat (DHR), DE NOVO PROTEIN"
+    }
+  },
+  "7UEK": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-03-21"
+    },
+    "struct": {
+      "title": "Crystal structure of a de novo designed ovoid TIM barrel OT3"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "TIM barrel, de novo, oval curvature, DE NOVO PROTEIN"
+    }
+  },
+  "7UR7": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-04-21"
+    },
+    "struct": {
+      "title": "17_bp_sh3, a small beta-barrel de novo designed protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO DESIGN, Beta-barrel, Protein binder, DE NOVO PROTEIN"
+    }
+  },
+  "7UR8": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-04-21"
+    },
+    "struct": {
+      "title": "170_h_ob, a small beta-barrel de novo designed protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO DESIGN, Beta-barrel, Protein binder, DE NOVO PROTEIN"
+    }
+  },
+  "7VQV": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-10-20"
+    },
+    "struct": {
+      "title": "de novo design based on 1r26"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein"
+    }
+  },
+  "7VTY": {
+    "rcsb_accession_info": {
+      "deposit_date": "2021-10-31"
+    },
+    "struct": {
+      "title": "de novo designed protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein"
+    }
+  },
+  "8AH9": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-07-21"
+    },
+    "struct": {
+      "title": "De novo retro-aldolase RAbetaB-16.1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "retro-aldolase, beta-barrel, DE NOVO PROTEIN"
+    }
+  },
+  "8CUX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-05-17"
+    },
+    "struct": {
+      "title": "Accurate computational design of genetically encoded 3D protein crystals"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO DESIGN, genetically encoded, 3D protein crystals, DE NOVO PROTEIN"
+    }
+  },
+  "8CYK": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-05-23"
+    },
+    "struct": {
+      "title": "Crystal structure of hallucinated protein HALC1_878"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design, Hallucination Protein MPNN, DE NOVO PROTEIN"
+    }
+  },
+  "8DT0": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-07-24"
+    },
+    "struct": {
+      "title": "Scaffolding protein functional sites using deep learning"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO DESIGN, Scaffolding protein functional sites, deep learning, DE NOVO PROTEIN"
+    }
+  },
+  "8FJF": {
+    "rcsb_accession_info": {
+      "deposit_date": "2022-12-19"
+    },
+    "struct": {
+      "title": "The three-repeat design H10"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, Hallucination, repeat proteins, central pockets, pseudocyclic proteins"
+    }
+  },
+  "8JU8": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-06-25"
+    },
+    "struct": {
+      "title": "de novo designed protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein"
+    }
+  },
+  "8K7O": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-07-27"
+    },
+    "struct": {
+      "title": "De novo design protein -T03"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8K8I": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-07-30"
+    },
+    "struct": {
+      "title": "De novo design protein -N14"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8KA7": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-08-02"
+    },
+    "struct": {
+      "title": "De novo design protein -NB7"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8KAC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-08-02"
+    },
+    "struct": {
+      "title": "De novo design protein -NX1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8KC0": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-08-05"
+    },
+    "struct": {
+      "title": "De novo design protein -NB8"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8KC5": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-08-06"
+    },
+    "struct": {
+      "title": "De novo design protein -T09"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8KCJ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-08-07"
+    },
+    "struct": {
+      "title": "De novo design protein -N7"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo design protein, DE NOVO PROTEIN"
+    }
+  },
+  "8OYS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-05-05"
+    },
+    "struct": {
+      "title": "De novo designed TIM barrel fold TBF_24"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "TIM barrel, de novo designed, DE NOVO PROTEIN"
+    }
+  },
+  "8QKD": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-09-15"
+    },
+    "struct": {
+      "title": "X-ray crystal structure of a de novo designed single-chain parallel coiled-coil alpha-helical barrel with 5 inner helices, sc-CC-5-24"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "coiled coil, alpha-helical barrel, de novo protein design, DE NOVO PROTEIN"
+    }
+  },
+  "8QZN": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-10-27"
+    },
+    "struct": {
+      "title": "DARPin-Armadillo fusion protein with a selected Tyrosin pocket binding to the fused target peptide"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Designed Armadillo Repeat Proteins, Yeast Surface Display, Modular Binder Technology, Specificity Selection, NGS, DE NOVO PROTEIN"
+    }
+  },
+  "8R8O": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-11-29"
+    },
+    "struct": {
+      "title": "Hallucinated de novo TIM barrel with three helical extensions - HalluTIM3-1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Hallucination, TIM barrel, DE NOVO PROTEIN"
+    }
+  },
+  "8UQF": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-10-23"
+    },
+    "struct": {
+      "title": "Crystal structure of designed cortisol-binding protein hcy129_mpnn5"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "NTF2, cortisol binding, DE NOVO PROTEIN"
+    }
+  },
+  "8UZL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-11-15"
+    },
+    "struct": {
+      "title": "Designed Transmembrane beta-barrel- TMB10_163"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Computational design, DE NOVO PROTEIN, nanopore, TMB"
+    }
+  },
+  "8VEZ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2023-12-20"
+    },
+    "struct": {
+      "title": "De novo design apixaban-binding protein: apx1049"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "protein design, deep learning, small-molecule-binding, de novo design, apixaban, DE NOVO PROTEIN"
+    }
+  },
+  "9DEC": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-08-28"
+    },
+    "struct": {
+      "title": "Crystal Structure of D9-threaded"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, barcoding, mass spec"
+    }
+  },
+  "9DED": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-08-28"
+    },
+    "struct": {
+      "title": "Designed protein n8"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "NTF2, organophosphate reactive protein, DE NOVO PROTEIN"
+    }
+  },
+  "9FW7": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-06-28"
+    },
+    "struct": {
+      "title": "Retroaldolase 32 (RAD32)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Retroaldolase, de novo enzyme, RFdiffusion, DE NOVO PROTEIN"
+    }
+  },
+  "9FWA": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-06-28"
+    },
+    "struct": {
+      "title": "Retroaldolase 36 (RAD36)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Retroaldolase, de novo enzyme, RFdiffusion, DE NOVO PROTEIN"
+    }
+  },
+  "9GBT": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-07-31"
+    },
+    "struct": {
+      "title": "De novo designed retro-aldolase 13 (RAD13)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Retroaldolase, de novo enzyme, RFdiffusion, DE NOVO PROTEIN"
+    }
+  },
+  "9HAG": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-11-03"
+    },
+    "struct": {
+      "title": "De novo designed beta barrel fold BBF-14"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo, beta barrel, PEG, DE NOVO PROTEIN"
+    }
+  },
+  "9JIX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-09-12"
+    },
+    "struct": {
+      "title": "Crystal structure of de novo designed ATPase, PL2x4_2"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De Novo Designed Protein, ATP hydrolase, P-loop motif, DE NOVO PROTEIN"
+    }
+  },
+  "9JL8": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-09-18"
+    },
+    "struct": {
+      "title": "De novo designed GPX4 2OBI-1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein"
+    }
+  },
+  "9JWQ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-10-10"
+    },
+    "struct": {
+      "title": "De novo designed D-allose binding protein based on 1gud"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo designed D-allose binding protein based on 1gud, DE NOVO PROTEIN"
+    }
+  },
+  "9KGZ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2024-11-09"
+    },
+    "struct": {
+      "title": "Crystal structure of a de novo designed monomeric mainly-beta protein B10 (monoclinic)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, Mainly-beta"
+    }
+  },
+  "9MVR": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-15"
+    },
+    "struct": {
+      "title": "AI-designed Cas13 anti-CRISPR AIcrVIA1"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "anti-CRISPR, Acr, CRISPR, Cas13, DE NOVO PROTEIN"
+    }
+  },
+  "9N0J": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-24"
+    },
+    "struct": {
+      "title": "Crystal structure of KABLE double mutant (Lys14Pro, Leu20Trp) in complex with 6-nitrobenzotriazole"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Protein design, four-helix bundle, apixaban, Kemp elimination, DE NOVO PROTEIN"
+    }
+  },
+  "9N2X": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-29"
+    },
+    "struct": {
+      "title": "Crystal Structure of LM1841"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, Isopeptide, ML/AI"
+    }
+  },
+  "9N2Y": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-29"
+    },
+    "struct": {
+      "title": "Crystal Structure of LM1843"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, Isopeptide, ML/AI"
+    }
+  },
+  "9N2Z": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-29"
+    },
+    "struct": {
+      "title": "Crystal Structure of LM2363"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, Isopeptide, ML/AI"
+    }
+  },
+  "9N30": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-01-29"
+    },
+    "struct": {
+      "title": "Crystal Structure of LM2379"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, IsoPeptide, ML/AI"
+    }
+  },
+  "9NDL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-02-18"
+    },
+    "struct": {
+      "title": "Crystal Structure of C2-B-alpha20"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, design model, ML/AI, quasi symmetry, nanoparticles"
+    }
+  },
+  "9NZE": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-03-31"
+    },
+    "struct": {
+      "title": "De novo designed exatecan-binding protein, EPIC"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "exatecan, helical bundle, de novo design, DE NOVO PROTEIN"
+    }
+  },
+  "9PVL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-08-01"
+    },
+    "struct": {
+      "title": "Crystal Structure of Fluorophore-binding Protein JF657-bp"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo designed protein, Small molecule binder, Fluorophore-binding, DE NOVO PROTEIN, Multiplex Imaging"
+    }
+  },
+  "9PYL": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-08-07"
+    },
+    "struct": {
+      "title": "Crystal structure of Zn(II)-bound ZETA_2"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, RFdiffusion2, AlphaFold3, zinc metallohydrolases, De novo enzyme design, DE NOVO PROTEIN"
+    }
+  },
+  "9QKX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-03-20"
+    },
+    "struct": {
+      "title": "De novo TIM barrel with Kemp eliminase activity - KempTIM4"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Kemp Eliminase, de novo, TIM barrel, DE NOVO PROTEIN"
+    }
+  },
+  "9QZD": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-04-22"
+    },
+    "struct": {
+      "title": "de novo NTF2-like protein"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "NTF2, DE NOVO PROTEIN"
+    }
+  },
+  "9R2L": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-04-30"
+    },
+    "struct": {
+      "title": "De novo designed N37 protein fold"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "dark fold, de novo, unnatural, DE NOVO PROTEIN"
+    }
+  },
+  "9R2V": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-05-01"
+    },
+    "struct": {
+      "title": "De novo designed M16 protein fold"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "dark fold, de novo, unnatural, DE NOVO PROTEIN"
+    }
+  },
+  "9SZU": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-10-15"
+    },
+    "struct": {
+      "title": "Cerium(III)-bound de novo photoredox enzyme (PLZ2.3)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "De novo protein, artificial metalloenzyme, cerium, photoenzyme"
+    }
+  },
+  "9TAS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-11-18"
+    },
+    "struct": {
+      "title": "De novo photoenzyme photoABLE1 in complex with substrate"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Photoenzym, De novo protein scaffold, Thioxanthon, [2+2] Photocycloaddition, DE NOVO PROTEIN"
+    }
+  },
+  "9TLS": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-12-11"
+    },
+    "struct": {
+      "title": "De novo designed single-chain antiparallel coiled-coil hairpin with binding site for KLHL20, Sc-apCC-2-KLHL20-3"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Protein Binder, Computational Design, Coiled-coil, DE NOVO PROTEIN"
+    }
+  },
+  "9VGJ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-06-14"
+    },
+    "struct": {
+      "title": "An Artificially Designed Monomeric All-beta-Sheet Protein with 86.13% beta-Content"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "An Artificially Designed Monomeric All-beta-Sheet Protein with 86.13% beta-Content, DE NOVO PROTEIN"
+    }
+  },
+  "9VKD": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-06-22"
+    },
+    "struct": {
+      "title": "DE NOVO designed zinc hydrolase"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "DE NOVO designed Zinc hydrolase, DE NOVO PROTEIN"
+    }
+  },
+  "9VVN": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-07-16"
+    },
+    "struct": {
+      "title": "Crystal structure of computationally designed protein VTP-4"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "Verteporfin binding, DE NOVO PROTEIN"
+    }
+  },
+  "9XZO": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-08-27"
+    },
+    "struct": {
+      "title": "Crystal structure of AI-designed response regulator like protein M1X0B"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "putative two-component response regulator, DE NOVO PROTEIN"
+    }
+  },
+  "9XZT": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-08-27"
+    },
+    "struct": {
+      "title": "Crystal structure of BBn6"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, parametric, beta-barrel, sequence-structure relation ship, machine learning, nanopore, DE NOVO PROTEIN"
+    }
+  },
+  "9Y1S": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-08-30"
+    },
+    "struct": {
+      "title": "Rhobin9, de novo rhodamine binder, apo form"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo protein, rhodamine-binding protein, fluorescence microscopy"
+    }
+  },
+  "9YOX": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-10-13"
+    },
+    "struct": {
+      "title": "Crystal structure of de novo cysteine protease (Gawi_09 WT apo)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, Cysteine proteases, enzyme design, deep learning method RFD2-MI, DE NOVO PROTEIN"
+    }
+  },
+  "9YOZ": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-10-13"
+    },
+    "struct": {
+      "title": "Crystal structure of de novo cysteine protease (HC12 WT complex)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, Cysteine proteases, enzyme design, deep learning method RFD2-MI, DE NOVO PROTEIN"
+    }
+  },
+  "9YP0": {
+    "rcsb_accession_info": {
+      "deposit_date": "2025-10-13"
+    },
+    "struct": {
+      "title": "Crystal structure of de novo cysteine protease (HC34 WT apo)"
+    },
+    "struct_keywords": {
+      "pdbx_keywords": "DE NOVO PROTEIN",
+      "text": "de novo design, Cysteine proteases, enzyme design, deep learning method RFD2-MI, DE NOVO PROTEIN"
+    }
+  }
+}

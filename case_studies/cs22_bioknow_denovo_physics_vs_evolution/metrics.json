@@ -1,0 +1,37 @@
+{
+  "era_stratum_counts": {
+    "ai_design_explicit": 11,
+    "post_2022_method_unverified": 31,
+    "pre_ai_physics_era": 18
+  },
+  "n_validation_clusters": 53,
+  "n_validation_pairs": 60,
+  "per_model_results": {
+    "ankh_base": {
+      "val_after_composition_residual_degradation": 0.102653,
+      "val_mean_nmae_degradation": 0.136503,
+      "val_natural_prior_brier_skill": 0.4884,
+      "val_random_weights_degradation": 0.200747
+    },
+    "esm2_t6_8m": {
+      "val_after_composition_residual_degradation": 0.135951,
+      "val_mean_nmae_degradation": 0.058746,
+      "val_natural_prior_brier_skill": 0.349065,
+      "val_random_weights_degradation": 0.19368
+    },
+    "proteinmpnn_v48_020": {
+      "val_after_composition_residual_degradation": 0.12312,
+      "val_mean_nmae_degradation": 0.026491,
+      "val_natural_prior_brier_skill": 0.801909,
+      "val_random_weights_degradation": 0.048168
+    }
+  },
+  "pre_ai_era_metadata_available": true,
+  "val_paired_origin_label_shuffle_p": 0.085957,
+  "val_plm_minus_3d_nat_minus_denovo_interaction": 0.071134,
+  "val_plm_nat_minus_denovo_delta": 0.097625,
+  "val_plm_nat_minus_denovo_delta_after_composition_residual": 0.119302,
+  "val_plm_nat_minus_denovo_lift_over_random_weights": -0.099589,
+  "val_pre_ai_physics_era_plm_minus_3d_interaction": 0.009707,
+  "val_prior_baseline_natural_probe_brier_skill": 0.546458
+}

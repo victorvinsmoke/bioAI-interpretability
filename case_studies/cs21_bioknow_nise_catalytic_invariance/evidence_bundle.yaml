@@ -1,0 +1,77 @@
+case_study_id: cs21_bioknow_nise_catalytic_invariance
+hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 42
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- ../../scripts/foundation/wave1_eval.py
+- --case
+- cs21
+- --cache-dir
+- data/cache/wave1
+- --out-dir
+- '{out_dir}'
+- --seed
+- '{seed}'
+- --n-permutations
+- '500'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 58af4031ca42e5860c628c5f16ca921b29561197bac9d79f2cdf8bcdc7d9752a
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 29
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 10
+      validation: 19
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_cross_fold_auroc_lift_over_random_weights
+  observed_value: 0.561854
+  null_value: 0.693477
+  p_value: 0.987798
+  details: {}
+- control_type: composition_null
+  passed: false
+  metric_name: val_cross_fold_auroc_lift_over_composition_null
+  observed_value: 0.561854
+  null_value: 0.6979520271948754
+  p_value: null
+  details: {}
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_ec_label_shuffle_q_fdr
+  observed_value: 0.561854
+  null_value: 0.5
+  p_value: 0.171495
+  details: {}
+- control_type: prior_baseline
+  passed: false
+  metric_name: val_prior_baseline_brier_skill
+  observed_value: -0.02165
+  null_value: 0.0
+  p_value: null
+  details: {}
+data_provenance:
+- name: BioKnow-Triplets v1.0.1
+  source_url_or_accession: data/manifests/bioknow_triplets_v1_metadata.csv
+  is_public_real_data: true
+  license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
+  sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
+  notes: Homology-disjoint 733-protein multimodal corpus.
+independent_validation:
+  performed: false
+  validator_role: independent_validator
+  notes: Pending Stage 3 independent-validator adversarial audit after Remote Agent
+    extraction.

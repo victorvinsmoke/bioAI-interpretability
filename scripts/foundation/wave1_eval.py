@@ -17,6 +17,7 @@ import argparse
 import csv
 import json
 import math
+import os
 import re
 import sys
 import urllib.request
@@ -26,9 +27,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import numpy as np
-import yaml
-from scipy import optimize, special, stats
+# Prevent OpenBLAS multi-thread spin contention on small probe SVDs during standalone/rerun execution.
+for _blas_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_blas_var, "1")
+
+import numpy as np  # noqa: E402
+import yaml  # noqa: E402
+from scipy import optimize, special, stats  # noqa: E402
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -485,10 +490,12 @@ def _fit_binary_logistic_svd(
     X_std: np.ndarray,
     y: np.ndarray,
     l2_alpha: float,
+    *,
+    svd_cache: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
 ) -> tuple[np.ndarray, float]:
     """Exact unweighted L2 binary logistic regression solved in compact SVD coordinates."""
     n = X_std.shape[0]
-    u, s, vt = np.linalg.svd(X_std, full_matrices=False)
+    u, s, vt = svd_cache if svd_cache is not None else np.linalg.svd(X_std, full_matrices=False)
     Z = u * s[None, :]
     r = Z.shape[1]
 
@@ -534,8 +541,9 @@ def binary_logistic_fit_predict(
         mu, sd = fit_standardizer(X_tr[tr_m])
         X_f_tr = apply_standardizer(X_tr[tr_m], mu, sd)
         X_f_va = apply_standardizer(X_tr[val_m], mu, sd)
+        fold_svd = np.linalg.svd(X_f_tr, full_matrices=False)
         for a in alphas:
-            w, b = _fit_binary_logistic_svd(X_f_tr, y_tr[tr_m], a)
+            w, b = _fit_binary_logistic_svd(X_f_tr, y_tr[tr_m], a, svd_cache=fold_svd)
             oof_probs[a][val_m] = special.expit(X_f_va @ w + b)
 
     def _logloss(p: np.ndarray) -> float:
@@ -558,10 +566,12 @@ def _fit_multinomial_softmax_svd(
     y: np.ndarray,
     n_classes: int,
     l2_alpha: float,
+    *,
+    svd_cache: tuple[np.ndarray, np.ndarray, np.ndarray] | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Exact unweighted L2 multinomial softmax regression in SVD coordinates."""
     n = X_std.shape[0]
-    u, s, vt = np.linalg.svd(X_std, full_matrices=False)
+    u, s, vt = svd_cache if svd_cache is not None else np.linalg.svd(X_std, full_matrices=False)
     Z = u * s[None, :]
     r = Z.shape[1]
     Y_oh = np.eye(n_classes, dtype=np.float64)[y]
@@ -616,8 +626,11 @@ def multinomial_fit_predict(
         mu, sd = fit_standardizer(X_tr[tr_m])
         X_f_tr = apply_standardizer(X_tr[tr_m], mu, sd)
         X_f_va = apply_standardizer(X_tr[val_m], mu, sd)
+        fold_svd = np.linalg.svd(X_f_tr, full_matrices=False)
         for a in alphas:
-            W, b = _fit_multinomial_softmax_svd(X_f_tr, y_tr[tr_m], n_classes, a)
+            W, b = _fit_multinomial_softmax_svd(
+                X_f_tr, y_tr[tr_m], n_classes, a, svd_cache=fold_svd
+            )
             logits = X_f_va @ W + b[None, :]
             oof_probs[a][val_m] = special.softmax(logits, axis=1)
 

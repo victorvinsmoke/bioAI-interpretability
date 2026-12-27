@@ -108,6 +108,23 @@ def test_extractor_token_alignments_and_dry_run(tmp_path: Path) -> None:
     except ValueError:
         pass
 
+    # 2b. transformers 5.x Metaspace pre_tokenizer sanitizer for ankh_base
+    class _FakeBackend:
+        def __init__(self, pre_tok: object) -> None:
+            self.pre_tokenizer = pre_tok
+
+    class _FakeTok:
+        def __init__(self, pre_tok: object) -> None:
+            self.backend_tokenizer = _FakeBackend(pre_tok)
+
+    fake_ankh = _FakeTok(pre_tok="metaspace")
+    assert ext_mod.sanitize_tokenizer_for_model("ankh_base", fake_ankh) is True
+    assert fake_ankh.backend_tokenizer.pre_tokenizer is None
+    assert ext_mod.sanitize_tokenizer_for_model("ankh_base", fake_ankh) is False
+    fake_esm = _FakeTok(pre_tok="keep")
+    assert ext_mod.sanitize_tokenizer_for_model("esm2_t6_8m", fake_esm) is False
+    assert fake_esm.backend_tokenizer.pre_tokenizer == "keep"
+
     # 3. NT-v2 6-mer + odd-length no-stop trailing 1-mers (1YAR_O pattern) + token-disjoint guard
     cds_odd = "ATGGCTAAA"  # L=3, len=9 (mod 6 == 3, no stop): 1x 6-mer + 3x 1-mers
     toks_nt = ["<cls>", "ATGGCT", "A", "A", "A"]
@@ -185,6 +202,20 @@ def test_wave1_eval_algorithmic_sanity_signal_and_null() -> None:
     y_bin_va = (Z_va[:, 0] + 0.5 * Z_va[:, 1] > 0.0).astype(np.int64)
     probs_va, _, _ = eval_mod.binary_logistic_fit_predict(Z_tr, y_bin_tr, Z_va, groups)
     assert eval_mod.auroc_score(y_bin_va, probs_va) > 0.90
+
+    # 2b. Hoisted svd_cache matches uncached SVD fits identically
+    mu_z, sd_z = eval_mod.fit_standardizer(Z_tr)
+    Z_tr_s = eval_mod.apply_standardizer(Z_tr, mu_z, sd_z)
+    z_svd = np.linalg.svd(Z_tr_s, full_matrices=False)
+    w_uncached, b_uncached = eval_mod._fit_binary_logistic_svd(Z_tr_s, y_bin_tr.astype(np.float64), 1.0)
+    w_cached, b_cached = eval_mod._fit_binary_logistic_svd(
+        Z_tr_s, y_bin_tr.astype(np.float64), 1.0, svd_cache=z_svd
+    )
+    assert np.allclose(w_uncached, w_cached, atol=1e-12) and math.isclose(b_uncached, b_cached, abs_tol=1e-12)
+    y_mc_tr = np.digitize(Z_tr[:, 0], [-0.5, 0.5]).astype(np.int64)
+    Wm_u, bm_u = eval_mod._fit_multinomial_softmax_svd(Z_tr_s, y_mc_tr, 3, 1.0)
+    Wm_c, bm_c = eval_mod._fit_multinomial_softmax_svd(Z_tr_s, y_mc_tr, 3, 1.0, svd_cache=z_svd)
+    assert np.allclose(Wm_u, Wm_c, atol=1e-12) and np.allclose(bm_u, bm_c, atol=1e-12)
 
     # 3. Hierarchical unique fold-pair weighting (5 AKR<->SDR ECs sum to equal weight as 1 other fold-pair)
     fake_pairs = [

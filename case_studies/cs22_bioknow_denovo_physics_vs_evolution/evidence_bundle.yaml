@@ -1,0 +1,79 @@
+case_study_id: cs22_bioknow_denovo_physics_vs_evolution
+hypothesis_id: h22_denovo_vs_natural_evolution_vs_physics
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 42
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- ../../scripts/foundation/wave1_eval.py
+- --case
+- cs22
+- --cache-dir
+- data/cache/wave1
+- --out-dir
+- '{out_dir}'
+- --seed
+- '{seed}'
+- --n-permutations
+- '500'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: b378fc745b104804d1ad1054af1c3e1dd33ac91a9618d642a9958106a5296df6
+- path: block_c_rcsb_era_metadata.json
+  sha256: de2d506c2dee013abed60bde0506c1738baadad70b14cd998a92dc54b7ca4abd
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 434
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 197
+      validation: 237
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_plm_nat_minus_denovo_lift_over_random_weights
+  observed_value: 0.0976245636938279
+  null_value: 0.19721317299286137
+  p_value: null
+  details: {}
+- control_type: composition_null
+  passed: true
+  metric_name: val_plm_nat_minus_denovo_delta_after_composition_residual
+  observed_value: 0.11930162584810665
+  null_value: 0.0
+  p_value: null
+  details: {}
+- control_type: label_shuffle
+  passed: false
+  metric_name: val_paired_origin_label_shuffle_p
+  observed_value: 0.0711335619743131
+  null_value: 0.0
+  p_value: 0.08595702148925537
+  details: {}
+- control_type: prior_baseline
+  passed: true
+  metric_name: val_prior_baseline_natural_probe_brier_skill
+  observed_value: 0.5464578711294853
+  null_value: 0.0
+  p_value: null
+  details: {}
+data_provenance:
+- name: BioKnow-Triplets v1.0.1
+  source_url_or_accession: data/manifests/bioknow_triplets_v1_metadata.csv
+  is_public_real_data: true
+  license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
+  sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
+  notes: Homology-disjoint 733-protein multimodal corpus.
+independent_validation:
+  performed: false
+  validator_role: independent_validator
+  notes: Pending Stage 3 independent-validator adversarial audit after Remote Agent
+    extraction.
