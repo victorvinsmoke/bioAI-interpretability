@@ -20,7 +20,9 @@ reproduce_command:
 metrics_file: metrics.json
 artifacts:
 - path: metrics.json
-  sha256: b056a63e603de9b4ec3ef8b0d8c608b1619b806153f4dc457a57aa7a458b210b
+  sha256: 8c6f60c4b9a74944fce9cb1c1e2d61891d87b805d1f12bd026f8b47324dd2d7b
+- path: independent_validation.json
+  sha256: dd9dea9f60cf2b5a861d5e054ba82b500ea8bbfb3d353ff2001c28ae3cfdb9de
 controls:
 - control_type: homology_split
   passed: true
@@ -38,7 +40,7 @@ controls:
 - control_type: composition_null
   passed: true
   metric_name: val_primary_modality_mean_lift_over_composition_null
-  observed_value: 0.2469884
+  observed_value: 0.26025940000000003
   null_value: 0.0
   p_value: null
   details:
@@ -46,20 +48,20 @@ controls:
     - 0.387942
     - 0.507686
     - 0.251218
-    - 0.014085
+    - 0.08044
     - 0.074011
 - control_type: random_weights
   passed: true
   metric_name: val_primary_modality_mean_lift_over_random_weights
-  observed_value: 0.19821260000000002
+  observed_value: 0.2117018
   null_value: 0.0
   p_value: null
   details:
     per_level_lifts:
     - 0.821437
     - 0.059292
-    - 0.018035
-    - 0.0
+    - 0.018034
+    - 0.067447
     - 0.092299
 - control_type: label_shuffle
   passed: true
@@ -72,7 +74,7 @@ controls:
 - control_type: prior_baseline
   passed: true
   metric_name: val_primary_modality_mean_brier_skill
-  observed_value: 0.5279153333333333
+  observed_value: 0.45416833333333334
   null_value: 0.0
   p_value: null
   details:
@@ -86,9 +88,10 @@ data_provenance:
   is_public_real_data: true
   license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
   sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
-  notes: Homology-disjoint 733-protein multimodal corpus.
+  notes: Homology-disjoint 733-protein multimodal corpus (cache digests recorded in
+    metrics.json).
 independent_validation:
-  performed: false
+  performed: true
   validator_role: independent_validator
-  notes: Pending Stage 3 independent-validator adversarial audit after Remote Agent
-    extraction.
+  notes: Verified across fresh seeds [137, 2027] and adversarial confounder/subset
+    perturbations (verdict_invariant=True).

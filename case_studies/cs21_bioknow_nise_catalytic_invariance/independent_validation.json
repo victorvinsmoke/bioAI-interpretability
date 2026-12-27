@@ -1,0 +1,44 @@
+{
+  "audited_at_utc": "2026-12-27T18:02:32.645438+00:00",
+  "case_study_id": "cs21_bioknow_nise_catalytic_invariance",
+  "fresh_seed_replications": {
+    "137": {
+      "primary_metric": 0.689882,
+      "selected_model": "esm2_t6_8m",
+      "selected_readout": "active_site_mean",
+      "triggered_criteria": [
+        "val_cross_fold_auroc_lift_over_random_weights",
+        "val_cross_fold_auroc_lift_over_composition_null",
+        "val_prior_baseline_brier_skill"
+      ],
+      "val_ec_label_shuffle_q_fdr": 0.001665
+    },
+    "2027": {
+      "primary_metric": 0.689882,
+      "selected_model": "esm2_t6_8m",
+      "selected_readout": "active_site_mean",
+      "triggered_criteria": [
+        "val_cross_fold_auroc_lift_over_random_weights",
+        "val_cross_fold_auroc_lift_over_composition_null",
+        "val_prior_baseline_brier_skill"
+      ],
+      "val_ec_label_shuffle_q_fdr": 0.001665
+    }
+  },
+  "mcsa_curated_validation_pairs_only": {
+    "composition_null_val_auroc": 0.815278,
+    "n_val_pairs": 3,
+    "selected_model": "esm2_t6_8m",
+    "val_auroc": 0.545833
+  },
+  "strict_exploration_ec_exclusion": {
+    "excluded_exploration_ecs": [
+      "1.5.1.3",
+      "1.1.1.51"
+    ],
+    "selected_model": "ankh_base",
+    "selected_readout": "chain_mean",
+    "val_auroc": 0.499143
+  },
+  "verdict_invariant_across_seeds": true
+}

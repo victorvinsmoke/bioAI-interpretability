@@ -2,10 +2,10 @@ rejected_hypotheses:
 - case_study_id: cs20_bioknow_five_level_abstraction
   hypothesis_id: h20_five_level_abstraction_hierarchy
   falsified_by_criterion: val_plm_depth_order_spearman_rho_l2_l5
-  observed_value: -0.429099
+  observed_value: -0.1
   threshold: 0.0
-  recorded_at: '2026-12-27T15:13:55.660374+00:00'
-  summary: 'val_plm_depth_order_spearman_rho_l2_l5=-0.429099 triggered le 0.0: If
+  recorded_at: '2026-12-27T17:59:18.396601+00:00'
+  summary: 'val_plm_depth_order_spearman_rho_l2_l5=-0.100000 triggered le 0.0: If
     mean Spearman rank correlation rho between abstraction level rank (L2->L3->L4->L5)
     and normalized optimal layer depth d* = l*/L across multi-layer protein LMs (ESM2-8M,
     Ankh-base) on blinded validation is <= 0.0, biological abstraction does not organize

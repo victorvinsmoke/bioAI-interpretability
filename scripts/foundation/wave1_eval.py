@@ -69,7 +69,6 @@ from bioai_interp.controls import (  # noqa: E402
     composition_confounder_null,
     evaluate_prior_baseline,
     make_rng,
-    permutation_test,
     verify_homology_disjoint_split,
 )
 from bioai_interp.protocol import find_repo_root, verify_protocol_integrity  # noqa: E402
@@ -134,11 +133,12 @@ BLOCK_B_PURGED_FALSE_POSITIVE_EC4: tuple[str, ...] = (
 BLOCK_C_PRE_AI_CUTOFF_DATE: str = "2022-06-01"
 _ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 BLOCK_C_AI_DESIGN_REGEX = re.compile(
-    r"\b("
-    r"proteinmpnn|ligandmpnn|mpnn|rfdiffusion|rf_diffusion|hallucinat\w*|"
-    r"alphafold|af2|esmfold|esm-?if\w*|esm2|bindcraft|inpainting|trrosetta|"
+    r"(?<![A-Za-z0-9])("
+    r"proteinmpnn|ligandmpnn|mpnn|rfdiffusion|rf_diffusion|hallucinat[A-Za-z]*|"
+    r"alphafold|af[23]|esmfold|esm-?if[A-Za-z0-9]*|esm[23]|bindcraft|inpainting|"
+    r"trrosetta|rosettafold|chroma|evodiff|progen|frameflow|foldflow|"
     r"deep\s+learning|neural\s+network|diffusion\s+model|ai-?designed|machine\s+learning"
-    r")\b",
+    r")\d*(?![A-Za-z])",
     flags=re.IGNORECASE,
 )
 BLOCK_C_PHYSICS_EXPLICIT_REGEX = re.compile(
@@ -157,6 +157,23 @@ RIDGE_ALPHAS: tuple[float, ...] = (1e-2, 1e-1, 1.0, 1e1, 1e2, 1e3, 1e4)
 def derive_seed(base_seed: int, tag: str) -> int:
     """Derive a cross-process deterministic 32-bit seed using CRC32 (never salted hash())."""
     return (int(base_seed) + zlib.crc32(tag.encode("utf-8"))) & 0xFFFFFFFF
+
+
+def deterministic_k_matched_indices(
+    non_active_indices: list[int],
+    k: int,
+    protein_id: str,
+    seed: int = DEFAULT_SEED,
+) -> list[int]:
+    """Deterministically sample up to `k` disjoint non-active residue indices (matches extractor)."""
+    if k <= 0 or not non_active_indices:
+        return []
+    if len(non_active_indices) <= k:
+        return list(non_active_indices)
+    sub_seed = (int(seed) ^ zlib.crc32(protein_id.encode("utf-8"))) & 0xFFFFFFFF
+    rng = np.random.default_rng(sub_seed)
+    chosen = rng.choice(len(non_active_indices), size=k, replace=False)
+    return [non_active_indices[int(i)] for i in sorted(chosen)]
 
 
 def canonical_fold_pair_key(cath_t_a: str, cath_t_b: str) -> tuple[str, str]:
@@ -842,29 +859,43 @@ def evaluate_cs20(
         depths = pre["layer_depths"]
         results_grid[mk] = {"modality": MODEL_MODALITIES.get(mk, "unknown"), "levels": {}}
 
-        def _eval_level_at_layer(cond_obj: dict[str, Any], lvl: int, layer_i: int) -> tuple[float, float, float, np.ndarray, np.ndarray]:
-            """Return (cv_score_exp, val_score, brier_skill, y_val_for_perm, pred_val_for_perm)."""
+        def _eval_level_at_layer(
+            cond_obj: dict[str, Any], lvl: int, layer_i: int
+        ) -> tuple[float, float, float, Any]:
+            """Return (cv_score_exp, val_score, brier_skill, perm_draw_fn)."""
             X_e = cond_obj["chain_mean"][exp_idx, layer_i, :]
             X_v = cond_obj["chain_mean"][val_idx, layer_i, :]
             if lvl == 1:
                 p_gc, _, cv_gc = svd_ridge_fit_predict(X_e, y_l1_gc_exp, X_v, exp_groups)
                 p_gc3, _, cv_gc3 = svd_ridge_fit_predict(X_e, y_l1_gc3_exp, X_v, exp_groups)
-                return 0.5 * (cv_gc + cv_gc3), 0.5 * (r2_score(y_l1_gc_val, p_gc) + r2_score(y_l1_gc3_val, p_gc3)), 0.0, y_l1_gc3_val, p_gc3
+                val_l1 = 0.5 * (r2_score(y_l1_gc_val, p_gc) + r2_score(y_l1_gc3_val, p_gc3))
+
+                def _draw_l1(rng: np.random.Generator, _pgc: np.ndarray = p_gc, _pgc3: np.ndarray = p_gc3) -> float:
+                    perm = rng.permutation(len(y_l1_gc_val))
+                    return 0.5 * (r2_score(y_l1_gc_val[perm], _pgc) + r2_score(y_l1_gc3_val[perm], _pgc3))
+
+                return 0.5 * (cv_gc + cv_gc3), val_l1, 0.0, _draw_l1
             if lvl == 2:
                 cvs, vals = [], []
-                last_p = np.zeros_like(y_l2_val["mean_rsa"])
+                preds_l2: dict[str, np.ndarray] = {}
                 for t in ("helix_frac", "sheet_frac", "mean_rsa"):
                     p_t, _, cv_t = svd_ridge_fit_predict(X_e, y_l2_exp[t], X_v, exp_groups)
                     cvs.append(cv_t)
                     vals.append(r2_score(y_l2_val[t], p_t))
-                    last_p = p_t
-                return float(np.mean(cvs)), float(np.mean(vals)), 0.0, y_l2_val["mean_rsa"], last_p
+                    preds_l2[t] = p_t
+
+                def _draw_l2(rng: np.random.Generator, _pr: dict[str, np.ndarray] = preds_l2) -> float:
+                    perm = rng.permutation(len(val_rows))
+                    return float(np.mean([r2_score(y_l2_val[t][perm], _pr[t]) for t in ("helix_frac", "sheet_frac", "mean_rsa")]))
+
+                return float(np.mean(cvs)), float(np.mean(vals)), 0.0, _draw_l2
             if lvl == 3:
                 probs, _, cv_c = multinomial_fit_predict(
                     X_e[l3_c_exp_m], y_l3_c_exp, X_v[l3_c_val_m],
                     [g for g, m in zip(exp_groups, l3_c_exp_m, strict=False) if m], n_classes=3,
                 )
-                f1_c = macro_f1_score(y_l3_c_val, np.argmax(probs, axis=1), 3)
+                pred_c_cls = np.argmax(probs, axis=1)
+                f1_c = macro_f1_score(y_l3_c_val, pred_c_cls, 3)
                 priors = np.bincount(y_l3_c_exp, minlength=3).astype(np.float64)
                 priors /= float(np.sum(priors))
                 bss_c = multiclass_brier_skill(y_l3_c_val, probs, priors)
@@ -872,16 +903,34 @@ def evaluate_cs20(
                 p_lrc, _, cv_lrc = svd_ridge_fit_predict(X_e, y_l3_lrc_exp, X_v, exp_groups)
                 cv_tot = 0.5 * (cv_c + 0.5 * (cv_rco + cv_lrc))
                 val_tot = 0.5 * (f1_c + 0.5 * (r2_score(y_l3_rco_val, p_rco) + r2_score(y_l3_lrc_val, p_lrc)))
-                return cv_tot, val_tot, bss_c, y_l3_rco_val, p_rco
+
+                def _draw_l3(
+                    rng: np.random.Generator,
+                    _pc: np.ndarray = pred_c_cls,
+                    _prco: np.ndarray = p_rco,
+                    _plrc: np.ndarray = p_lrc,
+                ) -> float:
+                    perm_c = rng.permutation(len(y_l3_c_val))
+                    perm_r = rng.permutation(len(y_l3_rco_val))
+                    f1_n = macro_f1_score(y_l3_c_val[perm_c], _pc, 3)
+                    return 0.5 * (f1_n + 0.5 * (r2_score(y_l3_rco_val[perm_r], _prco) + r2_score(y_l3_lrc_val[perm_r], _plrc)))
+
+                return cv_tot, val_tot, bss_c, _draw_l3
             if lvl == 4:
                 as_e = [i for i in exp_idx if cond_obj["active_site_valid_mask"][i]]
                 as_v = [i for i in val_idx if cond_obj["active_site_valid_mask"][i]]
                 if len(as_e) < 6 or len(as_v) < 6:
-                    return 0.5, 0.5, 0.0, np.array([0, 1]), np.array([0.5, 0.5])
+                    return 0.5, 0.5, 0.0, lambda _rng: 0.5
+
+                non_source = (
+                    cond_obj["non_active_k_matched_mean"]
+                    if cond_obj.get("non_active_k_matched_mean") is not None
+                    else cond_obj["non_active_mean"]
+                )
 
                 def _paired_l4(idxs: list[int]) -> tuple[np.ndarray, np.ndarray, list[str]]:
                     act_m = cond_obj["active_site_mean"][idxs, layer_i, :]
-                    non_m = cond_obj["non_active_mean"][idxs, layer_i, :]
+                    non_m = non_source[idxs, layer_i, :]
                     act_m = act_m / np.maximum(np.linalg.norm(act_m, axis=1, keepdims=True), 1e-8)
                     non_m = non_m / np.maximum(np.linalg.norm(non_m, axis=1, keepdims=True), 1e-8)
                     X_p = np.vstack([act_m, non_m])
@@ -893,7 +942,14 @@ def evaluate_cs20(
                 X4_v, y4_v, _ = _paired_l4(as_v)
                 p4_v, _, cv4 = binary_logistic_fit_predict(X4_e, y4_e, X4_v, g4_e)
                 pb4 = evaluate_prior_baseline(y4_v, p4_v)
-                return cv4, auroc_score(y4_v, p4_v), float(pb4.observed_value), y4_v, p4_v
+                m_v = len(as_v)
+
+                def _draw_l4(rng: np.random.Generator, _p4: np.ndarray = p4_v, _m: int = m_v) -> float:
+                    flips = rng.integers(0, 2, size=_m, dtype=np.int64)
+                    y_null = np.concatenate([1 - flips, flips])
+                    return auroc_score(y_null, _p4)
+
+                return cv4, auroc_score(y4_v, p4_v), float(pb4.observed_value), _draw_l4
             # lvl == 5
             p_enz, _, cv_enz = binary_logistic_fit_predict(X_e, y_l5_enz_exp, X_v, exp_groups)
             pb_enz = evaluate_prior_baseline(y_l5_enz_val, p_enz)
@@ -908,11 +964,30 @@ def evaluate_cs20(
                     [g for g, m in zip(exp_groups, ec_e_m, strict=False) if m],
                     n_classes=len(valid_ec_classes),
                 )
-                f1_ec = macro_f1_score(y_ec_v, np.argmax(p_ec, axis=1), len(valid_ec_classes))
-                return 0.5 * (cv_enz + cv_ec), 0.5 * (auroc_enz + f1_ec), float(pb_enz.observed_value), y_l5_enz_val, p_enz
-            return cv_enz, auroc_enz, float(pb_enz.observed_value), y_l5_enz_val, p_enz
+                pred_ec_cls = np.argmax(p_ec, axis=1)
+                n_ec_cls = len(valid_ec_classes)
+                f1_ec = macro_f1_score(y_ec_v, pred_ec_cls, n_ec_cls)
 
-        # Compute L4 subset AA composition null strictly on this model's active_site_valid_mask
+                def _draw_l5(
+                    rng: np.random.Generator,
+                    _penz: np.ndarray = p_enz,
+                    _yec: np.ndarray = y_ec_v,
+                    _pec: np.ndarray = pred_ec_cls,
+                    _nec: int = n_ec_cls,
+                ) -> float:
+                    perm_e = rng.permutation(len(y_l5_enz_val))
+                    perm_c = rng.permutation(len(_yec))
+                    return 0.5 * (auroc_score(y_l5_enz_val[perm_e], _penz) + macro_f1_score(_yec[perm_c], _pec, _nec))
+
+                return 0.5 * (cv_enz + cv_ec), 0.5 * (auroc_enz + f1_ec), float(pb_enz.observed_value), _draw_l5
+
+            def _draw_l5_bin(rng: np.random.Generator, _penz: np.ndarray = p_enz) -> float:
+                perm_e = rng.permutation(len(y_l5_enz_val))
+                return auroc_score(y_l5_enz_val[perm_e], _penz)
+
+            return cv_enz, auroc_enz, float(pb_enz.observed_value), _draw_l5_bin
+
+        # Compute k-matched L4 subset AA composition null strictly on this model's active_site_valid_mask
         as_e_m = [i for i in exp_idx if pre["active_site_valid_mask"][i]]
         as_v_m = [i for i in val_idx if pre["active_site_valid_mask"][i]]
         if len(as_e_m) >= 6 and len(as_v_m) >= 6:
@@ -923,7 +998,8 @@ def evaluate_cs20(
                     L = len(seq)
                     act0 = [int(p) - 1 for p in rows[idx]["active_site_positions"].split(";") if p.strip() and 1 <= int(p) <= L]
                     act_set = set(act0)
-                    non0 = [p0 for p0 in range(L) if p0 not in act_set]
+                    non0_all = [p0 for p0 in range(L) if p0 not in act_set]
+                    non0 = deterministic_k_matched_indices(non0_all, len(act0), rows[idx]["protein_id"], seed=seed)
                     feats.append(build_subset_aa_composition(seq, act0))
                     ys.append(1)
                     gs.append(rows[idx]["homology_cluster_id"])
@@ -943,22 +1019,19 @@ def evaluate_cs20(
 
         for lvl in (1, 2, 3, 4, 5):
             layer_cvs = []
+            layer_vals = []
+            layer_evals = []
             for li in range(n_layers):
-                cv_s, _, _, _, _ = _eval_level_at_layer(pre, lvl, li)
-                layer_cvs.append(cv_s)
+                ev_li = _eval_level_at_layer(pre, lvl, li)
+                layer_cvs.append(ev_li[0])
+                layer_vals.append(ev_li[1])
+                layer_evals.append(ev_li)
             best_li = int(np.argmax(layer_cvs))
-            _, val_s, bss, y_perm, pred_perm = _eval_level_at_layer(pre, lvl, best_li)
-            _, rnd_s, _, _, _ = _eval_level_at_layer(rnd, lvl, best_li)
-            score_fn = auroc_score if lvl in (4, 5) else r2_score
-            perm_res = permutation_test(
-                y_perm,
-                pred_perm,
-                score_fn,
-                n_permutations=n_permutations,
-                seed=derive_seed(seed, f"cs20_{mk}_L{lvl}"),
-                metric_name=f"cs20_{mk}_L{lvl}",
-            )
-            p_val = float(perm_res.p_value if perm_res.p_value is not None else 1.0)
+            _, val_s, bss, draw_fn = layer_evals[best_li]
+            _, rnd_s, _, _ = _eval_level_at_layer(rnd, lvl, best_li)
+            perm_rng = make_rng(derive_seed(seed, f"cs20_{mk}_L{lvl}"))
+            null_draws = np.array([draw_fn(perm_rng) for _ in range(n_permutations)], dtype=np.float64)
+            p_val = float((1 + int(np.sum(null_draws >= val_s))) / (n_permutations + 1))
             shuffle_p_records.append((mk, lvl, p_val))
             brier_skills[(mk, lvl)] = bss
             results_grid[mk]["levels"][f"L{lvl}"] = {
@@ -972,6 +1045,8 @@ def evaluate_cs20(
                 "lift_over_random_weights": round(float(val_s - rnd_s), 6),
                 "label_shuffle_p": round(p_val, 6),
                 "brier_skill": round(float(bss), 6),
+                "layer_exp_cv_curve": [round(float(x), 6) for x in layer_cvs],
+                "layer_val_curve": [round(float(x), 6) for x in layer_vals],
             }
 
     # Benjamini-Hochberg FDR across entire (model x level) sweep
@@ -1084,11 +1159,95 @@ def evaluate_cs20(
     return metrics, controls
 
 
-def _centered_cosine_matrix(X: np.ndarray, mu: np.ndarray) -> np.ndarray:
-    Xc = X - mu[None, :]
-    norms = np.maximum(np.linalg.norm(Xc, axis=1, keepdims=True), 1e-8)
-    Xn = Xc / norms
+def _unit_normalize_rows(X: np.ndarray) -> np.ndarray:
+    """Scale-invariant row L2 normalization protecting Pre-LN residual streams from norm anisotropy."""
+    norms = np.maximum(np.linalg.norm(X, axis=1, keepdims=True), 1e-8)
+    return X / norms
+
+
+def _centered_cosine_matrix(X: np.ndarray, mu_unit: np.ndarray) -> np.ndarray:
+    """Compute centered cosine similarity on unit-normalized embeddings (immune to scalar norm drift)."""
+    Xu = _unit_normalize_rows(X)
+    Xc = Xu - mu_unit[None, :]
+    Xn = _unit_normalize_rows(Xc)
     return Xn @ Xn.T
+
+
+def _ec_node_label_shuffle_p(
+    rows: list[dict[str, str]],
+    b_pool: list[int],
+    sim_b: np.ndarray,
+    observed_auroc: float,
+    *,
+    n_permutations: int,
+    seed: int,
+) -> float:
+    """Exact Monte Carlo enzyme-level EC label_shuffle test (eliminates dyadic edge pseudoreplication)."""
+    n_b = len(b_pool)
+    if n_b < 4 or n_permutations < 1:
+        return 1.0
+    ec_arr = np.array([rows[i]["ec_number"] for i in b_pool], dtype=object)
+    if len(set(ec_arr.tolist())) < 2:
+        return 1.0
+    cath_t_sets = [{t for t in rows[i]["cath_all_t"].split(";") if t} for i in b_pool]
+    pdb_ids = [rows[i]["pdb_id"] for i in b_pool]
+    hcomps = [rows[i]["homology_cluster_id"] for i in b_pool]
+    fp_keys = [
+        [canonical_fold_pair_key(rows[u]["cath_t"], rows[v]["cath_t"]) for v in b_pool]
+        for u in b_pool
+    ]
+
+    # Precompute LOFO eligible mask (distinct PDB + disjoint CATH-T) and positive NISE eligible mask (+ disjoint HCOMP)
+    lofo_elig = np.zeros((n_b, n_b), dtype=bool)
+    pos_elig = np.zeros((n_b, n_b), dtype=bool)
+    for u in range(n_b):
+        for v in range(u + 1, n_b):
+            if pdb_ids[u] != pdb_ids[v] and cath_t_sets[u].isdisjoint(cath_t_sets[v]):
+                lofo_elig[u, v] = lofo_elig[v, u] = True
+                if hcomps[u] != hcomps[v]:
+                    pos_elig[u, v] = True
+
+    rng = make_rng(seed)
+    extreme = 0
+    for _ in range(n_permutations):
+        perm_ec = ec_arr[rng.permutation(n_b)]
+        same_ec = perm_ec[:, None] == perm_ec[None, :]
+        us, vs = np.where(pos_elig & same_ec)
+        if us.size == 0:
+            null_auc = 0.5
+        else:
+            ecs_by_fp: dict[tuple[str, str], set[str]] = defaultdict(set)
+            cnt_by_ec_fp: Counter[tuple[str, tuple[str, str]]] = Counter()
+            p_keys: list[tuple[str, tuple[str, str]]] = []
+            p_aucs = np.empty(us.size, dtype=np.float64)
+            for idx_p in range(us.size):
+                u = int(us[idx_p])
+                v = int(vs[idx_p])
+                ec_str = str(perm_ec[u])
+                fp = fp_keys[u][v]
+                ecs_by_fp[fp].add(ec_str)
+                cnt_by_ec_fp[(ec_str, fp)] += 1
+                p_keys.append((ec_str, fp))
+
+                s_uv = float(sim_b[u, v])
+                side_aucs = []
+                for q, partner in ((u, v), (v, u)):
+                    neg_m = lofo_elig[q] & (~same_ec[q])
+                    neg_m[partner] = False
+                    if np.any(neg_m):
+                        neg_s = sim_b[q, neg_m]
+                        side_aucs.append(float(np.mean((s_uv > neg_s) + 0.5 * (s_uv == neg_s))))
+                p_aucs[idx_p] = 0.5 * (side_aucs[0] + side_aucs[1]) if len(side_aucs) == 2 else (
+                    side_aucs[0] if side_aucs else 0.5
+                )
+            raw_w = np.array(
+                [1.0 / (len(ecs_by_fp[fp]) * cnt_by_ec_fp[(ec_s, fp)]) for ec_s, fp in p_keys],
+                dtype=np.float64,
+            )
+            null_auc = float(np.sum((raw_w / float(np.sum(raw_w))) * p_aucs))
+        if null_auc >= observed_auroc:
+            extreme += 1
+    return float((1 + extreme) / (n_permutations + 1))
 
 
 def evaluate_cs21(
@@ -1108,9 +1267,24 @@ def evaluate_cs21(
 
     all_pairs = list(splits_data["convergent_nise_pairs"])
     exp_a_idx = [i for i, r in enumerate(rows) if r["block"] == "natural_triplets" and r["split"] == "exploration"]
+    exp_a_act = [i for i in exp_a_idx if int(rows[i]["n_active_sites"]) > 0]
+
     C_prot_all = build_protein_composition_matrix(rows, include_gc=False)
     mu_c_exp, sd_c_exp = fit_standardizer(C_prot_all[exp_a_idx])
     C_std_all = apply_standardizer(C_prot_all, mu_c_exp, sd_c_exp)
+
+    C_pocket_raw = np.zeros((len(rows), 23), dtype=np.float64)
+    pocket_mask_all = np.zeros(len(rows), dtype=bool)
+    for i, r in enumerate(rows):
+        seq = r["protein_seq"].strip().upper()
+        L = len(seq)
+        act0 = [int(p) - 1 for p in r["active_site_positions"].split(";") if p.strip() and 1 <= int(p) <= L]
+        if act0:
+            C_pocket_raw[i] = build_subset_aa_composition(seq, act0)
+            pocket_mask_all[i] = True
+    mu_p_exp, sd_p_exp = fit_standardizer(C_pocket_raw[exp_a_act] if exp_a_act else C_pocket_raw)
+    C_pocket_std = apply_standardizer(C_pocket_raw, mu_p_exp, sd_p_exp)
+    C_joint_std = np.hstack([C_std_all, C_pocket_std])
 
     def _score_embeddings_on_split(
         H_all: np.ndarray,
@@ -1127,7 +1301,17 @@ def evaluate_cs21(
             and (subset_ecs is None or p["ec_number"] in subset_ecs)
         ]
         if not pairs:
-            return {"auroc": 0.5, "cos_margin": 0.0, "n_pairs": 0, "fp_aurocs": {}, "pair_y": [], "pair_s": []}
+            return {
+                "auroc": 0.5,
+                "cos_margin": 0.0,
+                "n_pairs": 0,
+                "fp_aurocs": {},
+                "pair_y": [],
+                "pair_s": [],
+                "pair_groups": [],
+                "b_pool": [],
+                "sim_b": np.zeros((0, 0), dtype=np.float64),
+            }
         weights = compute_hierarchical_fold_pair_weights(pairs)
 
         # Same-split Block B valid pool for LOFO (strictly by disjoint cath_all_t + pdb_id, NOT HCOMP!)
@@ -1142,6 +1326,8 @@ def evaluate_cs21(
         all_needed = sorted(set(b_pool) | set(ab_pool))
         loc = {g_i: k for k, g_i in enumerate(all_needed)}
         sim = _centered_cosine_matrix(H_all[all_needed], mu_center)
+        b_locs = np.array([loc[i] for i in b_pool], dtype=np.int64)
+        sim_b = sim[np.ix_(b_locs, b_locs)]
 
         cath_t_sets = {i: {t for t in rows[i]["cath_all_t"].split(";") if t} for i in all_needed}
         pair_aurocs = np.zeros(len(pairs), dtype=np.float64)
@@ -1152,6 +1338,7 @@ def evaluate_cs21(
 
         pooled_y: list[int] = []
         pooled_s: list[float] = []
+        pooled_g: list[str] = []
 
         for p_i, p in enumerate(pairs):
             ia = pid_to_idx[p["protein_id_a"]]
@@ -1193,13 +1380,14 @@ def evaluate_cs21(
                 pair_same_t_neg.append(s_ab - float(np.mean(same_t_vals)))
                 pair_same_t_w.append(float(weights[p_i]))
 
-        # Pooled pair matrix for calibrated Brier skill score
+        # Pooled pair matrix for calibrated Brier skill score (grouped by anchor EC to avoid CV leakage)
         for u_pos, u in enumerate(b_pool):
             for v in b_pool[u_pos + 1 :]:
                 if rows[u]["pdb_id"] == rows[v]["pdb_id"] or not cath_t_sets[u].isdisjoint(cath_t_sets[v]):
                     continue
                 pooled_y.append(1 if rows[u]["ec_number"] == rows[v]["ec_number"] else 0)
                 pooled_s.append(float(sim[loc[u], loc[v]]))
+                pooled_g.append(str(rows[u]["ec_number"]))
 
         # Pooled same-T fallback if matched subset is empty
         if pair_same_t_neg:
@@ -1219,12 +1407,40 @@ def evaluate_cs21(
             "fp_aurocs": fp_agg,
             "pair_y": pooled_y,
             "pair_s": pooled_s,
+            "pair_groups": pooled_g,
+            "b_pool": b_pool,
+            "sim_b": sim_b,
         }
 
-    # Composition-null baseline on validation
-    comp_val_res = _score_embeddings_on_split(
-        C_std_all, np.ones(len(rows), dtype=bool), np.zeros(C_std_all.shape[1]), "validation"
-    )
+    def _comp_auroc_for_mask_and_readout(vmask: np.ndarray, readout: str) -> float:
+        valid_c_exp = [i for i in exp_a_idx if vmask[i]]
+        mu_chain_u = (
+            np.mean(_unit_normalize_rows(C_std_all[valid_c_exp]), axis=0)
+            if valid_c_exp
+            else np.zeros(C_std_all.shape[1])
+        )
+        chain_auc = _score_embeddings_on_split(C_std_all, vmask, mu_chain_u, "validation")["auroc"]
+        if readout != "active_site_mean":
+            return float(chain_auc)
+        pmask = vmask & pocket_mask_all
+        valid_p_exp = [i for i in exp_a_act if pmask[i]]
+        mu_pock_u = (
+            np.mean(_unit_normalize_rows(C_pocket_std[valid_p_exp]), axis=0)
+            if valid_p_exp
+            else np.zeros(C_pocket_std.shape[1])
+        )
+        mu_joint_u = (
+            np.mean(_unit_normalize_rows(C_joint_std[valid_p_exp]), axis=0)
+            if valid_p_exp
+            else np.zeros(C_joint_std.shape[1])
+        )
+        pock_auc = _score_embeddings_on_split(C_pocket_std, pmask, mu_pock_u, "validation")["auroc"]
+        joint_auc = _score_embeddings_on_split(C_joint_std, pmask, mu_joint_u, "validation")["auroc"]
+        return float(max(chain_auc, pock_auc, joint_auc))
+
+    all_true_mask = np.ones(len(rows), dtype=bool)
+    comp_chain_full_auroc = _comp_auroc_for_mask_and_readout(all_true_mask, "chain_mean")
+    comp_active_full_auroc = _comp_auroc_for_mask_and_readout(all_true_mask, "active_site_mean")
 
     per_model: dict[str, Any] = {}
     shuffle_ps: list[tuple[str, str, float]] = []
@@ -1242,14 +1458,16 @@ def evaluate_cs21(
             valid_exp_a = [i for i in exp_a_idx if vmask[i]]
             if not valid_exp_a:
                 continue
-            # Select best layer strictly on exploration Block B
+            comp_matched_auroc = _comp_auroc_for_mask_and_readout(vmask, readout)
+
+            # Select best layer strictly on exploration Block B (scale-invariant unit centering)
             exp_scores = []
             for li in range(n_layers):
                 H_l = pre[readout][:, li, :]
-                mu_exp = np.mean(H_l[valid_exp_a], axis=0)
-                if not np.isfinite(mu_exp).all():
+                if not np.isfinite(H_l[valid_exp_a]).all():
                     exp_scores.append(0.5)
                     continue
+                mu_exp = np.mean(_unit_normalize_rows(H_l[valid_exp_a]), axis=0)
                 res_e = _score_embeddings_on_split(H_l, vmask, mu_exp, "exploration")
                 exp_scores.append(res_e["auroc"])
             best_li = int(np.argmax(exp_scores))
@@ -1257,7 +1475,7 @@ def evaluate_cs21(
 
             # Lock-evaluate on blind validation
             H_pre = pre[readout][:, best_li, :]
-            mu_pre = np.mean(H_pre[valid_exp_a], axis=0)
+            mu_pre = np.mean(_unit_normalize_rows(H_pre[valid_exp_a]), axis=0)
             res_exp_best = _score_embeddings_on_split(H_pre, vmask, mu_pre, "exploration")
             res_val = _score_embeddings_on_split(H_pre, vmask, mu_pre, "validation")
             res_clean12 = _score_embeddings_on_split(
@@ -1265,35 +1483,31 @@ def evaluate_cs21(
             )
 
             H_rnd = rnd[readout][:, best_li, :]
-            mu_rnd = np.mean(H_rnd[valid_exp_a], axis=0)
+            mu_rnd = np.mean(_unit_normalize_rows(H_rnd[valid_exp_a]), axis=0)
             res_rnd = _score_embeddings_on_split(H_rnd, vmask, mu_rnd, "validation")
 
-            # 1D logistic calibrator fit on exploration -> locked Brier skill on validation
+            # 1D logistic calibrator fit on exploration (EC-grouped CV) -> locked Brier skill on validation
             if len(set(res_exp_best["pair_y"])) >= 2 and len(set(res_val["pair_y"])) >= 2:
                 cal_probs, _, _ = binary_logistic_fit_predict(
                     np.asarray(res_exp_best["pair_s"], dtype=np.float64)[:, None],
                     np.asarray(res_exp_best["pair_y"], dtype=np.int64),
                     np.asarray(res_val["pair_s"], dtype=np.float64)[:, None],
-                    [str(i) for i in range(len(res_exp_best["pair_y"]))],
+                    res_exp_best["pair_groups"],
                 )
                 pb_res = evaluate_prior_baseline(res_val["pair_y"], cal_probs)
                 bss = float(pb_res.observed_value)
             else:
                 bss = 0.0
 
-            # Exact Monte Carlo label_shuffle on pooled validation pairs
-            if len(set(res_val["pair_y"])) >= 2:
-                perm_r = permutation_test(
-                    res_val["pair_y"],
-                    res_val["pair_s"],
-                    auroc_score,
-                    n_permutations=n_permutations,
-                    seed=derive_seed(seed, f"cs21_{mk}_{readout}"),
-                    metric_name=f"cs21_{mk}_{readout}_auroc",
-                )
-                p_shuf = float(perm_r.p_value if perm_r.p_value is not None else 1.0)
-            else:
-                p_shuf = 1.0
+            # Exact Monte Carlo enzyme-level EC label_shuffle on validation Block B
+            p_shuf = _ec_node_label_shuffle_p(
+                rows,
+                res_val["b_pool"],
+                res_val["sim_b"],
+                res_val["auroc"],
+                n_permutations=n_permutations,
+                seed=derive_seed(seed, f"cs21_{mk}_{readout}"),
+            )
             shuffle_ps.append((mk, readout, p_shuf))
 
             # Random-weights test at independent unique fold-pair level
@@ -1318,8 +1532,9 @@ def evaluate_cs21(
                 "val_clean12_auroc": round(res_clean12["auroc"], 6),
                 "val_clean12_cos_margin": round(res_clean12["cos_margin"], 6),
                 "val_random_weights_auroc": round(res_rnd["auroc"], 6),
+                "val_composition_null_auroc": round(comp_matched_auroc, 6),
                 "val_lift_over_random_weights": round(res_val["auroc"] - res_rnd["auroc"], 6),
-                "val_lift_over_composition_null": round(res_val["auroc"] - comp_val_res["auroc"], 6),
+                "val_lift_over_composition_null": round(res_val["auroc"] - comp_matched_auroc, 6),
                 "val_brier_skill": round(bss, 6),
                 "val_random_weights_p": round(rw_p, 6),
                 "val_label_shuffle_p": round(p_shuf, 6),
@@ -1336,6 +1551,7 @@ def evaluate_cs21(
     if best_key is None:
         raise RuntimeError("No model/readout produced valid Block B validation pairs for cs21.")
     top = per_model[best_key[0]][best_key[1]]
+    top_comp_null = float(top["val_composition_null_auroc"])
     metrics: dict[str, Any] = {
         "selected_model": best_key[0],
         "selected_readout": best_key[1],
@@ -1347,7 +1563,9 @@ def evaluate_cs21(
         "val_cross_fold_auroc_lift_over_composition_null": top["val_lift_over_composition_null"],
         "val_ec_label_shuffle_q_fdr": top["val_label_shuffle_q_fdr"],
         "val_prior_baseline_brier_skill": top["val_brier_skill"],
-        "composition_null_val_auroc": round(comp_val_res["auroc"], 6),
+        "composition_null_val_auroc": round(top_comp_null, 6),
+        "composition_null_chain_val_auroc": round(comp_chain_full_auroc, 6),
+        "composition_null_pocket_ceiling_val_auroc": round(comp_active_full_auroc, 6),
         "per_model_results": per_model,
     }
     controls = [
@@ -1365,7 +1583,7 @@ def evaluate_cs21(
             passed=(top["val_lift_over_composition_null"] > 0.05),
             metric_name="val_cross_fold_auroc_lift_over_composition_null",
             observed_value=top["val_auroc"],
-            null_value=comp_val_res["auroc"],
+            null_value=top_comp_null,
         ),
         ControlResult(
             control_type=ControlType.LABEL_SHUFFLE,
@@ -1546,6 +1764,18 @@ def evaluate_cs22(
     plm_rw_lift = float(np.mean(plm_vec - plm_rnd_vec))
     mean_nat_bss = float(np.mean(nat_brier_skills)) if nat_brier_skills else 0.0
 
+    era_breakdown: dict[str, dict[str, Any]] = {}
+    for st_name in sorted(set(pair_strata)):
+        st_m = np.array([s == st_name for s in pair_strata], dtype=bool)
+        st_cls = {cl for cl, m in zip(pair_clusters, st_m, strict=False) if m}
+        era_breakdown[st_name] = {
+            "n_pairs": int(np.sum(st_m)),
+            "n_clusters": len(st_cls),
+            "plm_mean_degradation": round(float(np.mean(plm_vec[st_m])), 6),
+            "mpnn_mean_degradation": round(float(np.mean(g3d_vec[st_m])), 6),
+            "plm_minus_3d_did": round(float(np.mean(did_vec[st_m])), 6),
+        }
+
     metrics: dict[str, Any] = {
         "val_plm_nat_minus_denovo_delta": round(plm_delta, 6),
         "val_plm_minus_3d_nat_minus_denovo_interaction": round(did_mean, 6),
@@ -1557,6 +1787,7 @@ def evaluate_cs22(
         "n_validation_pairs": len(val_pairs),
         "n_validation_clusters": len(cluster_did),
         "era_stratum_counts": dict(Counter(pair_strata)),
+        "era_stratum_breakdown": era_breakdown,
         "pre_ai_era_metadata_available": bool(np.any(pre_ai_mask)),
         "per_model_results": per_model,
     }
@@ -1600,6 +1831,36 @@ def evaluate_cs22(
 # ---------------------------------------------------------------------------
 
 
+def build_cache_provenance_summary(
+    cache: dict[str, dict[str, dict[str, Any]]],
+    *,
+    eligible_models: set[str] | None = None,
+) -> dict[str, dict[str, dict[str, Any]]]:
+    """Extract compact SHA-256 and checkpoint revision provenance for audited `.npz` caches."""
+    out: dict[str, dict[str, dict[str, Any]]] = {}
+    for mk, cond_map in sorted(cache.items()):
+        if eligible_models is not None and mk not in eligible_models:
+            continue
+        out[mk] = {}
+        for cond, entry in sorted(cond_map.items()):
+            meta = entry.get("metadata") or {}
+            rec: dict[str, Any] = {"npz_sha256": entry.get("sha256")}
+            for k in (
+                "model_id",
+                "resolved_commit_hash",
+                "checkpoint_sha256",
+                "extractor_version",
+                "n_valid",
+                "n_active_valid",
+                "n_truncated",
+                "rand_seed",
+            ):
+                if meta.get(k) is not None:
+                    rec[k] = meta[k]
+            out[mk][cond] = rec
+    return out
+
+
 def write_case_governance_outputs(
     case_key: str,
     case_dir: Path,
@@ -1615,6 +1876,7 @@ def write_case_governance_outputs(
     claim_scope: ClaimScope = ClaimScope.BIOLOGICAL_INFERENCE,
     cache_rel_path: str = "data/cache/wave1",
     extra_artifacts: list[ArtifactDigest] | None = None,
+    independent_validation: IndependentValidationRecord | None = None,
 ) -> dict[str, Any]:
     """Write metrics.json, evidence_bundle.yaml, claims.yaml, and rejected_hypotheses.yaml."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -1651,6 +1913,9 @@ def write_case_governance_outputs(
         )
         claims_list: list[ClaimRecord] = []
     elif all_controls_passed:
+        rej_stale = out_dir / "rejected_hypotheses.yaml"
+        if rej_stale.is_file():
+            rej_stale.unlink()
         prim_val = float(metrics[contract.primary_metric])
         claims_list = [
             ClaimRecord(
@@ -1681,6 +1946,11 @@ def write_case_governance_outputs(
     artifacts_list = [ArtifactDigest(path="metrics.json", sha256=metrics_sha)]
     if extra_artifacts:
         artifacts_list.extend(extra_artifacts)
+
+    ind_val_rec = independent_validation or IndependentValidationRecord(
+        performed=False,
+        notes="Pending Stage 3 independent-validator adversarial audit after Remote Agent extraction.",
+    )
 
     bundle = EvidenceBundle(
         case_study_id=contract.case_study_id,
@@ -1713,13 +1983,10 @@ def write_case_governance_outputs(
                 is_public_real_data=(claim_scope == ClaimScope.BIOLOGICAL_INFERENCE),
                 license="CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)",
                 sha256=manifest_sha256,
-                notes="Homology-disjoint 733-protein multimodal corpus.",
+                notes="Homology-disjoint 733-protein multimodal corpus (cache digests recorded in metrics.json).",
             )
         ],
-        independent_validation=IndependentValidationRecord(
-            performed=False,
-            notes="Pending Stage 3 independent-validator adversarial audit after Remote Agent extraction.",
-        ),
+        independent_validation=ind_val_rec,
     )
     (out_dir / "evidence_bundle.yaml").write_text(
         yaml.safe_dump(bundle.model_dump(mode="json"), sort_keys=False), encoding="utf-8"
@@ -1780,10 +2047,12 @@ def main(argv: list[str] | None = None) -> int:
         extra_artifacts: list[ArtifactDigest] = []
         if ck == "cs20":
             metrics, ctrls = evaluate_cs20(rows, cache, seed=args.seed, n_permutations=args.n_permutations)
+            metrics["representation_cache_provenance"] = build_cache_provenance_summary(cache)
         elif ck == "cs21":
             metrics, ctrls = evaluate_cs21(
                 rows, splits_data, cache, seed=args.seed, n_permutations=max(args.n_permutations, 1000)
             )
+            metrics["representation_cache_provenance"] = build_cache_provenance_summary(cache)
         else:
             block_c_pdbs = sorted({r["pdb_id"].upper() for r in rows if r["block"] == "denovo_folds"})
             snap_in_case = case_dir / BLOCK_C_ERA_SNAPSHOT_NAME
@@ -1801,6 +2070,10 @@ def main(argv: list[str] | None = None) -> int:
                     )
             metrics, ctrls = evaluate_cs22(
                 rows, splits_data, cache, rcsb_graphql_map=cs22_rcsb, seed=args.seed
+            )
+            cs22_eligible = {m for m in cache if MODEL_MODALITIES.get(m) in {"protein", "structure_3d"}}
+            metrics["representation_cache_provenance"] = build_cache_provenance_summary(
+                cache, eligible_models=cs22_eligible
             )
         summary = write_case_governance_outputs(
             ck,

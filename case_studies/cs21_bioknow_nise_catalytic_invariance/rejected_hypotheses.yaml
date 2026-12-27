@@ -1,62 +1,30 @@
 rejected_hypotheses:
 - case_study_id: cs21_bioknow_nise_catalytic_invariance
   hypothesis_id: h21_nise_cross_fold_catalytic_invariance
-  falsified_by_criterion: val_foldpair_weighted_cross_fold_auroc
-  observed_value: 0.561854
-  threshold: 0.6
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_foldpair_weighted_cross_fold_auroc=0.561854 triggered le 0.6: If unique-(CATH-T_i,
-    CATH-T_j)-fold-pair-weighted cross-topology same-EC retrieval AUROC on the 19
-    blinded validation EC-4 classes (59 NISE pairs; pooling/layer selected strictly
-    on exploration with AKR<->SDR fold-pair de-duplication) is <= 0.60, learned representations
-    fail to transfer catalytic identity across unrelated folds.'
-- case_study_id: cs21_bioknow_nise_catalytic_invariance
-  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
-  falsified_by_criterion: val_clean12_foldpair_weighted_cos_margin_ec_minus_fold
-  observed_value: -0.024538
-  threshold: 0.0
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_clean12_foldpair_weighted_cos_margin_ec_minus_fold=-0.024538 triggered
-    le 0.0: Sensitivity gate on the 12 Clean-Keep textbook NISE EC-4 validation classes:
-    if same-EC/different-fold cosine similarity does not exceed same-fold/different-EC
-    distractors (margin <= 0.0), catalytic invariance fails on textbook convergent
-    folds.'
-- case_study_id: cs21_bioknow_nise_catalytic_invariance
-  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
   falsified_by_criterion: val_cross_fold_auroc_lift_over_random_weights
-  observed_value: -0.131623
+  observed_value: 0.002223
   threshold: 0.05
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_cross_fold_auroc_lift_over_random_weights=-0.131623 triggered le 0.05:
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_cross_fold_auroc_lift_over_random_weights=0.002223 triggered le 0.05:
     If pretrained cross-fold AUROC lift over matched-architecture random_weights is
     <= 0.05 on blinded validation, catalytic clustering reflects architectural bias
     rather than pretrained biological representations.'
 - case_study_id: cs21_bioknow_nise_catalytic_invariance
   hypothesis_id: h21_nise_cross_fold_catalytic_invariance
   falsified_by_criterion: val_cross_fold_auroc_lift_over_composition_null
-  observed_value: -0.136098
+  observed_value: -0.019244
   threshold: 0.05
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_cross_fold_auroc_lift_over_composition_null=-0.136098 triggered le
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_cross_fold_auroc_lift_over_composition_null=-0.019244 triggered le
     0.05: If pretrained cross-fold AUROC lift over sequence/pocket AA composition_null
     features is <= 0.05 on blinded validation, same-EC pairing is confounded by shared
     catalytic residue or sequence composition frequencies.'
 - case_study_id: cs21_bioknow_nise_catalytic_invariance
   hypothesis_id: h21_nise_cross_fold_catalytic_invariance
-  falsified_by_criterion: val_ec_label_shuffle_q_fdr
-  observed_value: 0.171495
-  threshold: 0.05
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_ec_label_shuffle_q_fdr=0.171495 triggered ge 0.05: If Benjamini-Hochberg
-    FDR-adjusted exact Monte Carlo EC-class label_shuffle permutation q-value across
-    model-by-pooling sweeps is >= 0.05 on blinded validation, observed cross-fold
-    catalytic clustering cannot be distinguished from chance.'
-- case_study_id: cs21_bioknow_nise_catalytic_invariance
-  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
   falsified_by_criterion: val_prior_baseline_brier_skill
-  observed_value: -0.02165
+  observed_value: 0.004081
   threshold: 0.05
-  recorded_at: '2026-12-27T15:13:58.444510+00:00'
-  summary: 'val_prior_baseline_brier_skill=-0.021650 triggered lt 0.05: If calibrated
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_prior_baseline_brier_skill=0.004081 triggered lt 0.05: If calibrated
     NISE same-EC pair probability predictions achieve Brier skill score < 0.05 over
     prevalence priors on blinded validation, the detector fails prior_baseline calibration.'

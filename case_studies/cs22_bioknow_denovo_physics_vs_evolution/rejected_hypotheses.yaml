@@ -4,7 +4,7 @@ rejected_hypotheses:
   falsified_by_criterion: val_plm_nat_minus_denovo_lift_over_random_weights
   observed_value: -0.099589
   threshold: 0.03
-  recorded_at: '2026-12-27T15:14:12.180953+00:00'
+  recorded_at: '2026-12-27T17:59:38.943280+00:00'
   summary: 'val_plm_nat_minus_denovo_lift_over_random_weights=-0.099589 triggered
     le 0.03: If pretrained pLM degradation exceeds matched-architecture random_weights
     degradation by <= 0.03 SD on blinded validation, the gap reflects architectural
@@ -14,7 +14,7 @@ rejected_hypotheses:
   falsified_by_criterion: val_paired_origin_label_shuffle_p
   observed_value: 0.085957
   threshold: 0.05
-  recorded_at: '2026-12-27T15:14:12.180953+00:00'
+  recorded_at: '2026-12-27T17:59:38.943280+00:00'
   summary: 'val_paired_origin_label_shuffle_p=0.085957 triggered ge 0.05: If exact
     Monte Carlo cluster-level paired sign-flip label_shuffle permutation p >= 0.05
     (aggregated by Block C homology_cluster_id across validation pairs to prevent

@@ -20,9 +20,11 @@ reproduce_command:
 metrics_file: metrics.json
 artifacts:
 - path: metrics.json
-  sha256: b378fc745b104804d1ad1054af1c3e1dd33ac91a9618d642a9958106a5296df6
+  sha256: 5c10d7762ed998e17a0f10bc87ba593ab52535e54b64e7a1f096cd8eb6791dae
 - path: block_c_rcsb_era_metadata.json
   sha256: de2d506c2dee013abed60bde0506c1738baadad70b14cd998a92dc54b7ca4abd
+- path: independent_validation.json
+  sha256: 78c96dad66a20040f51594370e4341d43ea8361ce51e3323202f3429c502fccc
 controls:
 - control_type: homology_split
   passed: true
@@ -40,28 +42,28 @@ controls:
 - control_type: random_weights
   passed: false
   metric_name: val_plm_nat_minus_denovo_lift_over_random_weights
-  observed_value: 0.0976245636938279
-  null_value: 0.19721317299286137
+  observed_value: 0.09762442610032679
+  null_value: 0.19721320029750297
   p_value: null
   details: {}
 - control_type: composition_null
   passed: true
   metric_name: val_plm_nat_minus_denovo_delta_after_composition_residual
-  observed_value: 0.11930162584810665
+  observed_value: 0.1193016575036127
   null_value: 0.0
   p_value: null
   details: {}
 - control_type: label_shuffle
   passed: false
   metric_name: val_paired_origin_label_shuffle_p
-  observed_value: 0.0711335619743131
+  observed_value: 0.07113329416578112
   null_value: 0.0
   p_value: 0.08595702148925537
   details: {}
 - control_type: prior_baseline
   passed: true
   metric_name: val_prior_baseline_natural_probe_brier_skill
-  observed_value: 0.5464578711294853
+  observed_value: 0.5464577692615407
   null_value: 0.0
   p_value: null
   details: {}
@@ -71,9 +73,10 @@ data_provenance:
   is_public_real_data: true
   license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
   sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
-  notes: Homology-disjoint 733-protein multimodal corpus.
+  notes: Homology-disjoint 733-protein multimodal corpus (cache digests recorded in
+    metrics.json).
 independent_validation:
-  performed: false
+  performed: true
   validator_role: independent_validator
-  notes: Pending Stage 3 independent-validator adversarial audit after Remote Agent
-    extraction.
+  notes: Verified across fresh seeds [137, 2027] and adversarial confounder/subset
+    perturbations (verdict_invariant=True).
