@@ -388,6 +388,22 @@ def install_cpu_dl_compat_shims() -> dict[str, bool]:
     return applied
 
 
+def sanitize_tokenizer_for_model(model_key: str, tokenizer: Any) -> bool:
+    """Apply minimal model-specific tokenizer compatibility fix for transformers 5.x.
+
+    `ElnaggarLab/ankh-base` ships `tokenizer.json` with `pre_tokenizer: null`, but
+    `transformers 5.x` attaches `WhitespaceSplit + Metaspace(prepend_scheme=always)` when
+    loading `T5Tokenizer`, injecting a leading `▁` token that maps to `<unk>` (absent from
+    Ankh's amino-acid Unigram vocabulary).
+    """
+    if model_key == "ankh_base":
+        backend = getattr(tokenizer, "backend_tokenizer", None)
+        if backend is not None and getattr(backend, "pre_tokenizer", None) is not None:
+            backend.pre_tokenizer = None
+            return True
+    return False
+
+
 def load_manifest_rows(manifest_path: Path, splits: set[str]) -> list[dict[str, str]]:
     """Load manifest CSV via stdlib csv preserving exact row order filtered to `splits`."""
     with manifest_path.open("r", encoding="utf-8", newline="") as fh:
@@ -467,6 +483,7 @@ def extract_hf_model(
         hf_kwargs["revision"] = revision
 
     tokenizer = AutoTokenizer.from_pretrained(spec.model_id, **hf_kwargs)
+    sanitize_tokenizer_for_model(spec.key, tokenizer)
     cfg = AutoConfig.from_pretrained(spec.model_id, **hf_kwargs)
     if spec.key == "nt_v2_50m":
         for attr, default in (

@@ -1,0 +1,30 @@
+rejected_hypotheses:
+- case_study_id: cs21_bioknow_nise_catalytic_invariance
+  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+  falsified_by_criterion: val_cross_fold_auroc_lift_over_random_weights
+  observed_value: 0.002223
+  threshold: 0.05
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_cross_fold_auroc_lift_over_random_weights=0.002223 triggered le 0.05:
+    If pretrained cross-fold AUROC lift over matched-architecture random_weights is
+    <= 0.05 on blinded validation, catalytic clustering reflects architectural bias
+    rather than pretrained biological representations.'
+- case_study_id: cs21_bioknow_nise_catalytic_invariance
+  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+  falsified_by_criterion: val_cross_fold_auroc_lift_over_composition_null
+  observed_value: -0.019244
+  threshold: 0.05
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_cross_fold_auroc_lift_over_composition_null=-0.019244 triggered le
+    0.05: If pretrained cross-fold AUROC lift over sequence/pocket AA composition_null
+    features is <= 0.05 on blinded validation, same-EC pairing is confounded by shared
+    catalytic residue or sequence composition frequencies.'
+- case_study_id: cs21_bioknow_nise_catalytic_invariance
+  hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+  falsified_by_criterion: val_prior_baseline_brier_skill
+  observed_value: 0.004081
+  threshold: 0.05
+  recorded_at: '2026-12-27T17:59:29.696763+00:00'
+  summary: 'val_prior_baseline_brier_skill=0.004081 triggered lt 0.05: If calibrated
+    NISE same-EC pair probability predictions achieve Brier skill score < 0.05 over
+    prevalence priors on blinded validation, the detector fails prior_baseline calibration.'

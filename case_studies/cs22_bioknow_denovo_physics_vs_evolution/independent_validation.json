@@ -1,0 +1,50 @@
+{
+  "audited_at_utc": "2026-12-27T18:03:09.727597+00:00",
+  "case_study_id": "cs22_bioknow_denovo_physics_vs_evolution",
+  "era_stratum_breakdown": {
+    "ai_design_explicit": {
+      "mpnn_mean_degradation": -0.027545,
+      "n_clusters": 10,
+      "n_pairs": 12,
+      "plm_mean_degradation": 0.106622,
+      "plm_minus_3d_did": 0.134166
+    },
+    "post_2022_method_unverified": {
+      "mpnn_mean_degradation": 0.025398,
+      "n_clusters": 27,
+      "n_pairs": 30,
+      "plm_mean_degradation": 0.108175,
+      "plm_minus_3d_did": 0.082776
+    },
+    "pre_ai_physics_era": {
+      "mpnn_mean_degradation": 0.064336,
+      "n_clusters": 17,
+      "n_pairs": 18,
+      "plm_mean_degradation": 0.074043,
+      "plm_minus_3d_did": 0.009706
+    }
+  },
+  "fresh_seed_replications": {
+    "137": {
+      "primary_metric": 0.071133,
+      "triggered_criteria": [
+        "val_plm_nat_minus_denovo_lift_over_random_weights",
+        "val_paired_origin_label_shuffle_p"
+      ],
+      "val_paired_origin_label_shuffle_p": 0.088456
+    },
+    "2027": {
+      "primary_metric": 0.071133,
+      "triggered_criteria": [
+        "val_plm_nat_minus_denovo_lift_over_random_weights",
+        "val_paired_origin_label_shuffle_p"
+      ],
+      "val_paired_origin_label_shuffle_p": 0.077961
+    }
+  },
+  "proteinmpnn_full_enc_plus_dec_sensitivity": {
+    "mpnn_full_6layer_degradation": 0.039979,
+    "plm_minus_full_mpnn_interaction": 0.057646
+  },
+  "verdict_invariant_across_seeds": true
+}

@@ -1,0 +1,36 @@
+{
+  "audited_at_utc": "2026-12-27T18:01:58.811910+00:00",
+  "case_study_id": "cs20_bioknow_five_level_abstraction",
+  "fresh_seed_replications": {
+    "137": {
+      "max_label_shuffle_q_fdr": 0.002079,
+      "plm_depth_spearman_rho": -0.1,
+      "primary_metric": 0.254665,
+      "triggered_criteria": [
+        "val_plm_depth_order_spearman_rho_l2_l5"
+      ]
+    },
+    "2027": {
+      "max_label_shuffle_q_fdr": 0.001996,
+      "plm_depth_spearman_rho": -0.1,
+      "primary_metric": 0.257919,
+      "triggered_criteria": [
+        "val_plm_depth_order_spearman_rho_l2_l5"
+      ]
+    }
+  },
+  "hyenadna_le_1024nt_l1_val_r2": 0.965895,
+  "monomer_excluding_1VQ8_7ZHG_l2_val_r2": {
+    "ankh_base": 0.743438,
+    "esm2_t6_8m": 0.623091,
+    "proteinmpnn_v48_020": 0.945134
+  },
+  "proteinmpnn_pure_3d_encoder_only_val_scores": {
+    "L1": 0.089441,
+    "L2": 0.949776,
+    "L3": 0.610704,
+    "L4": 0.892734,
+    "L5": 0.531877
+  },
+  "verdict_invariant_across_seeds": true
+}

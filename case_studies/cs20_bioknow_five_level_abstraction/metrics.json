@@ -1,0 +1,868 @@
+{
+  "n_exploration_block_a": 220,
+  "n_validation_block_a": 320,
+  "per_model_results": {
+    "ankh_base": {
+      "levels": {
+        "L1": {
+          "best_layer_depth": 0.0,
+          "best_layer_idx": 0,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.607167,
+          "exp_cv_score": 0.594458,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.594458,
+            0.524278,
+            0.496796,
+            0.345629,
+            0.179896,
+            0.144557,
+            0.419248
+          ],
+          "layer_val_curve": [
+            0.611926,
+            0.489176,
+            0.405136,
+            0.341329,
+            0.129281,
+            0.08737,
+            0.372544
+          ],
+          "lift_over_composition_null": 0.00476,
+          "lift_over_random_weights": -0.002842,
+          "random_weights_score": 0.614768,
+          "val_score": 0.611926
+        },
+        "L2": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.44209,
+          "exp_cv_score": 0.71885,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.203475,
+            0.674472,
+            0.669293,
+            0.613526,
+            0.558137,
+            0.576796,
+            0.71885
+          ],
+          "layer_val_curve": [
+            0.267565,
+            0.671292,
+            0.664299,
+            0.584816,
+            0.58069,
+            0.631617,
+            0.751789
+          ],
+          "lift_over_composition_null": 0.309699,
+          "lift_over_random_weights": 0.380606,
+          "random_weights_score": 0.371183,
+          "val_score": 0.751789
+        },
+        "L3": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.32078,
+          "composition_null_score": 0.359487,
+          "exp_cv_score": 0.583028,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.225566,
+            0.506117,
+            0.562557,
+            0.542761,
+            0.527292,
+            0.528734,
+            0.583028
+          ],
+          "layer_val_curve": [
+            0.253876,
+            0.504989,
+            0.542999,
+            0.513215,
+            0.450352,
+            0.497674,
+            0.563349
+          ],
+          "lift_over_composition_null": 0.203863,
+          "lift_over_random_weights": 0.254148,
+          "random_weights_score": 0.309202,
+          "val_score": 0.563349
+        },
+        "L4": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.778455,
+          "composition_null_score": 0.900516,
+          "exp_cv_score": 0.991672,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.921773,
+            0.942891,
+            0.937537,
+            0.906603,
+            0.910173,
+            0.969661,
+            0.991672
+          ],
+          "layer_val_curve": [
+            0.93047,
+            0.934934,
+            0.90855,
+            0.883356,
+            0.879587,
+            0.93176,
+            0.980956
+          ],
+          "lift_over_composition_null": 0.08044,
+          "lift_over_random_weights": 0.067447,
+          "random_weights_score": 0.913509,
+          "val_score": 0.980956
+        },
+        "L5": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.227026,
+          "composition_null_score": 0.468952,
+          "exp_cv_score": 0.576447,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.25229,
+            0.417254,
+            0.433037,
+            0.510801,
+            0.433069,
+            0.506989,
+            0.576447
+          ],
+          "layer_val_curve": [
+            0.402007,
+            0.510876,
+            0.48405,
+            0.520278,
+            0.547965,
+            0.540219,
+            0.542963
+          ],
+          "lift_over_composition_null": 0.074011,
+          "lift_over_random_weights": 0.092299,
+          "random_weights_score": 0.450664,
+          "val_score": 0.542963
+        }
+      },
+      "modality": "protein"
+    },
+    "esm2_t6_8m": {
+      "levels": {
+        "L1": {
+          "best_layer_depth": 0.0,
+          "best_layer_idx": 0,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.607167,
+          "exp_cv_score": 0.59212,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.59212,
+            0.539064,
+            0.58759,
+            0.539585,
+            0.34045,
+            0.420305,
+            0.57546
+          ],
+          "layer_val_curve": [
+            0.609188,
+            0.55595,
+            0.534724,
+            0.51299,
+            0.440211,
+            0.463517,
+            0.602649
+          ],
+          "lift_over_composition_null": 0.002021,
+          "lift_over_random_weights": -0.00705,
+          "random_weights_score": 0.616238,
+          "val_score": 0.609188
+        },
+        "L2": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 3,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.44209,
+          "exp_cv_score": 0.655964,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.202952,
+            0.483588,
+            0.628548,
+            0.655964,
+            0.626554,
+            0.653039,
+            0.637736
+          ],
+          "layer_val_curve": [
+            0.261985,
+            0.509037,
+            0.61741,
+            0.643177,
+            0.655304,
+            0.643843,
+            0.656813
+          ],
+          "lift_over_composition_null": 0.201087,
+          "lift_over_random_weights": 0.212595,
+          "random_weights_score": 0.430582,
+          "val_score": 0.643177
+        },
+        "L3": {
+          "best_layer_depth": 0.8333,
+          "best_layer_idx": 5,
+          "brier_skill": 0.290163,
+          "composition_null_score": 0.359487,
+          "exp_cv_score": 0.579366,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.20633,
+            0.425161,
+            0.525128,
+            0.544338,
+            0.533853,
+            0.579366,
+            0.513264
+          ],
+          "layer_val_curve": [
+            0.21675,
+            0.47899,
+            0.531694,
+            0.561619,
+            0.527269,
+            0.499892,
+            0.47301
+          ],
+          "lift_over_composition_null": 0.140406,
+          "lift_over_random_weights": 0.195822,
+          "random_weights_score": 0.30407,
+          "val_score": 0.499892
+        },
+        "L4": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.524097,
+          "composition_null_score": 0.900516,
+          "exp_cv_score": 0.941701,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.919988,
+            0.925045,
+            0.926234,
+            0.900059,
+            0.905413,
+            0.929804,
+            0.941701
+          ],
+          "layer_val_curve": [
+            0.92075,
+            0.915493,
+            0.905178,
+            0.905971,
+            0.907558,
+            0.92799,
+            0.919064
+          ],
+          "lift_over_composition_null": 0.018548,
+          "lift_over_random_weights": 0.023805,
+          "random_weights_score": 0.895259,
+          "val_score": 0.919064
+        },
+        "L5": {
+          "best_layer_depth": 0.3333,
+          "best_layer_idx": 2,
+          "brier_skill": 0.143159,
+          "composition_null_score": 0.468952,
+          "exp_cv_score": 0.469226,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.254575,
+            0.385788,
+            0.469226,
+            0.403289,
+            0.405223,
+            0.459643,
+            0.441769
+          ],
+          "layer_val_curve": [
+            0.42439,
+            0.477474,
+            0.50443,
+            0.456892,
+            0.460041,
+            0.473861,
+            0.476882
+          ],
+          "lift_over_composition_null": 0.035477,
+          "lift_over_random_weights": 0.086292,
+          "random_weights_score": 0.418137,
+          "val_score": 0.50443
+        }
+      },
+      "modality": "protein"
+    },
+    "hyenadna_tiny_1k": {
+      "levels": {
+        "L1": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 1,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.607167,
+          "exp_cv_score": 0.971301,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.96383,
+            0.971301,
+            0.966126
+          ],
+          "layer_val_curve": [
+            0.959912,
+            0.967001,
+            0.953397
+          ],
+          "lift_over_composition_null": 0.359834,
+          "lift_over_random_weights": 0.004323,
+          "random_weights_score": 0.962678,
+          "val_score": 0.967001
+        },
+        "L2": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 1,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.44209,
+          "exp_cv_score": 0.174807,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            -0.008722,
+            0.174807,
+            0.135971
+          ],
+          "layer_val_curve": [
+            0.012515,
+            0.20375,
+            0.168634
+          ],
+          "lift_over_composition_null": -0.23834,
+          "lift_over_random_weights": 0.002632,
+          "random_weights_score": 0.201118,
+          "val_score": 0.20375
+        },
+        "L3": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 1,
+          "brier_skill": 0.004067,
+          "composition_null_score": 0.359487,
+          "exp_cv_score": 0.311223,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.126054,
+            0.311223,
+            0.299667
+          ],
+          "layer_val_curve": [
+            0.134179,
+            0.280309,
+            0.266765
+          ],
+          "lift_over_composition_null": -0.079178,
+          "lift_over_random_weights": -0.023979,
+          "random_weights_score": 0.304288,
+          "val_score": 0.280309
+        },
+        "L4": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 1,
+          "brier_skill": 0.171656,
+          "composition_null_score": 0.900516,
+          "exp_cv_score": 0.625818,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.531231,
+            0.625818,
+            0.552052
+          ],
+          "layer_val_curve": [
+            0.643424,
+            0.769689,
+            0.733783
+          ],
+          "lift_over_composition_null": -0.130827,
+          "lift_over_random_weights": 0.080738,
+          "random_weights_score": 0.688951,
+          "val_score": 0.769689
+        },
+        "L5": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 1,
+          "brier_skill": 0.136923,
+          "composition_null_score": 0.468952,
+          "exp_cv_score": 0.387565,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.240626,
+            0.387565,
+            0.376917
+          ],
+          "layer_val_curve": [
+            0.316309,
+            0.435786,
+            0.460459
+          ],
+          "lift_over_composition_null": -0.033166,
+          "lift_over_random_weights": -0.025965,
+          "random_weights_score": 0.461751,
+          "val_score": 0.435786
+        }
+      },
+      "modality": "dna"
+    },
+    "nt_v2_50m": {
+      "levels": {
+        "L1": {
+          "best_layer_depth": 0.3333,
+          "best_layer_idx": 2,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.607167,
+          "exp_cv_score": 0.993704,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.854407,
+            0.991755,
+            0.993704,
+            0.993552,
+            0.992726,
+            0.991697,
+            0.980377
+          ],
+          "layer_val_curve": [
+            0.888723,
+            0.994196,
+            0.995109,
+            0.993306,
+            0.993307,
+            0.990805,
+            0.983035
+          ],
+          "lift_over_composition_null": 0.387942,
+          "lift_over_random_weights": 0.821437,
+          "random_weights_score": 0.173672,
+          "val_score": 0.995109
+        },
+        "L2": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 3,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.44209,
+          "exp_cv_score": 0.219582,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.009042,
+            0.117697,
+            0.167048,
+            0.219582,
+            0.202359,
+            0.188152,
+            0.186532
+          ],
+          "layer_val_curve": [
+            -0.048011,
+            0.157827,
+            0.225866,
+            0.194724,
+            0.193309,
+            0.240014,
+            0.25518
+          ],
+          "lift_over_composition_null": -0.247366,
+          "lift_over_random_weights": 0.206988,
+          "random_weights_score": -0.012264,
+          "val_score": 0.194724
+        },
+        "L3": {
+          "best_layer_depth": 1.0,
+          "best_layer_idx": 6,
+          "brier_skill": 0.032576,
+          "composition_null_score": 0.359487,
+          "exp_cv_score": 0.313707,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.125301,
+            0.192423,
+            0.229227,
+            0.296226,
+            0.309537,
+            0.312982,
+            0.313707
+          ],
+          "layer_val_curve": [
+            0.119743,
+            0.194374,
+            0.221387,
+            0.273646,
+            0.274009,
+            0.277276,
+            0.288397
+          ],
+          "lift_over_composition_null": -0.071089,
+          "lift_over_random_weights": 0.187599,
+          "random_weights_score": 0.100798,
+          "val_score": 0.288397
+        },
+        "L4": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 3,
+          "brier_skill": 0.055632,
+          "composition_null_score": 0.900516,
+          "exp_cv_score": 0.627008,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.568114,
+            0.569899,
+            0.584771,
+            0.627008,
+            0.599048,
+            0.582986,
+            0.574063
+          ],
+          "layer_val_curve": [
+            0.56953,
+            0.707598,
+            0.721484,
+            0.6463,
+            0.656417,
+            0.608213,
+            0.621305
+          ],
+          "lift_over_composition_null": -0.254215,
+          "lift_over_random_weights": 0.161278,
+          "random_weights_score": 0.485023,
+          "val_score": 0.6463
+        },
+        "L5": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 3,
+          "brier_skill": 0.080495,
+          "composition_null_score": 0.468952,
+          "exp_cv_score": 0.473008,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.238946,
+            0.377892,
+            0.391789,
+            0.473008,
+            0.451563,
+            0.470291,
+            0.456861
+          ],
+          "layer_val_curve": [
+            0.3438,
+            0.425314,
+            0.445607,
+            0.47898,
+            0.474857,
+            0.488705,
+            0.475012
+          ],
+          "lift_over_composition_null": 0.010028,
+          "lift_over_random_weights": 0.10049,
+          "random_weights_score": 0.378489,
+          "val_score": 0.47898
+        }
+      },
+      "modality": "dna"
+    },
+    "proteinmpnn_v48_020": {
+      "levels": {
+        "L1": {
+          "best_layer_depth": 0.8333,
+          "best_layer_idx": 4,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.607167,
+          "exp_cv_score": 0.516697,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.013269,
+            0.021145,
+            0.053675,
+            0.136865,
+            0.516697,
+            0.505024
+          ],
+          "layer_val_curve": [
+            0.037875,
+            0.049474,
+            0.089441,
+            0.144724,
+            0.588145,
+            0.539313
+          ],
+          "lift_over_composition_null": -0.019022,
+          "lift_over_random_weights": 0.352176,
+          "random_weights_score": 0.235969,
+          "val_score": 0.588145
+        },
+        "L2": {
+          "best_layer_depth": 0.3333,
+          "best_layer_idx": 1,
+          "brier_skill": 0.0,
+          "composition_null_score": 0.44209,
+          "exp_cv_score": 0.949177,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.948552,
+            0.949177,
+            0.944598,
+            0.939972,
+            0.923229,
+            0.904351
+          ],
+          "layer_val_curve": [
+            0.949847,
+            0.949776,
+            0.946807,
+            0.933099,
+            0.933059,
+            0.911463
+          ],
+          "lift_over_composition_null": 0.507686,
+          "lift_over_random_weights": 0.059292,
+          "random_weights_score": 0.890485,
+          "val_score": 0.949776
+        },
+        "L3": {
+          "best_layer_depth": 0.5,
+          "best_layer_idx": 2,
+          "brier_skill": 0.357024,
+          "composition_null_score": 0.359487,
+          "exp_cv_score": 0.62621,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.586949,
+            0.598926,
+            0.62621,
+            0.586305,
+            0.591806,
+            0.505566
+          ],
+          "layer_val_curve": [
+            0.574597,
+            0.583939,
+            0.610704,
+            0.571342,
+            0.545544,
+            0.507986
+          ],
+          "lift_over_composition_null": 0.251218,
+          "lift_over_random_weights": 0.018034,
+          "random_weights_score": 0.59267,
+          "val_score": 0.610704
+        },
+        "L4": {
+          "best_layer_depth": 0.8333,
+          "best_layer_idx": 4,
+          "brier_skill": 0.691178,
+          "composition_null_score": 0.905601,
+          "exp_cv_score": 0.959141,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.810942,
+            0.887119,
+            0.929363,
+            0.944598,
+            0.959141,
+            0.939751
+          ],
+          "layer_val_curve": [
+            0.709775,
+            0.821799,
+            0.892734,
+            0.932742,
+            0.953071,
+            0.931877
+          ],
+          "lift_over_composition_null": 0.04747,
+          "lift_over_random_weights": 0.112673,
+          "random_weights_score": 0.840398,
+          "val_score": 0.953071
+        },
+        "L5": {
+          "best_layer_depth": 0.6667,
+          "best_layer_idx": 3,
+          "brier_skill": 0.18636,
+          "composition_null_score": 0.468952,
+          "exp_cv_score": 0.434598,
+          "label_shuffle_p": 0.001996,
+          "label_shuffle_q_fdr": 0.001996,
+          "layer_exp_cv_curve": [
+            0.394666,
+            0.417195,
+            0.425331,
+            0.434598,
+            0.429861,
+            0.419907
+          ],
+          "layer_val_curve": [
+            0.506614,
+            0.520313,
+            0.531877,
+            0.541022,
+            0.496097,
+            0.489481
+          ],
+          "lift_over_composition_null": 0.07207,
+          "lift_over_random_weights": 0.062963,
+          "random_weights_score": 0.478059,
+          "val_score": 0.541022
+        }
+      },
+      "modality": "structure_3d"
+    }
+  },
+  "representation_cache_provenance": {
+    "ankh_base": {
+      "pretrained": {
+        "extractor_version": "1.0.0",
+        "model_id": "ElnaggarLab/ankh-base",
+        "n_active_valid": 205,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "71fbf0db61b02f8bea146727572858fdb7bb3b5028ee3356f9ee63f6047b514f"
+      },
+      "random_weights": {
+        "extractor_version": "1.0.0",
+        "model_id": "ElnaggarLab/ankh-base",
+        "n_active_valid": 205,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "1c160429344b015eafeb807f3ef59f8c4b1082e2a132fbfe05c85ae453d81bc2",
+        "rand_seed": 144
+      }
+    },
+    "esm2_t6_8m": {
+      "pretrained": {
+        "extractor_version": "1.0.0",
+        "model_id": "facebook/esm2_t6_8M_UR50D",
+        "n_active_valid": 205,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "18b77bd6abb2d384c2bdd45cad11a0231051e5052d22e131c0ac9e54c437c28d"
+      },
+      "random_weights": {
+        "extractor_version": "1.0.0",
+        "model_id": "facebook/esm2_t6_8M_UR50D",
+        "n_active_valid": 205,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "0c8d1c816c26cbbd1660d63bc1d40f220b1f2ad3e3f67de3cda07701a8b1e608",
+        "rand_seed": 143
+      }
+    },
+    "hyenadna_tiny_1k": {
+      "pretrained": {
+        "extractor_version": "1.0.0",
+        "model_id": "LongSafari/hyenadna-tiny-1k-seqlen-hf",
+        "n_active_valid": 191,
+        "n_truncated": 18,
+        "n_valid": 619,
+        "npz_sha256": "d6bc6cd7a1b9d540f4256f5cd5b4518a6dccb0bc9c4220384a7e58edbdbf2417"
+      },
+      "random_weights": {
+        "extractor_version": "1.0.0",
+        "model_id": "LongSafari/hyenadna-tiny-1k-seqlen-hf",
+        "n_active_valid": 191,
+        "n_truncated": 18,
+        "n_valid": 619,
+        "npz_sha256": "4168e6e94f87d4e59cd1d48d0cd17c0783966c867f02b5b8934f89be3fe92458",
+        "rand_seed": 146
+      }
+    },
+    "nt_v2_50m": {
+      "pretrained": {
+        "extractor_version": "1.0.0",
+        "model_id": "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",
+        "n_active_valid": 191,
+        "n_truncated": 0,
+        "n_valid": 619,
+        "npz_sha256": "4c5485220bf7a115ac669eeb494a49d724aadc121e0ec90e057ec5e5de795961"
+      },
+      "random_weights": {
+        "extractor_version": "1.0.0",
+        "model_id": "InstaDeepAI/nucleotide-transformer-v2-50m-multi-species",
+        "n_active_valid": 191,
+        "n_truncated": 0,
+        "n_valid": 619,
+        "npz_sha256": "68ffd6d87e40bf81140af794923c4eff22ccf45acea3f45b1a8f6e73cc38afda",
+        "rand_seed": 145
+      }
+    },
+    "proteinmpnn_v48_020": {
+      "pretrained": {
+        "checkpoint_sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "extractor_version": "1.0.0",
+        "model_id": "ProteinMPNN_v_48_020",
+        "n_active_valid": 198,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "b070412603b18c104f7d193fd756a147bd91f0253e10a245d8c0d30ca3f68217"
+      },
+      "random_weights": {
+        "checkpoint_sha256": "c9cb4a671d79604111231f8dbfc7c590e06f1197453b7a6854ac6661a642f5bd",
+        "extractor_version": "1.0.0",
+        "model_id": "ProteinMPNN_v_48_020",
+        "n_active_valid": 198,
+        "n_truncated": 0,
+        "n_valid": 733,
+        "npz_sha256": "effa9bc9679a039c07c303c7d86965ff7e92784cbad2f2d981a064a1720651ce",
+        "rand_seed": 147
+      }
+    }
+  },
+  "selected_primary_models": {
+    "L1": "nt_v2_50m",
+    "L2": "proteinmpnn_v48_020",
+    "L3": "proteinmpnn_v48_020",
+    "L4": "ankh_base",
+    "L5": "ankh_base"
+  },
+  "val_modality_specialization_margin": 0.354369,
+  "val_plm_depth_order_spearman_rho_l2_l5": -0.1,
+  "val_primary_modality_max_label_shuffle_q_fdr": 0.001996,
+  "val_primary_modality_mean_brier_skill": 0.454168,
+  "val_primary_modality_mean_lift_over_composition_null": 0.260259,
+  "val_primary_modality_mean_lift_over_random_weights": 0.211702
+}

@@ -1,0 +1,80 @@
+case_study_id: cs21_bioknow_nise_catalytic_invariance
+hypothesis_id: h21_nise_cross_fold_catalytic_invariance
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 42
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- ../../scripts/foundation/wave1_eval.py
+- --case
+- cs21
+- --cache-dir
+- data/cache/wave1
+- --out-dir
+- '{out_dir}'
+- --seed
+- '{seed}'
+- --n-permutations
+- '500'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 74a42ce6b41d8594995561d46161c45e3ad590df0dfcaaf4a395c9cb764bd378
+- path: independent_validation.json
+  sha256: df14b4ed285b010866d1103eb38a6d0696ae73a026a17bdcad348308cbd761cd
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 29
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 10
+      validation: 19
+    leaked_pairs: {}
+- control_type: random_weights
+  passed: false
+  metric_name: val_cross_fold_auroc_lift_over_random_weights
+  observed_value: 0.689882
+  null_value: 0.687659
+  p_value: 0.397169
+  details: {}
+- control_type: composition_null
+  passed: false
+  metric_name: val_cross_fold_auroc_lift_over_composition_null
+  observed_value: 0.689882
+  null_value: 0.709126
+  p_value: null
+  details: {}
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_ec_label_shuffle_q_fdr
+  observed_value: 0.689882
+  null_value: 0.5
+  p_value: 0.001665
+  details: {}
+- control_type: prior_baseline
+  passed: false
+  metric_name: val_prior_baseline_brier_skill
+  observed_value: 0.004081
+  null_value: 0.0
+  p_value: null
+  details: {}
+data_provenance:
+- name: BioKnow-Triplets v1.0.1
+  source_url_or_accession: data/manifests/bioknow_triplets_v1_metadata.csv
+  is_public_real_data: true
+  license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
+  sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
+  notes: Homology-disjoint 733-protein multimodal corpus (cache digests recorded in
+    metrics.json).
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Verified across fresh seeds [137, 2027] and adversarial confounder/subset
+    perturbations (verdict_invariant=True).

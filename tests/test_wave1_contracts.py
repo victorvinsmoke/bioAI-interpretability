@@ -74,6 +74,7 @@ def test_wave1_scripts_import_hygiene_and_no_global_warnings() -> None:
     for rel_script in (
         "scripts/foundation/extract_bioknow_representations.py",
         "scripts/foundation/wave1_eval.py",
+        "scripts/foundation/independent_validation_wave1.py",
     ):
         tree = ast.parse((REPO_ROOT / rel_script).read_text(encoding="utf-8"))
         for node in tree.body:
@@ -107,6 +108,23 @@ def test_extractor_token_alignments_and_dry_run(tmp_path: Path) -> None:
         raise AssertionError("Expected ValueError on BOS-shifted Ankh tokens")
     except ValueError:
         pass
+
+    # 2b. transformers 5.x Metaspace pre_tokenizer sanitizer for ankh_base
+    class _FakeBackend:
+        def __init__(self, pre_tok: object) -> None:
+            self.pre_tokenizer = pre_tok
+
+    class _FakeTok:
+        def __init__(self, pre_tok: object) -> None:
+            self.backend_tokenizer = _FakeBackend(pre_tok)
+
+    fake_ankh = _FakeTok(pre_tok="metaspace")
+    assert ext_mod.sanitize_tokenizer_for_model("ankh_base", fake_ankh) is True
+    assert fake_ankh.backend_tokenizer.pre_tokenizer is None
+    assert ext_mod.sanitize_tokenizer_for_model("ankh_base", fake_ankh) is False
+    fake_esm = _FakeTok(pre_tok="keep")
+    assert ext_mod.sanitize_tokenizer_for_model("esm2_t6_8m", fake_esm) is False
+    assert fake_esm.backend_tokenizer.pre_tokenizer == "keep"
 
     # 3. NT-v2 6-mer + odd-length no-stop trailing 1-mers (1YAR_O pattern) + token-disjoint guard
     cds_odd = "ATGGCTAAA"  # L=3, len=9 (mod 6 == 3, no stop): 1x 6-mer + 3x 1-mers
@@ -186,6 +204,20 @@ def test_wave1_eval_algorithmic_sanity_signal_and_null() -> None:
     probs_va, _, _ = eval_mod.binary_logistic_fit_predict(Z_tr, y_bin_tr, Z_va, groups)
     assert eval_mod.auroc_score(y_bin_va, probs_va) > 0.90
 
+    # 2b. Hoisted svd_cache matches uncached SVD fits identically
+    mu_z, sd_z = eval_mod.fit_standardizer(Z_tr)
+    Z_tr_s = eval_mod.apply_standardizer(Z_tr, mu_z, sd_z)
+    z_svd = np.linalg.svd(Z_tr_s, full_matrices=False)
+    w_uncached, b_uncached = eval_mod._fit_binary_logistic_svd(Z_tr_s, y_bin_tr.astype(np.float64), 1.0)
+    w_cached, b_cached = eval_mod._fit_binary_logistic_svd(
+        Z_tr_s, y_bin_tr.astype(np.float64), 1.0, svd_cache=z_svd
+    )
+    assert np.allclose(w_uncached, w_cached, atol=1e-12) and math.isclose(b_uncached, b_cached, abs_tol=1e-12)
+    y_mc_tr = np.digitize(Z_tr[:, 0], [-0.5, 0.5]).astype(np.int64)
+    Wm_u, bm_u = eval_mod._fit_multinomial_softmax_svd(Z_tr_s, y_mc_tr, 3, 1.0)
+    Wm_c, bm_c = eval_mod._fit_multinomial_softmax_svd(Z_tr_s, y_mc_tr, 3, 1.0, svd_cache=z_svd)
+    assert np.allclose(Wm_u, Wm_c, atol=1e-12) and np.allclose(bm_u, bm_c, atol=1e-12)
+
     # 3. Hierarchical unique fold-pair weighting (5 AKR<->SDR ECs sum to equal weight as 1 other fold-pair)
     fake_pairs = [
         {"ec_number": f"1.1.1.{k}", "cath_t_a": "3.20.20", "cath_t_b": "3.40.50"} for k in range(5)
@@ -196,16 +228,42 @@ def test_wave1_eval_algorithmic_sanity_signal_and_null() -> None:
     scores = np.array([1.0] * 5 + [0.0] * 4)
     assert np.isclose(float(np.sum(w * scores)), 0.20, atol=1e-9)
 
-    # 4. Zero-fabrication Block C era stratification (AI token beats pre-2022 date!)
+    # 4. Zero-fabrication Block C era stratification (AI token beats pre-2022 date + version digits & underscores!)
     gql_mock = {
         "1PRE": {"rcsb_accession_info": {"deposit_date": "2020-03-10"}, "struct": {"title": "De novo Rosetta bundle"}},
         "2HAL": {"rcsb_accession_info": {"deposit_date": "2021-01-15"}, "struct": {"title": "Hallucinated de novo fold"}},
         "3NEW": {"rcsb_accession_info": {"deposit_date": "2025-02-01"}, "struct": {"title": "Designed monomer"}},
+        "8UQF": {
+            "rcsb_accession_info": {"deposit_date": "2023-10-23"},
+            "struct": {"title": "Crystal structure of designed cortisol-binding protein hcy129_mpnn5"},
+        },
+        "9PYL": {
+            "rcsb_accession_info": {"deposit_date": "2025-08-07"},
+            "struct": {"title": "Crystal structure of Zn(II)-bound ZETA_2"},
+            "struct_keywords": {"text": "de novo design, RFdiffusion2, AlphaFold3, zinc metallohydrolase"},
+        },
+        "4PRO": {
+            "rcsb_accession_info": {"deposit_date": "2024-03-01"},
+            "struct": {"title": "Designed progenitor chromatic bundle"},
+        },
     }
     assert eval_mod.classify_block_c_design_era("1PRE", gql_mock)[0] == "pre_ai_physics_era"
     assert eval_mod.classify_block_c_design_era("2HAL", gql_mock)[0] == "ai_design_explicit"
     assert eval_mod.classify_block_c_design_era("3NEW", gql_mock)[0] == "post_2022_method_unverified"
+    assert eval_mod.classify_block_c_design_era("8UQF", gql_mock)[0] == "ai_design_explicit"
+    assert eval_mod.classify_block_c_design_era("9PYL", gql_mock)[0] == "ai_design_explicit"
+    assert eval_mod.classify_block_c_design_era("4PRO", gql_mock)[0] == "post_2022_method_unverified"
     assert eval_mod.classify_block_c_design_era("4MIS", gql_mock)[0] == "unstratified"
+
+    # 4b. Scale-invariant centered cosine similarity under T5 Pre-LN 1e5 scalar norm drift
+    X_base = rng.normal(size=(12, 16))
+    mu_u = np.mean(eval_mod._unit_normalize_rows(X_base[:6]), axis=0)
+    sim_clean = eval_mod._centered_cosine_matrix(X_base, mu_u)
+    scales = np.linspace(5e4, 8e5, 12)[:, None]
+    X_scaled = X_base * scales
+    mu_u_scaled = np.mean(eval_mod._unit_normalize_rows(X_scaled[:6]), axis=0)
+    sim_scaled = eval_mod._centered_cosine_matrix(X_scaled, mu_u_scaled)
+    assert np.allclose(sim_clean, sim_scaled, atol=1e-12)
 
     # 5. BH-FDR monotonicity & paired sign-flip test
     q, rej = benjamini_hochberg_fdr([0.001, 0.04, 0.50], alpha=0.05)
@@ -306,12 +364,17 @@ def test_wave1_evaluators_end_to_end_on_real_manifest_schema(tmp_path: Path) -> 
         valid = np.array([r["cds_verified"] == "True" for r in rows], dtype=bool) if is_dna else np.ones(n_rows, dtype=bool)
         act_valid = valid & np.array([int(r["n_active_sites"]) > 0 for r in rows], dtype=bool)
         for cond in ("pretrained", "random_weights"):
-            cm = rng.normal(size=(n_rows, 2, 6)).astype(np.float32)
-            am = rng.normal(size=(n_rows, 2, 6)).astype(np.float32)
-            nm = rng.normal(size=(n_rows, 2, 6)).astype(np.float32)
+            # Inject nonzero token mean with 1/sqrt(k) vs 1/sqrt(L-k) variance difference to verify
+            # cs20 L4 uses non_active_k_matched_mean (preventing spurious AUROC=1.0 on random noise).
+            mu_bias = np.full((1, 2, 6), 1.5, dtype=np.float32)
+            cm = (mu_bias + rng.normal(scale=0.1, size=(n_rows, 2, 6))).astype(np.float32)
+            am = (mu_bias + rng.normal(scale=0.8, size=(n_rows, 2, 6))).astype(np.float32)
+            nm_unmatched = (mu_bias + rng.normal(scale=0.05, size=(n_rows, 2, 6))).astype(np.float32)
+            nm_k_matched = (mu_bias + rng.normal(scale=0.8, size=(n_rows, 2, 6))).astype(np.float32)
             cm[~valid] = np.nan
             am[~act_valid] = np.nan
-            nm[~act_valid] = np.nan
+            nm_unmatched[~act_valid] = np.nan
+            nm_k_matched[~act_valid] = np.nan
             np.savez_compressed(
                 cache_dir / f"{mk}__{cond}.npz",
                 protein_ids=np.asarray(pids, dtype="<U16"),
@@ -320,8 +383,8 @@ def test_wave1_evaluators_end_to_end_on_real_manifest_schema(tmp_path: Path) -> 
                 layer_names=np.asarray(["layer_00", "layer_01"], dtype="<U16"),
                 chain_mean=cm,
                 active_site_mean=am,
-                non_active_mean=nm,
-                non_active_k_matched_mean=nm,
+                non_active_mean=nm_unmatched,
+                non_active_k_matched_mean=nm_k_matched,
                 valid_mask=valid,
                 active_site_valid_mask=act_valid,
                 truncated_mask=np.zeros(n_rows, dtype=bool),
@@ -332,6 +395,10 @@ def test_wave1_evaluators_end_to_end_on_real_manifest_schema(tmp_path: Path) -> 
         cache_dir, pids, models=["nt_v2_50m", "esm2_t6_8m", "proteinmpnn_v48_020"]
     )
     m20, c20 = eval_mod.evaluate_cs20(rows, loaded, seed=42, n_permutations=19)
+    # Under pure k-matched noise, L4 validation AUROC must stay near chance (~0.5), never saturating to 1.0
+    for mk_chk in ("nt_v2_50m", "esm2_t6_8m", "proteinmpnn_v48_020"):
+        assert m20["per_model_results"][mk_chk]["levels"]["L4"]["val_score"] < 0.70
+        assert m20["per_model_results"][mk_chk]["levels"]["L4"]["random_weights_score"] < 0.70
     m21, c21 = eval_mod.evaluate_cs21(rows, splits_data, loaded, seed=42, n_permutations=19)
     m22_nometa, c22 = eval_mod.evaluate_cs22(rows, splits_data, loaded, rcsb_graphql_map=None, seed=42, n_flips=99)
 

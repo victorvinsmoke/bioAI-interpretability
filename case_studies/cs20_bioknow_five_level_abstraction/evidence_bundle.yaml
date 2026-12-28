@@ -1,0 +1,97 @@
+case_study_id: cs20_bioknow_five_level_abstraction
+hypothesis_id: h20_five_level_abstraction_hierarchy
+protocol_version: 1.0.0
+protocol_sha256: 37db37aeba4c1f1434405592ac78c9655072f8ddbc52f2cf5b8635ca4f63a693
+seed: 42
+claim_scope: biological_inference
+reproduce_command:
+- '{python}'
+- ../../scripts/foundation/wave1_eval.py
+- --case
+- cs20
+- --cache-dir
+- data/cache/wave1
+- --out-dir
+- '{out_dir}'
+- --seed
+- '{seed}'
+- --n-permutations
+- '500'
+metrics_file: metrics.json
+artifacts:
+- path: metrics.json
+  sha256: 8c6f60c4b9a74944fce9cb1c1e2d61891d87b805d1f12bd026f8b47324dd2d7b
+- path: independent_validation.json
+  sha256: dd9dea9f60cf2b5a861d5e054ba82b500ea8bbfb3d353ff2001c28ae3cfdb9de
+controls:
+- control_type: homology_split
+  passed: true
+  metric_name: cluster_overlap_count
+  observed_value: 0.0
+  null_value: 0.0
+  p_value: null
+  details:
+    total_unique_clusters: 502
+    overlap_fraction: 0.0
+    partition_cluster_counts:
+      exploration: 200
+      validation: 302
+    leaked_pairs: {}
+- control_type: composition_null
+  passed: true
+  metric_name: val_primary_modality_mean_lift_over_composition_null
+  observed_value: 0.26025940000000003
+  null_value: 0.0
+  p_value: null
+  details:
+    per_level_lifts:
+    - 0.387942
+    - 0.507686
+    - 0.251218
+    - 0.08044
+    - 0.074011
+- control_type: random_weights
+  passed: true
+  metric_name: val_primary_modality_mean_lift_over_random_weights
+  observed_value: 0.2117018
+  null_value: 0.0
+  p_value: null
+  details:
+    per_level_lifts:
+    - 0.821437
+    - 0.059292
+    - 0.018034
+    - 0.067447
+    - 0.092299
+- control_type: label_shuffle
+  passed: true
+  metric_name: val_primary_modality_max_label_shuffle_q_fdr
+  observed_value: 0.001996
+  null_value: 0.01
+  p_value: 0.001996
+  details:
+    n_permutations: 500
+- control_type: prior_baseline
+  passed: true
+  metric_name: val_primary_modality_mean_brier_skill
+  observed_value: 0.45416833333333334
+  null_value: 0.0
+  p_value: null
+  details:
+    classification_levels:
+    - 3
+    - 4
+    - 5
+data_provenance:
+- name: BioKnow-Triplets v1.0.1
+  source_url_or_accession: data/manifests/bioknow_triplets_v1_metadata.csv
+  is_public_real_data: true
+  license: CC0 / CC-BY-4.0 (RCSB PDB, UniProtKB, CATH, M-CSA, ENA, NCBI)
+  sha256: 5f0d3b931e0d153f36aeb5d24a08311f3a9f0e3a3a0d6bf7c4227ca8006c6564
+  notes: Homology-disjoint 733-protein multimodal corpus (cache digests recorded in
+    metrics.json).
+independent_validation:
+  performed: true
+  validator_role: independent_validator
+  notes: Verified across fresh seeds [137, 2027] and adversarial confounder/subset
+    perturbations (verdict_invariant=True).
